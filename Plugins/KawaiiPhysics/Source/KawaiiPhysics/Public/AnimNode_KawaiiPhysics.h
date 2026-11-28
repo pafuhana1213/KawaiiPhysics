@@ -502,7 +502,9 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 
 	/** 
 	* コリジョン設定（PhysicsAsset版）。別AnimNode・ABPで設定を流用したい場合はこちらを推奨
+	* このノードが揺らすボーンに付いたボディも取り込むため、揺れもの自身が押し出されることがある。その場合は、そのボディを除いた PhysicsAsset を使う
 	* Collision settings (PhysicsAsset). This is recommended if you want to reuse the settings for another AnimNode or ABP.
+	* Bodies on bones simulated by this node are also imported, which can push the simulated bones themselves. In that case, use a PhysicsAsset without those bodies.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision", meta = (PinHiddenByDefault, DisplayName = "Physics Asset for Collision"))
 	TObjectPtr<UPhysicsAsset> PhysicsAssetForLimits = nullptr;
@@ -690,14 +692,14 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	FVector Gravity = FVector::ZeroVector;
 
 	/**
-	* Gravityの適用方式（レガシー互換）
+	* 旧版（v1.19 以前）の重力の挙動に合わせるための互換設定。新規のセットアップでは false のまま使う
 	* true : 従来互換（位置に 0.5 * Gravity * dt^2 を加算）
 	* false: AnimDynamics互換（速度に Gravity * dt を加算してから位置更新）
-	* Gravity application method (legacy compatibility)
+	* Compatibility setting to match the gravity behavior of older versions (v1.19 and earlier). Leave false for new setups
 	* true : Legacy compatibility (add 0.5 * Gravity * dt^2 to position)
 	* false: AnimDynamics compatibility (add Gravity * dt to velocity before updating position)
 	*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Force", meta = (PinHiddenByDefault))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Force", AdvancedDisplay, meta = (PinHiddenByDefault))
 	bool bUseLegacyGravity = false;
 
 	/**
@@ -740,8 +742,12 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Force", meta = (PinHiddenByDefault))
 	EKawaiiPhysicsWindSampleMode WindSampleMode = EKawaiiPhysicsWindSampleMode::NodeCenter;
 
-	// 単純な外力ベクトル
-	// Simple external force vector
+	/**
+	* 単純な外力ベクトル。毎ステップ、位置に SimpleExternalForce * DeltaTime を加える。
+	* Verlet のため、加えた変位は次のステップの速度にも残り、一定の向きに押し続ける力として働く
+	* Simple external force vector. Adds SimpleExternalForce * DeltaTime to the position every step.
+	* Because of Verlet integration, the offset carries into the next step's velocity, so it acts as a steady push in one direction
+	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Force|External Force",
 		meta = (PinHiddenByDefault))
 	FVector SimpleExternalForce = FVector::ZeroVector;
@@ -2016,7 +2022,7 @@ protected:
 	 *  速度から位置を更新する（Location += Velocity * GetStepDeltaTime()）。 */
 	void IntegrateVerletStepPosition(FKawaiiPhysicsModifyBone& Bone, const FVector& Velocity);
 
-	/** simple external force（速度を経由しない位置オフセット。位置空間の後処理）。 */
+	/** simple external force（速度の計算を通さない位置オフセット。位置空間の後処理。加えた分は次のステップの速度に残る）。 */
 	void ApplySimpleExternalForce(FKawaiiPhysicsModifyBone& Bone);
 
 	/** ComponentSpace/WorldSpace の world 移動追従（BaseBoneSpace は Simulate() 側で別処理、Output依存）。 */

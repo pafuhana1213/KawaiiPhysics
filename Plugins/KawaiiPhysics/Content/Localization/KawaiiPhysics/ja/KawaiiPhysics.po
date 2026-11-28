@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: KawaiiPhysics\n"
-"POT-Creation-Date: 2026-11-26 18:12\n"
-"PO-Revision-Date: 2026-11-26 18:12\n"
+"POT-Creation-Date: 2026-11-28 18:24\n"
+"PO-Revision-Date: 2026-11-28 18:24\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -437,8 +437,8 @@ msgstr "レガシーGravityを使用"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bUseLegacyGravity [BoolProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bUseLegacyGravity [BoolProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:bUseLegacyGravity"
-msgid "Gravityの適用方式（レガシー互換）\ntrue : 従来互換（位置に 0.5 * Gravity * dt^2 を加算）\nfalse: AnimDynamics互換（速度に Gravity * dt を加算してから位置更新）\nGravity application method (legacy compatibility)\ntrue : Legacy compatibility (add 0.5 * Gravity * dt^2 to position)\nfalse: AnimDynamics compatibility (add Gravity * dt to velocity before updating position)"
-msgstr "Gravityの適用方式（レガシー互換）\ntrue : 従来互換（位置に 0.5 * Gravity * dt^2 を加算）\nfalse: AnimDynamics互換（速度に Gravity * dt を加算してから位置更新）"
+msgid "旧版（v1.19 以前）の重力の挙動に合わせるための互換設定。新規のセットアップでは false のまま使う\ntrue : 従来互換（位置に 0.5 * Gravity * dt^2 を加算）\nfalse: AnimDynamics互換（速度に Gravity * dt を加算してから位置更新）\nCompatibility setting to match the gravity behavior of older versions (v1.19 and earlier). Leave false for new setups\ntrue : Legacy compatibility (add 0.5 * Gravity * dt^2 to position)\nfalse: AnimDynamics compatibility (add Gravity * dt to velocity before updating position)"
+msgstr "旧版（v1.19 以前）の重力の挙動に合わせるための互換設定。新規のセットアップでは false のまま使う\ntrue : 従来互換（位置に 0.5 * Gravity * dt^2 を加算）\nfalse: AnimDynamics互換（速度に Gravity * dt を加算してから位置更新）"
 
 #. Key:	AnimNode_KawaiiPhysics:bUseSharedCollision
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bUseSharedCollision [BoolProperty DisplayName meta-data]
@@ -794,8 +794,8 @@ msgstr "コリジョン用Physics Asset"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:PhysicsAssetForLimits [ObjectProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:PhysicsAssetForLimits [ObjectProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:PhysicsAssetForLimits"
-msgid "コリジョン設定（PhysicsAsset版）。別AnimNode・ABPで設定を流用したい場合はこちらを推奨\nCollision settings (PhysicsAsset). This is recommended if you want to reuse the settings for another AnimNode or ABP."
-msgstr "コリジョン設定（PhysicsAsset版）。別AnimNode・ABPで設定を流用したい場合はこちらを推奨"
+msgid "コリジョン設定（PhysicsAsset版）。別AnimNode・ABPで設定を流用したい場合はこちらを推奨\nこのノードが揺らすボーンに付いたボディも取り込むため、揺れもの自身が押し出されることがある。その場合は、そのボディを除いた PhysicsAsset を使う\nCollision settings (PhysicsAsset). This is recommended if you want to reuse the settings for another AnimNode or ABP.\nBodies on bones simulated by this node are also imported, which can push the simulated bones themselves. In that case, use a PhysicsAsset without those bodies."
+msgstr "コリジョン設定（PhysicsAsset版）。別AnimNode・ABPで設定を流用したい場合はこちらを推奨\nこのノードが揺らすボーンに付いたボディも取り込むため、揺れもの自身が押し出されることがある。その場合は、そのボディを除いた PhysicsAsset を使う"
 
 #. Key:	Physics Settings
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:PhysicsSettings [StructProperty Category meta-data]
@@ -934,8 +934,8 @@ msgstr "単純なExternal Force"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleExternalForce [StructProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleExternalForce [StructProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:SimpleExternalForce"
-msgid "単純な外力ベクトル\nSimple external force vector"
-msgstr "単純な外力ベクトル"
+msgid "単純な外力ベクトル。毎ステップ、位置に SimpleExternalForce * DeltaTime を加える。\nVerlet のため、加えた変位は次のステップの速度にも残り、一定の向きに押し続ける力として働く\nSimple external force vector. Adds SimpleExternalForce * DeltaTime to the position every step.\nBecause of Verlet integration, the offset carries into the next step's velocity, so it acts as a steady push in one direction"
+msgstr "単純な外力ベクトル。毎ステップ、位置に SimpleExternalForce * DeltaTime を加える。\nVerlet のため、加えた変位は次のステップの速度にも残り、一定の向きに押し続ける力として働く"
 
 #. Key:	AnimNode_KawaiiPhysics:SimpleWorldCollisionConvexFallbackShape
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionConvexFallbackShape [EnumProperty DisplayName meta-data]
@@ -4535,13 +4535,6 @@ msgctxt "UObjectToolTips,KawaiiPhysicsSyncBone:bEnableDistanceAttenuation"
 msgid "SyncBoneとの距離に応じてTargetへの適用量(Alpha)を減衰させる設定\nAttenuation of application amount(Alpha) based on distance from SyncBone to each Target"
 msgstr "SyncBoneとの距離に応じてTargetへの適用量(Alpha)を減衰させる設定"
 
-#. Key:	Sync Bone
-#. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty Category meta-data]
-#: /Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty Category meta-data]
-msgctxt "UObjectCategory,Sync Bone"
-msgid "Sync Bone"
-msgstr "同期ボーン"
-
 #. Key:	KawaiiPhysicsSyncBone:Bone
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty DisplayName meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty DisplayName meta-data]
@@ -4800,6 +4793,13 @@ msgstr "子Target（プレビュー）"
 msgctxt "UObjectToolTips,KawaiiPhysicsSyncTargetRoot:ChildTargets"
 msgid "適用対象である子ボーン\nChild bones that are targets for application"
 msgstr "適用対象である子ボーン"
+
+#. Key:	Sync Bone
+#. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate [StructProperty Category meta-data]
+#: /Script/KawaiiPhysics.KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate [StructProperty Category meta-data]
+msgctxt "UObjectCategory,Sync Bone"
+msgid "Sync Bone"
+msgstr "同期ボーン"
 
 #. Key:	KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate [StructProperty DisplayName meta-data]
@@ -7567,36 +7567,36 @@ msgid "Gust"
 msgstr ""
 
 #. Key:	KawaiiPhysicsNodeTitleFormat
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(173)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(173)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(180)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(180)
 msgctxt "KawaiiPhysicsWindScopeTarget,KawaiiPhysicsNodeTitleFormat"
 msgid "{0} - External Force [{1}]"
 msgstr "{0} - 外力 [{1}]"
 
 #. Key:	UnknownKawaiiPhysicsNodeTitle
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(177)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(177)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(184)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(184)
 msgctxt "KawaiiPhysicsWindScopeTarget,UnknownKawaiiPhysicsNodeTitle"
 msgid "KawaiiPhysics Node"
 msgstr "KawaiiPhysics ノード"
 
 #. Key:	SharedPublisherNoTagTitle
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(183)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(183)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(190)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(190)
 msgctxt "KawaiiPhysicsWindScopeTarget,SharedPublisherNoTagTitle"
 msgid "No Tag"
 msgstr ""
 
 #. Key:	SharedPublisherTitleFormat
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(185)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(185)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(192)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(192)
 msgctxt "KawaiiPhysicsWindScopeTarget,SharedPublisherTitleFormat"
 msgid "Kawaii Physics Shared Publisher ({0})"
 msgstr ""
 
 #. Key:	UnknownSharedPublisherTitle
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(188)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(188)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(195)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(195)
 msgctxt "KawaiiPhysicsWindScopeTarget,UnknownSharedPublisherTitle"
 msgid "Kawaii Physics Shared Publisher"
 msgstr ""
