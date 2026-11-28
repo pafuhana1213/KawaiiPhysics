@@ -1531,18 +1531,18 @@ public:
 	}
 
 	/**
-	 * 角度制限の基準になる親のインデックスを返す。コリジョン専用 dummy の位置は実端点から決まるため、実親までたどる
-	 * Returns the index of the parent used as the angle limit reference. Collision-only dummies are placed from the real endpoints, so this walks up to the real parent.
+	 * 角度制限、ボーン長・出力長の復元、Simulate の Stiffness・外力、EditMode プレビューの基準親を返す。
+	 * コリジョン専用のボーン間ダミーは全実ボーンの積分後に配置されるため、直後のダミーを親にすると前ステップの位置を読む。
+	 * Returns the reference parent for angle limits, bone/output length restore, Simulate stiffness and external forces, and EditMode preview.
+	 * Collision-only inter-bone dummies are placed after all real bones are integrated; using the immediate dummy parent would read its previous-step position.
 	 */
 	int32 GetAngleLimitParentIndex(const FKawaiiPhysicsModifyBone& Bone) const
 	{
-		int32 ParentIndex = Bone.ParentIndex;
-		if (bBoneSubdivisionCollisionOnly)
+		const int32 ParentIndex = Bone.ParentIndex;
+		if (bBoneSubdivisionCollisionOnly && ModifyBones.IsValidIndex(ParentIndex) &&
+			ModifyBones[ParentIndex].bInterBoneDummy)
 		{
-			while (ModifyBones.IsValidIndex(ParentIndex) && ModifyBones[ParentIndex].bInterBoneDummy)
-			{
-				ParentIndex = ModifyBones[ParentIndex].ParentIndex;
-			}
+			return ModifyBones[ParentIndex].InterBoneRealParentIndex;
 		}
 		return ParentIndex;
 	}

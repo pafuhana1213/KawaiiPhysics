@@ -1567,7 +1567,9 @@ void FAnimNode_KawaiiPhysics::Simulate(FKawaiiPhysicsModifyBone& Bone,
 {
 	SCOPE_CYCLE_COUNTER(STAT_KawaiiPhysics_Simulate);
 
-	const FKawaiiPhysicsModifyBone& ParentBone = ModifyBones[Bone.ParentIndex];
+	// コリジョン専用 dummy は全実ボーンの積分後に配置されるため、ここで親にすると前ステップの位置を基準に Stiffness が効き、
+	// 何にも当たらない鎖の動きが分割数で変わる。角度制限・長さ復元と同じく実親を基準にする
+	const FKawaiiPhysicsModifyBone& ParentBone = ModifyBones[GetAngleLimitParentIndex(Bone)];
 
 	// wind（Output依存）を計算。減衰後の速度に足し込む寄与として ComputeVerletStepVelocity へ渡す。
 	FVector WindVelocity = FVector::ZeroVector;
