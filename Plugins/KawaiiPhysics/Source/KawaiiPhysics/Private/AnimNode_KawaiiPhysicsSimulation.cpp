@@ -804,7 +804,9 @@ void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Ou
 							{
 								const auto* Source = ExternalForces.IsValidIndex(Item.SourceForceIndex)
 									? AnimNodeKawaiiPhysicsSimulationPrivate::GetMutableProceduralWindInNode(ExternalForces[Item.SourceForceIndex]) : nullptr;
-								if (Source != Item.SourceWind || !Source || !Source->bIsEnabled || !Source->RuntimeState.IsValid())
+								// Publisher の風が無効な間は元の時計が止まる。写し続けると突風が終わらないので、元の風が無効なときと同じく自分の時計で続ける
+								if (Source != Item.SourceWind || !Source || !Source->bIsEnabled || !Source->RuntimeState.IsValid() ||
+									Source->RuntimeState->bPublisherWindDisabled)
 								{
 									Item.SourceWind = nullptr;
 									Item.SourceForceIndex = INDEX_NONE;
