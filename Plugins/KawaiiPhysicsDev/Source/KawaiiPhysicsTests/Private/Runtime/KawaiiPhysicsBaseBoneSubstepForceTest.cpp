@@ -1031,7 +1031,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBaseBoneNoisyWindStepScalesTest,
 bool FBaseBoneNoisyWindStepScalesTest::RunTest(const FString& Parameters)
 {
 	bool bOk = true;
-	// (2,0,1) は写像に逆が無い場合（F6）。逆行列の代わりに単位行列を使うと、30fps だけ方向と強さが変わる。
+	// (2,0,1) は写像に逆が無い場合。逆行列の代わりに単位行列を使うと、30fps だけ方向と強さが変わる。
 	for (const FVector& Scale : {FVector(2, 1, 1), FVector(-1, 1, 1), FVector(2, 0, 1)})
 	{
 		const bool bSingularScale = Scale.Y == 0.0;

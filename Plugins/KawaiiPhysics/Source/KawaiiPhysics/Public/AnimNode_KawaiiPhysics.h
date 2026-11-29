@@ -64,7 +64,7 @@ struct FKawaiiPhysicsTransientExternalForce
 	float RemainingLifetime = 0.0f;
 	int64 HandleId = 0;
 	// 一時突風の時刻の継承元（ExternalForces の index と、照合専用のポインタ。読むのは照合が通ったときだけ）。
-	// 元が消えた・無効になった・配列が変わったら INDEX_NONE / nullptr に戻し、以後は自分の時計で進む
+	// 元が消えた・無効になった（Publisher の風の無効を含む）・時計が戻った・配列が変わったら INDEX_NONE / nullptr に戻し、以後は自分の時計で進む
 	// Source of the transient gust's clock (ExternalForces index plus a pointer used only for identity checks).
 	int32 SourceForceIndex = INDEX_NONE;
 	const FKawaiiPhysics_ExternalForce_ProceduralWind* SourceWind = nullptr;
@@ -548,8 +548,8 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	UPROPERTY(Transient, VisibleAnywhere, AdvancedDisplay, Category = "Collision", meta = (DisplayName = "Box Collision Data"))
 	TArray<FBoxLimit> BoxLimitsData;
 	/** 
-	* コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）における平面コリジョンのプレビュー
-	* Preview of planar collision from the DataAsset, PhysicsAsset and mirroring
+	* コリジョン設定（DataAsset / ミラー由来）における平面コリジョンのプレビュー
+	* Preview of planar collision from the DataAsset and mirroring
 	*/
 	UPROPERTY(Transient, VisibleAnywhere, AdvancedDisplay, Category = "Collision", meta = (DisplayName = "Planar Collision Data"))
 	TArray<FPlanarLimit> PlanarLimitsData;
@@ -948,8 +948,8 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	bool bOverrideSimpleWorldCollisionGatherRadius = false;
 
 	/**
-	* シンプルワールドコリジョンの収集半径のオーバーライド。無効時は SkeletalMesh の Bounds から自動算出します。
-	* Override for the Simple World Collision gather radius. When disabled, it is calculated automatically from SkeletalMesh bounds.
+	* シンプルワールドコリジョンの収集半径のオーバーライド。無効時または 0 のときは、SkeletalMesh の Bounds の半径と Project Settings の倍率から自動算出します。
+	* Override for the Simple World Collision gather radius. When disabled or 0, it is calculated automatically from the SkeletalMesh bounds radius and the scale in Project Settings.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision|Simple World Collision",
 		meta = (PinHiddenByDefault, EditCondition = "bOverrideSimpleWorldCollisionGatherRadius", ClampMin = "0",

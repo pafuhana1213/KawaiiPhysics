@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: KawaiiPhysics\n"
-"POT-Creation-Date: 2026-11-29 17:02\n"
-"PO-Revision-Date: 2026-11-29 17:02\n"
+"POT-Creation-Date: 2026-11-29 18:01\n"
+"PO-Revision-Date: 2026-11-29 18:01\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -857,8 +857,8 @@ msgstr "コリジョンデータ（プレーン）"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:PlanarLimitsData [ArrayProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:PlanarLimitsData [ArrayProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:PlanarLimitsData"
-msgid "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）における平面コリジョンのプレビュー\nPreview of planar collision from the DataAsset, PhysicsAsset and mirroring"
-msgstr "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）における平面コリジョンのプレビュー"
+msgid "コリジョン設定（DataAsset / ミラー由来）における平面コリジョンのプレビュー\nPreview of planar collision from the DataAsset and mirroring"
+msgstr "コリジョン設定（DataAsset / ミラー由来）における平面コリジョンのプレビュー"
 
 #. Key:	AnimNode_KawaiiPhysics:RadiusCurveData
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:RadiusCurveData [StructProperty DisplayName meta-data]
@@ -976,8 +976,8 @@ msgstr "収集半径"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionGatherRadius [FloatProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionGatherRadius [FloatProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:SimpleWorldCollisionGatherRadius"
-msgid "シンプルワールドコリジョンの収集半径のオーバーライド。無効時は SkeletalMesh の Bounds から自動算出します。\nOverride for the Simple World Collision gather radius. When disabled, it is calculated automatically from SkeletalMesh bounds."
-msgstr "シンプルワールドコリジョンの収集半径のオーバーライド。無効時は SkeletalMesh の Bounds から自動算出します。"
+msgid "シンプルワールドコリジョンの収集半径のオーバーライド。無効時または 0 のときは、SkeletalMesh の Bounds の半径と Project Settings の倍率から自動算出します。\nOverride for the Simple World Collision gather radius. When disabled or 0, it is calculated automatically from the SkeletalMesh bounds radius and the scale in Project Settings."
+msgstr "シンプルワールドコリジョンの収集半径のオーバーライド。無効時または 0 のときは、SkeletalMesh の Bounds の半径と Project Settings の倍率から自動算出します。"
 
 #. Key:	AnimNode_KawaiiPhysics:SimpleWorldCollisionObjectTypes
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionObjectTypes [ArrayProperty DisplayName meta-data]
@@ -1431,8 +1431,8 @@ msgstr "風プリセットDataAsset"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher:WindPresetDataAsset [ObjectProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher:WindPresetDataAsset [ObjectProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysicsSharedPublisher:WindPresetDataAsset"
-msgid "設定すると、初期化・reinit のたびに Wind Preset Tag のプリセットを Shared Wind に適用する（Shared Wind の 11 項目が上書きされ、Enabled=true / Time Scale=1 になる）。null なら Shared Wind の値をそのまま使う。\nWhen set, the preset selected by Wind Preset Tag is applied to Shared Wind on every initialize / reinit (11 fields overwritten, Enabled=true, Time Scale=1). Leave null to use the Shared Wind values as authored."
-msgstr "設定すると、初期化・reinit のたびに Wind Preset Tag のプリセットを Shared Wind に適用する（Shared Wind の 11 項目が上書きされ、Enabled=true / Time Scale=1 になる）。null なら Shared Wind の値をそのまま使う。"
+msgid "設定すると、初期化・reinit や、Tag・プリセットの変更などのときに、Wind Preset Tag のプリセットを Shared Wind に適用する（Shared Wind の 11 項目が上書きされ、Enabled=true / Time Scale=1 になる）。null なら Shared Wind の値をそのまま使う。\nWhen set, the preset selected by Wind Preset Tag is applied to Shared Wind on initialize / reinit and when the tag or preset changes, among others (11 fields overwritten, Enabled=true, Time Scale=1). Leave null to use the Shared Wind values as authored."
+msgstr "設定すると、初期化・reinit や、Tag・プリセットの変更などのときに、Wind Preset Tag のプリセットを Shared Wind に適用する（Shared Wind の 11 項目が上書きされ、Enabled=true / Time Scale=1 になる）。null なら Shared Wind の値をそのまま使う。"
 
 #. Key:	AnimNode_KawaiiPhysicsSharedPublisher:WindPresetTag
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher:WindPresetTag [StructProperty DisplayName meta-data]
@@ -4535,13 +4535,6 @@ msgctxt "UObjectToolTips,KawaiiPhysicsSyncBone:bEnableDistanceAttenuation"
 msgid "SyncBoneとの距離に応じてTargetへの適用量(Alpha)を減衰させる設定\nAttenuation of application amount(Alpha) based on distance from SyncBone to each Target"
 msgstr "SyncBoneとの距離に応じてTargetへの適用量(Alpha)を減衰させる設定"
 
-#. Key:	Sync Bone
-#. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty Category meta-data]
-#: /Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty Category meta-data]
-msgctxt "UObjectCategory,Sync Bone"
-msgid "Sync Bone"
-msgstr "同期ボーン"
-
 #. Key:	KawaiiPhysicsSyncBone:Bone
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty DisplayName meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty DisplayName meta-data]
@@ -4800,6 +4793,13 @@ msgstr "子Target（プレビュー）"
 msgctxt "UObjectToolTips,KawaiiPhysicsSyncTargetRoot:ChildTargets"
 msgid "適用対象である子ボーン\nChild bones that are targets for application"
 msgstr "適用対象である子ボーン"
+
+#. Key:	Sync Bone
+#. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate [StructProperty Category meta-data]
+#: /Script/KawaiiPhysics.KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate [StructProperty Category meta-data]
+msgctxt "UObjectCategory,Sync Bone"
+msgid "Sync Bone"
+msgstr "同期ボーン"
 
 #. Key:	KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate [StructProperty DisplayName meta-data]

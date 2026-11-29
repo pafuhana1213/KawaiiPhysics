@@ -641,10 +641,10 @@ public:
 		bool bFilterExactMatch = false);
 
 	/**
-	 * ハンドルで停止できるランタイム専用 ProceduralWind Gust を開始する。Duration は Rise + Hold + Decay の合計秒（ノードの物理の時間。ノードの TimeScale に従う）で、Hold = max(0, Duration - RiseTime - DecayTime)（KawaiiPhysics::ResolveWindGustEnvelope）。RiseTime + DecayTime が Duration を超える場合は、Duration に収まるよう両方を比例して短くする。
+	 * ハンドルで停止できるランタイム専用 ProceduralWind Gust を開始する。Duration は Rise + Hold + Decay の合計秒（ノードの物理の時間。ノードの TimeScale に従う）で、Hold = max(0, Duration - RiseTime - DecayTime)（KawaiiPhysics::ResolveWindGustEnvelope）。RiseTime + DecayTime が Duration を超える場合は、Duration に収まるよう両方を比例して短くする。継承元の風が Publisher の風を使っている間は、その風の時計に従う。
 	 * Duration が 0 以下または非有限なら突風を作らず、警告をプロセスで 1 回出す。
 	 * bRealTimeEnvelope: true = ProceduralWind の TimeScale を無視して進行（ノードの TimeScale には従う）/ false = wind 時間で進行（ProceduralWind の TimeScale の影響を受ける。旧 Trigger API 相当）。同時に保持できる transient スロットは上限8で、超過時は最古が破棄される。破棄された風のハンドルは失効し Stop は no-op。URO/LOD で評価が止まると実時間が伸びる。
-	 * Start a runtime-only ProceduralWind gust that can be stopped by handle. Duration is the total seconds of Rise + Hold + Decay in the node's physics time (follows the node's TimeScale), where Hold = max(0, Duration - RiseTime - DecayTime) (KawaiiPhysics::ResolveWindGustEnvelope). When RiseTime + DecayTime exceeds Duration, both are scaled down proportionally to fit.
+	 * Start a runtime-only ProceduralWind gust that can be stopped by handle. Duration is the total seconds of Rise + Hold + Decay in the node's physics time (follows the node's TimeScale), where Hold = max(0, Duration - RiseTime - DecayTime) (KawaiiPhysics::ResolveWindGustEnvelope). When RiseTime + DecayTime exceeds Duration, both are scaled down proportionally to fit. While the source wind uses a publisher's wind, the gust follows that wind's clock instead.
 	 * A non-positive or non-finite Duration creates no gust and emits one warning per process.
 	 * bRealTimeEnvelope: true = ignore ProceduralWind TimeScale (still follows the node's TimeScale) / false = progress in wind time (affected by ProceduralWind TimeScale; equivalent to the old Trigger API). Transient slots are capped at 8; beyond the cap, the oldest entry is evicted. Handles for evicted winds become stale and Stop is a no-op. If URO/LOD stops evaluation, real time is extended.
 	 * @param ExecResult ノード参照の解決結果 / Result of resolving the node reference.
@@ -706,13 +706,13 @@ public:
 		FKawaiiProceduralWindDynamicParams& OutParams);
 
 	/**
-	 * Component 内の対象 KawaiiPhysics ノードへ、ハンドルで停止できるランタイム専用 ProceduralWind Gust を開始する。Duration は Rise + Hold + Decay の合計秒（ノードの物理の時間。ノードの TimeScale に従う）で、Hold = max(0, Duration - RiseTime - DecayTime)（KawaiiPhysics::ResolveWindGustEnvelope）。RiseTime + DecayTime が Duration を超える場合は、Duration に収まるよう両方を比例して短くする。
+	 * Component 内の対象 KawaiiPhysics ノードへ、ハンドルで停止できるランタイム専用 ProceduralWind Gust を開始する。Duration は Rise + Hold + Decay の合計秒（ノードの物理の時間。ノードの TimeScale に従う）で、Hold = max(0, Duration - RiseTime - DecayTime)（KawaiiPhysics::ResolveWindGustEnvelope）。RiseTime + DecayTime が Duration を超える場合は、Duration に収まるよう両方を比例して短くする。継承元の風が Publisher の風を使っている間は、その風の時計に従う。
 	 * Duration が 0 以下または非有限なら突風を作らず、警告をプロセスで 1 回出す。
 	 * bRealTimeEnvelope: true = ProceduralWind の TimeScale を無視して進行（ノードの TimeScale には従う）/ false = wind 時間で進行（ProceduralWind の TimeScale の影響を受ける。旧 Trigger API 相当）。同時に保持できる transient スロットは上限8で、超過時は最古が破棄される。破棄された風のハンドルは失効し Stop は no-op。URO/LOD で評価が止まると実時間が伸びる。InheritAllWinds ファンアウトが上限8を超えた場合、共通ハンドルは保持された transient のみを指す。
 	 * Component / Linked AnimInstance / PostProcess から KawaiiPhysics ノード参照を収集する（FilterTags が空なら全件）。
 	 * AnimGraph の BlueprintThreadSafe 文脈から呼ぶ場合、対象は呼び出し元（呼び出しノード自身）の Component に限ります。
 	 * それ以外のオブジェクトから収集する場合は、そのオブジェクトが評価中でない GameThread で呼び出してください。
-	 * Start runtime-only ProceduralWind gusts on target KawaiiPhysics nodes in a component that can be stopped by handle. Duration is the total seconds of Rise + Hold + Decay in the node's physics time (follows the node's TimeScale), where Hold = max(0, Duration - RiseTime - DecayTime) (KawaiiPhysics::ResolveWindGustEnvelope). When RiseTime + DecayTime exceeds Duration, both are scaled down proportionally to fit.
+	 * Start runtime-only ProceduralWind gusts on target KawaiiPhysics nodes in a component that can be stopped by handle. Duration is the total seconds of Rise + Hold + Decay in the node's physics time (follows the node's TimeScale), where Hold = max(0, Duration - RiseTime - DecayTime) (KawaiiPhysics::ResolveWindGustEnvelope). When RiseTime + DecayTime exceeds Duration, both are scaled down proportionally to fit. While the source wind uses a publisher's wind, the gust follows that wind's clock instead.
 	 * A non-positive or non-finite Duration creates no gust and emits one warning per process.
 	 * bRealTimeEnvelope: true = ignore ProceduralWind TimeScale (still follows the node's TimeScale) / false = progress in wind time (affected by ProceduralWind TimeScale; equivalent to the old Trigger API). Transient slots are capped at 8; beyond the cap, the oldest entry is evicted. Handles for evicted winds become stale and Stop is a no-op. If URO/LOD stops evaluation, real time is extended. If InheritAllWinds fan-out exceeds the cap of 8, the shared handle only points to retained transients.
 	 * When called from an AnimGraph BlueprintThreadSafe context, the target must be the caller's (the calling node's) own Component. Collecting from any other object must be done from the GameThread while that object is not being evaluated.

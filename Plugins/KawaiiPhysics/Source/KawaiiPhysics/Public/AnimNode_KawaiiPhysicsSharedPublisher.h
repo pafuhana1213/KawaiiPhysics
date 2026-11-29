@@ -77,8 +77,8 @@ public:
 	FKawaiiPhysics_ExternalForce_ProceduralWind SharedWind;
 
 	/**
-	 * 設定すると、初期化・reinit のたびに Wind Preset Tag のプリセットを Shared Wind に適用する（Shared Wind の 11 項目が上書きされ、Enabled=true / Time Scale=1 になる）。null なら Shared Wind の値をそのまま使う。
-	 * When set, the preset selected by Wind Preset Tag is applied to Shared Wind on every initialize / reinit (11 fields overwritten, Enabled=true, Time Scale=1). Leave null to use the Shared Wind values as authored.
+	 * 設定すると、初期化・reinit や、Tag・プリセットの変更などのときに、Wind Preset Tag のプリセットを Shared Wind に適用する（Shared Wind の 11 項目が上書きされ、Enabled=true / Time Scale=1 になる）。null なら Shared Wind の値をそのまま使う。
+	 * When set, the preset selected by Wind Preset Tag is applied to Shared Wind on initialize / reinit and when the tag or preset changes, among others (11 fields overwritten, Enabled=true, Time Scale=1). Leave null to use the Shared Wind values as authored.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher|Wind",
 		meta = (PinHiddenByDefault, DisplayName = "Wind Preset Data Asset"))
