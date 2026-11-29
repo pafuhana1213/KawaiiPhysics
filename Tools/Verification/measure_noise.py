@@ -24,7 +24,7 @@ import compare_perf
 import run_cells
 
 MESH = '/Game/KawaiiPhysicsSample/Model/TAStyleKano/Mesh/test_kano1.test_kano1'
-ANIM_CLASS = '/Game/KawaiiPhysicsSample/Examples/09_Showcase/ABP_9_Kano.ABP_9_Kano_C'
+ANIM_CLASS = '/Game/KawaiiPhysicsSample/Examples/07_Showcase/ABP_07_Kano.ABP_07_Kano_C'
 GRID_SPACING = 400
 
 
