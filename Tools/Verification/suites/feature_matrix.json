@@ -18,12 +18,12 @@
 		"fixture": {
 			"chain": {
 				"mesh": "/Game/KawaiiPhysicsSample/Model/Chain/S_Chain.S_Chain",
-				"anim_class": "/Game/KawaiiPhysicsSample/Examples/01_BoneChain/ABP_1_1_RootBone.ABP_1_1_RootBone_C",
+				"anim_class": "/Game/KawaiiPhysicsSample/Examples/01_BoneChain/ABP_01_01_RootBone.ABP_01_01_RootBone_C",
 				"overrides": {"Gravity": "(X=400,Y=150,Z=-980)"}
 			},
 			"kano": {
 				"mesh": "/Game/KawaiiPhysicsSample/Model/TAStyleKano/Mesh/test_kano1.test_kano1",
-				"anim_class": "/Game/KawaiiPhysicsSample/Examples/09_Showcase/ABP_9_Kano.ABP_9_Kano_C",
+				"anim_class": "/Game/KawaiiPhysicsSample/Examples/07_Showcase/ABP_07_Kano.ABP_07_Kano_C",
 				"clear_external_forces": true
 			}
 		},
@@ -95,28 +95,28 @@
 	"extra_cells": [
 		{"id": "reg.cs_to_bb", "tags": {"group": "regression"}, "cell": {
 			"mesh": "/Game/KawaiiPhysicsSample/Model/TAStyleKano/Mesh/test_kano1.test_kano1",
-			"anim_class": "/Game/KawaiiPhysicsSample/Examples/09_Showcase/ABP_9_Kano.ABP_9_Kano_C",
+			"anim_class": "/Game/KawaiiPhysicsSample/Examples/07_Showcase/ABP_07_Kano.ABP_07_Kano_C",
 			"clear_external_forces": true,
 			"overrides": {"SimulationSpace": "ComponentSpace", "SimulationBaseBone": "(BoneName=\"local\")"},
 			"events": [{"frame": 150, "overrides": {"SimulationSpace": "BaseBoneSpace"}}]
 		}},
 		{"id": "reg.ws_to_bb", "tags": {"group": "regression"}, "cell": {
 			"mesh": "/Game/KawaiiPhysicsSample/Model/TAStyleKano/Mesh/test_kano1.test_kano1",
-			"anim_class": "/Game/KawaiiPhysicsSample/Examples/09_Showcase/ABP_9_Kano.ABP_9_Kano_C",
+			"anim_class": "/Game/KawaiiPhysicsSample/Examples/07_Showcase/ABP_07_Kano.ABP_07_Kano_C",
 			"clear_external_forces": true,
 			"overrides": {"SimulationSpace": "WorldSpace", "SimulationBaseBone": "(BoneName=\"local\")"},
 			"events": [{"frame": 150, "overrides": {"SimulationSpace": "BaseBoneSpace"}}]
 		}},
 		{"id": "reg.cs_to_ws", "tags": {"group": "regression"}, "cell": {
 			"mesh": "/Game/KawaiiPhysicsSample/Model/TAStyleKano/Mesh/test_kano1.test_kano1",
-			"anim_class": "/Game/KawaiiPhysicsSample/Examples/09_Showcase/ABP_9_Kano.ABP_9_Kano_C",
+			"anim_class": "/Game/KawaiiPhysicsSample/Examples/07_Showcase/ABP_07_Kano.ABP_07_Kano_C",
 			"clear_external_forces": true,
 			"overrides": {"SimulationSpace": "ComponentSpace"},
 			"events": [{"frame": 150, "overrides": {"SimulationSpace": "WorldSpace"}}]
 		}},
 		{"id": "reg.pelvis_reset", "tags": {"group": "regression"}, "cell": {
 			"mesh": "/Game/KawaiiPhysicsSample/Model/TAStyleKano/Mesh/test_kano1.test_kano1",
-			"anim_class": "/Game/KawaiiPhysicsSample/Examples/09_Showcase/ABP_9_Kano.ABP_9_Kano_C",
+			"anim_class": "/Game/KawaiiPhysicsSample/Examples/07_Showcase/ABP_07_Kano.ABP_07_Kano_C",
 			"clear_external_forces": true,
 			"overrides": {"SimulationSpace": "BaseBoneSpace", "SimulationBaseBone": "(BoneName=\"pelvis\")", "WarmUpFrames": "30"},
 			"events": [{"frame": 150, "reset_dynamics": true}]

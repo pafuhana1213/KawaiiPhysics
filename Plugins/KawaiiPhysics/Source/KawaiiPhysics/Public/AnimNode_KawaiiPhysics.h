@@ -502,7 +502,9 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 
 	/** 
 	* コリジョン設定（PhysicsAsset版）。別AnimNode・ABPで設定を流用したい場合はこちらを推奨
+	* このノードが揺らすボーンに付いたボディも取り込むため、揺れもの自身が押し出されることがある。その場合は、そのボディを除いた PhysicsAsset を使う
 	* Collision settings (PhysicsAsset). This is recommended if you want to reuse the settings for another AnimNode or ABP.
+	* Bodies on bones simulated by this node are also imported, which can push the simulated bones themselves. In that case, use a PhysicsAsset without those bodies.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision", meta = (PinHiddenByDefault, DisplayName = "Physics Asset for Collision"))
 	TObjectPtr<UPhysicsAsset> PhysicsAssetForLimits = nullptr;
@@ -690,14 +692,14 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	FVector Gravity = FVector::ZeroVector;
 
 	/**
-	* Gravityの適用方式（レガシー互換）
+	* 旧版（v1.19 以前）の重力の挙動に合わせるための互換設定。新規のセットアップでは false のまま使う
 	* true : 従来互換（位置に 0.5 * Gravity * dt^2 を加算）
 	* false: AnimDynamics互換（速度に Gravity * dt を加算してから位置更新）
-	* Gravity application method (legacy compatibility)
+	* Compatibility setting to match the gravity behavior of older versions (v1.19 and earlier). Leave false for new setups
 	* true : Legacy compatibility (add 0.5 * Gravity * dt^2 to position)
 	* false: AnimDynamics compatibility (add Gravity * dt to velocity before updating position)
 	*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Force", meta = (PinHiddenByDefault))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Force", AdvancedDisplay, meta = (PinHiddenByDefault))
 	bool bUseLegacyGravity = false;
 
 	/**
@@ -740,8 +742,12 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Force", meta = (PinHiddenByDefault))
 	EKawaiiPhysicsWindSampleMode WindSampleMode = EKawaiiPhysicsWindSampleMode::NodeCenter;
 
-	// 単純な外力ベクトル
-	// Simple external force vector
+	/**
+	* 単純な外力ベクトル。毎ステップ、位置に SimpleExternalForce * DeltaTime を加える。
+	* Verlet のため、加えた変位は次のステップの速度にも残り、一定の向きに押し続ける力として働く
+	* Simple external force vector. Adds SimpleExternalForce * DeltaTime to the position every step.
+	* Because of Verlet integration, the offset carries into the next step's velocity, so it acts as a steady push in one direction
+	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Force|External Force",
 		meta = (PinHiddenByDefault))
 	FVector SimpleExternalForce = FVector::ZeroVector;
@@ -968,20 +974,22 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 		EKawaiiPhysicsSimpleWorldSkeletalMeshCollision::None;
 
 	/**
+	* 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	* シンプルワールドコリジョンの収集元。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。
 	* Source for Simple World Collision. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision|Simple World Collision",
-		meta = (PinHiddenByDefault, EditCondition = "bUseSimpleWorldCollision", DisplayName = "Source"))
+		meta = (PinHiddenByDefault, EditCondition = "bUseSimpleWorldCollision", DisplayName = "Source (Experimental)"))
 	EKawaiiPhysicsSimpleWorldCollisionSource SimpleWorldCollisionSource =
 		EKawaiiPhysicsSimpleWorldCollisionSource::Local;
 
 	/**
+	* 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	* Shared / Auto で読む Kawaii Physics Shared Publisher の共有タグ。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。
 	* Shared tag for the Kawaii Physics Shared Publisher read by Shared / Auto. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision|Simple World Collision",
-		meta = (PinHiddenByDefault, EditCondition = "bUseSimpleWorldCollision && SimpleWorldCollisionSource != EKawaiiPhysicsSimpleWorldCollisionSource::Local", DisplayName = "Shared Tag"))
+		meta = (PinHiddenByDefault, EditCondition = "bUseSimpleWorldCollision && SimpleWorldCollisionSource != EKawaiiPhysicsSimpleWorldCollisionSource::Local", DisplayName = "Shared Tag (Experimental)"))
 	FGameplayTag SimpleWorldCollisionSharedTag;
 
 	/**
@@ -1531,18 +1539,18 @@ public:
 	}
 
 	/**
-	 * 角度制限の基準になる親のインデックスを返す。コリジョン専用 dummy の位置は実端点から決まるため、実親までたどる
-	 * Returns the index of the parent used as the angle limit reference. Collision-only dummies are placed from the real endpoints, so this walks up to the real parent.
+	 * 角度制限、ボーン長・出力長の復元、Simulate の Stiffness・外力、EditMode プレビューの基準親を返す。
+	 * コリジョン専用のボーン間ダミーは全実ボーンの積分後に配置されるため、直後のダミーを親にすると前ステップの位置を読む。
+	 * Returns the reference parent for angle limits, bone/output length restore, Simulate stiffness and external forces, and EditMode preview.
+	 * Collision-only inter-bone dummies are placed after all real bones are integrated; using the immediate dummy parent would read its previous-step position.
 	 */
 	int32 GetAngleLimitParentIndex(const FKawaiiPhysicsModifyBone& Bone) const
 	{
-		int32 ParentIndex = Bone.ParentIndex;
-		if (bBoneSubdivisionCollisionOnly)
+		const int32 ParentIndex = Bone.ParentIndex;
+		if (bBoneSubdivisionCollisionOnly && ModifyBones.IsValidIndex(ParentIndex) &&
+			ModifyBones[ParentIndex].bInterBoneDummy)
 		{
-			while (ModifyBones.IsValidIndex(ParentIndex) && ModifyBones[ParentIndex].bInterBoneDummy)
-			{
-				ParentIndex = ModifyBones[ParentIndex].ParentIndex;
-			}
+			return ModifyBones[ParentIndex].InterBoneRealParentIndex;
 		}
 		return ParentIndex;
 	}
@@ -2016,7 +2024,7 @@ protected:
 	 *  速度から位置を更新する（Location += Velocity * GetStepDeltaTime()）。 */
 	void IntegrateVerletStepPosition(FKawaiiPhysicsModifyBone& Bone, const FVector& Velocity);
 
-	/** simple external force（速度を経由しない位置オフセット。位置空間の後処理）。 */
+	/** simple external force（速度の計算を通さない位置オフセット。位置空間の後処理。加えた分は次のステップの速度に残る）。 */
 	void ApplySimpleExternalForce(FKawaiiPhysicsModifyBone& Bone);
 
 	/** ComponentSpace/WorldSpace の world 移動追従（BaseBoneSpace は Simulate() 側で別処理、Output依存）。 */

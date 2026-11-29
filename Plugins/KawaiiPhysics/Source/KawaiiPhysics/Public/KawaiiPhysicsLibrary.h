@@ -107,9 +107,9 @@ public:
 	static FKawaiiPhysicsReference ConvertToKawaiiPhysics(const FAnimNodeReference& Node,
 	                                                      EAnimNodeReferenceConversionResult& Result);
 
-	/** Kawaii Physics Shared Publisher を AnimNode 参照から取得する / Get a Kawaii Physics Shared Publisher from an anim node */
+	/** 実験的な機能です。次の版で設定や挙動が変わることがあります。Kawaii Physics Shared Publisher を AnimNode 参照から取得する / Experimental: settings and behavior may change in a future version. Get a Kawaii Physics Shared Publisher from an anim node */
 	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher",
-		meta = (BlueprintThreadSafe, ExpandEnumAsExecs = "Result", DisplayName = "Convert to Kawaii Physics Shared Publisher"))
+		meta = (BlueprintThreadSafe, ExpandEnumAsExecs = "Result", DisplayName = "Convert to Kawaii Physics Shared Publisher (Experimental)"))
 	static FKawaiiPhysicsSharedPublisherReference ConvertToKawaiiPhysicsSharedPublisher(
 		const FAnimNodeReference& Node,
 		EAnimNodeReferenceConversionResult& Result);
@@ -136,22 +136,24 @@ public:
 	                                      bool bFilterExactMatch);
 
 	/**
+	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * AnimInstance から Kawaii Physics Shared Publisher ノード参照を収集する（FilterTags が空なら全件）。
 	 * Collect Kawaii Physics Shared Publisher node references from an AnimInstance (empty FilterTags collects all nodes).
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher",
-		meta = (AutoCreateRefTerm = "FilterTags"))
+		meta = (AutoCreateRefTerm = "FilterTags", DisplayName = "Collect Kawaii Physics Shared Publisher Nodes (Experimental)"))
 	static TArray<FKawaiiPhysicsSharedPublisherReference> CollectKawaiiPhysicsSharedPublisherNodes(
 		UAnimInstance* AnimInstance,
 		const FGameplayTagContainer& FilterTags,
 		bool bFilterExactMatch = false);
 
 	/**
+	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * Component / Linked AnimInstance / PostProcess から Kawaii Physics Shared Publisher ノード参照を収集する（FilterTags が空なら全件）。
 	 * Collect Kawaii Physics Shared Publisher node references from a component, linked instances, and post-process instance (empty FilterTags collects all nodes).
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher",
-		meta = (AutoCreateRefTerm = "FilterTags"))
+		meta = (AutoCreateRefTerm = "FilterTags", DisplayName = "Collect Kawaii Physics Shared Publisher Nodes On Component (Experimental)"))
 	static TArray<FKawaiiPhysicsSharedPublisherReference> CollectKawaiiPhysicsSharedPublisherNodesOnComponent(
 		USkeletalMeshComponent* MeshComp,
 		const FGameplayTagContainer& FilterTags,
@@ -1206,10 +1208,11 @@ public:
 	}
 
 	/**
+	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * シンプルワールドコリジョンの収集元を設定
 	 * Set the source for Simple World Collision
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Simple World Collision", meta=(BlueprintThreadSafe))
+	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Simple World Collision", meta=(BlueprintThreadSafe, DisplayName = "Set Simple World Collision Source (Experimental)"))
 	static FKawaiiPhysicsReference SetSimpleWorldCollisionSource(
 		const FKawaiiPhysicsReference& KawaiiPhysics,
 		EKawaiiPhysicsSimpleWorldCollisionSource Source)
@@ -1223,7 +1226,8 @@ public:
 		return KawaiiPhysics;
 	}
 
-	UFUNCTION(BlueprintPure, Category = "Kawaii Physics|Simple World Collision", meta=(BlueprintThreadSafe))
+	/** 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version. */
+	UFUNCTION(BlueprintPure, Category = "Kawaii Physics|Simple World Collision", meta=(BlueprintThreadSafe, DisplayName = "Get Simple World Collision Source (Experimental)"))
 	static EKawaiiPhysicsSimpleWorldCollisionSource GetSimpleWorldCollisionSource(
 		const FKawaiiPhysicsReference& KawaiiPhysics)
 	{
@@ -1231,10 +1235,11 @@ public:
 	}
 
 	/**
+	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * Shared / Auto のシンプルワールドコリジョン共有タグを設定
 	 * Set the shared tag for Shared / Auto Simple World Collision
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Simple World Collision", meta=(BlueprintThreadSafe))
+	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Simple World Collision", meta=(BlueprintThreadSafe, DisplayName = "Set Simple World Collision Shared Tag (Experimental)"))
 	static FKawaiiPhysicsReference SetSimpleWorldCollisionSharedTag(
 		const FKawaiiPhysicsReference& KawaiiPhysics,
 		FGameplayTag SharedTag)
@@ -1248,7 +1253,8 @@ public:
 		return KawaiiPhysics;
 	}
 
-	UFUNCTION(BlueprintPure, Category = "Kawaii Physics|Simple World Collision", meta=(BlueprintThreadSafe))
+	/** 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version. */
+	UFUNCTION(BlueprintPure, Category = "Kawaii Physics|Simple World Collision", meta=(BlueprintThreadSafe, DisplayName = "Get Simple World Collision Shared Tag (Experimental)"))
 	static FGameplayTag GetSimpleWorldCollisionSharedTag(const FKawaiiPhysicsReference& KawaiiPhysics)
 	{
 		KAWAIIPHYSICS_VALUE_GETTER(FGameplayTag, SimpleWorldCollisionSharedTag);
@@ -1282,43 +1288,48 @@ public:
 	                                             FKawaiiPhysicsSimpleWorldCollisionDebugInfo& OutInfo);
 
 	/**
+	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * Shared Publisher の有効状態を次の Publisher Update で一時上書きする。Initialize / reinit でノードの UPROPERTY 値へ戻ります。
 	 * Temporarily override the Shared Publisher enabled state on the next Publisher Update. Initialize / reinit restores the node UPROPERTY value.
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher")
+	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher", meta = (DisplayName = "Set Shared Publisher Enabled (Experimental)"))
 	static bool SetSharedPublisherEnabled(AActor* Actor, FGameplayTag SharedGroupTag, bool bEnabled);
 
 	/**
+	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * Shared Publisher の Simple World Collision 設定を次の Publisher Update で一時上書きする。Initialize / reinit でノードの UPROPERTY 値へ戻ります。
 	 * Temporarily override the Shared Publisher Simple World Collision settings on the next Publisher Update. Initialize / reinit restores the node UPROPERTY value.
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher")
+	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher", meta = (DisplayName = "Set Simple World Collision Settings On Shared Publisher (Experimental)"))
 	static bool SetSimpleWorldCollisionSettingsOnSharedPublisher(
 		AActor* Actor,
 		FGameplayTag SharedGroupTag,
 		const FKawaiiPhysicsSimpleWorldCollisionSettings& Settings);
 
 	/**
+	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * Shared Publisher が最後に publish した実効 Simple World Collision 設定を取得する。
 	 * Get the effective Simple World Collision settings last published by the Shared Publisher.
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher")
+	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher", meta = (DisplayName = "Get Simple World Collision Settings On Shared Publisher (Experimental)"))
 	static bool GetSimpleWorldCollisionSettingsOnSharedPublisher(
 		AActor* Actor,
 		FGameplayTag SharedGroupTag,
 		FKawaiiPhysicsSimpleWorldCollisionSettings& OutSettings);
 
 	/**
+	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * Shared Publisher の診断情報を取得する。Entry が無い（ノード未初期化・Shipping ビルド）場合は false。
 	 * Get Shared Publisher diagnostics. Returns false when no entry exists (node not initialized or Shipping build).
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher", meta = (DevelopmentOnly))
+	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher", meta = (DevelopmentOnly, DisplayName = "Get Shared Publisher Debug Info (Experimental)"))
 	static bool GetSharedPublisherDebugInfo(
 		AActor* Actor,
 		FGameplayTag SharedGroupTag,
 		FKawaiiPhysicsSharedPublisherDebugInfo& OutInfo);
 
 	/**
+	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * 同じ Actor ファミリーの Shared Publisher（Tag）に突風を積む。Publisher の次の Update で消費され、Shared の全消費ノードに同時に届く。Publisher が無ければ false。
 	 * Duration は Rise + Hold + Decay の合計。既定では Wind の TimeScale を無視するゲーム内秒。Hold = max(0, Duration - RiseTime - DecayTime)。
 	 * Duration が 0 以下または非有限なら突風を作らず、警告をプロセスで 1 回出す。
@@ -1334,7 +1345,7 @@ public:
 	 * @param bRealTimeEnvelope true は Wind の TimeScale を無視する（ゲーム全体のポーズ・時間倍率には従う）。false は wind 時間 / True ignores wind TimeScale but follows game pause and time dilation; false uses wind time.
 	 * Publisher の突風は最大 8 件まで重なる。/ Publisher gusts stack, up to eight.
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher")
+	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher", meta = (DisplayName = "Start Procedural Wind Gust On Shared Publisher (Experimental)"))
 	static bool StartProceduralWindGustOnSharedPublisher(
 		AActor* Actor,
 		FGameplayTag SharedGroupTag,
@@ -1345,19 +1356,21 @@ public:
 		bool bRealTimeEnvelope = true);
 
 	/**
+	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * 同じ Actor ファミリーの Shared Publisher（Tag）へ全突風の停止を積む。Publisher が無ければ false。
 	 * Queues a stop request for all gusts on the Shared Publisher (tag) of this actor family. Returns false when no publisher exists.
 	 * @param Actor 対象 Actor ファミリー内の Actor / Actor in the target actor family.
 	 * @param SharedGroupTag 対象 Shared Publisher の Tag / Target Shared Publisher tag.
 	 * @param BlendOutTime 各突風の時計でのフェードアウト時間。非有限なら即時停止 / Fade-out time in each gust's clock; non-finite values stop immediately.
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher")
+	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher", meta = (DisplayName = "Stop Procedural Wind Gust On Shared Publisher (Experimental)"))
 	static bool StopProceduralWindGustOnSharedPublisher(
 		AActor* Actor,
 		FGameplayTag SharedGroupTag,
 		float BlendOutTime = 0.5f);
 
 	/**
+	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * bOverride が true の項目だけを Publisher の Shared Wind に上書きする。上書きは永続で、Initialize / reinit では戻らない（Set Shared Publisher Enabled / Set Simple World Collision Settings On Shared Publisher とは異なる）。
 	 * 共有されるのは Wind Direction 〜 Random Force Period の 13 項目で、Enabled / Phase Offset / Time Scale の override は Publisher 側の値を変えるだけで消費側には配られない。
 	 * Overrides only the fields whose bOverride is true on the publisher's Shared Wind. The override is persistent and is not reverted by Initialize / reinit (unlike Set Shared Publisher Enabled / Set Simple World Collision Settings On Shared Publisher).
@@ -1366,7 +1379,7 @@ public:
 	 * @param SharedGroupTag 対象 Shared Publisher の Tag / Target Shared Publisher tag.
 	 * @param Params Publisher の Shared Wind に適用する動的パラメータ / Dynamic parameters to apply to the publisher's Shared Wind.
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher")
+	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Shared Publisher", meta = (DisplayName = "Set Procedural Wind Parameters On Shared Publisher (Experimental)"))
 	static bool SetProceduralWindParametersOnSharedPublisher(
 		AActor* Actor,
 		FGameplayTag SharedGroupTag,

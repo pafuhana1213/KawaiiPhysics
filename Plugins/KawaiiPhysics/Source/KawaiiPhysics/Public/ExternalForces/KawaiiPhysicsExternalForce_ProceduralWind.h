@@ -347,17 +347,19 @@ struct KAWAIIPHYSICS_API FKawaiiPhysics_ExternalForce_ProceduralWind : public FK
 	FKawaiiPhysics_ExternalForce_ProceduralWind& operator=(const FKawaiiPhysics_ExternalForce_ProceduralWind& Other);
 
 	/**
+	* 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	* 風の計算元。Shared のとき、共有 13 項目（Wind Direction 〜 Random Force Period）は Publisher の値で毎フレーム上書きされ、このノードの値は無視される。Phase Offset / Seed / Time Scale / Enabled / ボーンフィルタ / 空間はこのノードの値のまま。Auto は Local フォールバック時にだけこのノードの共有 13 項目を使う
 	* Wind source. In Shared mode, the 13 shared fields (Wind Direction through Random Force Period) are overwritten every frame from the Publisher and this node's values are ignored. Phase Offset / Seed / Time Scale / Enabled / bone filters / space stay on this node. Auto uses this node's 13 shared fields only during Local fallback.
 	*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kawaii Physics|ExternalForce|Procedural Wind", meta = (DisplayName = "Wind Source", DisplayPriority = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kawaii Physics|ExternalForce|Procedural Wind", meta = (DisplayName = "Wind Source (Experimental)", DisplayPriority = 1))
 	EKawaiiPhysicsProceduralWindSource WindSource = EKawaiiPhysicsProceduralWindSource::Local;
 
 	/**
+	* 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	* Shared / Auto のときに参照する Shared Publisher の Shared Group Tag。Publisher 側の Shared Group Tag と一致させる
 	* Shared Group Tag of the Shared Publisher used in Shared / Auto mode. Must match the publisher's Shared Group Tag.
 	*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kawaii Physics|ExternalForce|Procedural Wind", meta = (DisplayName = "Shared Wind Tag", DisplayPriority = 1, EditCondition = "WindSource != EKawaiiPhysicsProceduralWindSource::Local"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kawaii Physics|ExternalForce|Procedural Wind", meta = (DisplayName = "Shared Wind Tag (Experimental)", DisplayPriority = 1, EditCondition = "WindSource != EKawaiiPhysicsProceduralWindSource::Local"))
 	FGameplayTag SharedWindTag;
 
 	/**

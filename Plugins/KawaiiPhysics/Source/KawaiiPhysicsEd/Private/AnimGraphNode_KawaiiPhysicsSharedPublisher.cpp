@@ -155,7 +155,7 @@ namespace AnimGraphNodeKawaiiPhysicsSharedPublisherPrivate
 		const int32 NumReaders = SimpleWorldEntry.IsValid() ? SimpleWorldEntry->GetNumReaders() : 0;
 
 		return FText::Format(
-			LOCTEXT("SharedPublisherPreviewPublishing", "Publishing: {0} / serial {1} / readers {2}"),
+			LOCTEXT("SharedPublisherPreviewPublishing", "Publishing: {0} / serial {1} / Simple World Collision readers {2}"),
 			FText::FromString(LiveNode->GetResolvedTag().ToString()),
 			FText::AsNumber(static_cast<int64>(PublishSerial)),
 			FText::AsNumber(NumReaders));
@@ -166,7 +166,7 @@ FText UAnimGraphNode_KawaiiPhysicsSharedPublisher::GetNodeTitle(ENodeTitleType::
 {
 	if (!CachedNodeTitles.IsTitleCached(TitleType, this))
 	{
-		const FText NodeTitle = LOCTEXT("SharedPublisherNodeTitle", "Kawaii Physics Shared Publisher");
+		const FText NodeTitle = LOCTEXT("SharedPublisherNodeTitle", "Kawaii Physics Shared Publisher (Experimental)");
 		if (TitleType == ENodeTitleType::FullTitle)
 		{
 			const FText TagText = Node.SharedGroupTag.IsValid()
@@ -189,7 +189,7 @@ FText UAnimGraphNode_KawaiiPhysicsSharedPublisher::GetNodeTitle(ENodeTitleType::
 FText UAnimGraphNode_KawaiiPhysicsSharedPublisher::GetTooltipText() const
 {
 	return LOCTEXT("SharedPublisherNodeTooltip",
-	               "Publishes Simple World Collision gather settings and wind state to every Kawaii Physics node that shares the same Shared Group Tag.\nPlace one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose.\nConsumers: set Simple World Collision > Source to Shared or Auto with the same tag.");
+	               "Experimental: settings and behavior may change in a future version.\nPublishes Simple World Collision gather settings and wind state to every Kawaii Physics node that shares the same Shared Group Tag.\nPlace one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose.\nConsumers: set Simple World Collision > Source to Shared or Auto with the same tag.");
 }
 
 FString UAnimGraphNode_KawaiiPhysicsSharedPublisher::GetNodeCategory() const
