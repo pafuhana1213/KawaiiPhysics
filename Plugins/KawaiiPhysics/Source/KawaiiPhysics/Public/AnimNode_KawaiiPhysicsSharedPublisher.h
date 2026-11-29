@@ -21,6 +21,8 @@ struct FKawaiiPhysicsSimpleWorldCollisionEntry;
 struct FKawaiiPhysicsSharedPublishHelper;
 
 /**
+ * 実験的な機能です。次の版で設定や挙動が変わることがあります。
+ * Experimental: settings and behavior may change in a future version.
  * Kawaii Physics ノード群が共有する Simple World Collision の収集設定と風の状態を、同じ Shared Group Tag を持つノードへ配る pass-through ノード。1 キャラ（Actor ファミリー）に 1 個、本体メッシュの Post Process AnimBP または Output Pose 直前の幹（Blend で weight 0 にならない位置）に置く。
  * A pass-through node that publishes Simple World Collision gather settings and wind state to every Kawaii Physics node sharing the same Shared Group Tag. Place one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose (a branch whose blend weight never reaches zero).
  */
