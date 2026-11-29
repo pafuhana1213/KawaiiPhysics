@@ -173,7 +173,7 @@ namespace KawaiiPhysicsSimpleWorldCollision
 
 	bool ShouldUseSimpleWorldGatherOrder(int32 NumOverlaps, int32 MaxGatheredComponents)
 	{
-		// 上限 0（CVar で指定可）では visit ループが即座に打ち切られるため、距離計算と StableSort を払わない（master と同じ O(1)）。
+		// 上限 0（CVar で指定可）では visit ループが即座に打ち切られるため、距離計算と StableSort を払わない。
 		return MaxGatheredComponents > 0 && NumOverlaps > MaxGatheredComponents;
 	}
 

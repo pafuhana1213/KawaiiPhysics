@@ -64,7 +64,7 @@ struct FKawaiiPhysicsTransientExternalForce
 	float RemainingLifetime = 0.0f;
 	int64 HandleId = 0;
 	// 一時突風の時刻の継承元（ExternalForces の index と、照合専用のポインタ。読むのは照合が通ったときだけ）。
-	// 元が消えた・無効になった・配列が変わったら INDEX_NONE / nullptr に戻し、以後は自分の時計で進む（GU-9）
+	// 元が消えた・無効になった・配列が変わったら INDEX_NONE / nullptr に戻し、以後は自分の時計で進む
 	// Source of the transient gust's clock (ExternalForces index plus a pointer used only for identity checks).
 	int32 SourceForceIndex = INDEX_NONE;
 	const FKawaiiPhysics_ExternalForce_ProceduralWind* SourceWind = nullptr;
@@ -2239,7 +2239,7 @@ private:
 	void SetSimpleWorldReaderKey(const FKawaiiPhysicsSimpleWorldRegistryKey& Key)
 	{
 		SimpleWorldReaderKey = Key;
-		// GameThread（ハーネス／将来の OnInitializeAnimInstance）からのみ呼ばれる前提なので、ここでの KeyObject デリファレンスは安全
+		// 自動テスト用。GameThread からのみ呼ぶ（KeyObject をデリファレンスするため）
 		SimpleWorldReaderKeyObjectName = Key.KeyObject.IsValid() ? Key.KeyObject->GetFName() : NAME_None;
 		bSimpleWorldReaderMode = Key.IsValid();
 		RequestSimpleWorldCollisionReinit();

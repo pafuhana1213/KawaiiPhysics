@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: KawaiiPhysics\n"
-"POT-Creation-Date: 2026-11-29 05:04\n"
-"PO-Revision-Date: 2026-11-29 05:04\n"
+"POT-Creation-Date: 2026-11-29 16:04\n"
+"PO-Revision-Date: 2026-11-29 16:04\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -1382,8 +1382,8 @@ msgstr "共有Wind"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher:SharedWind [StructProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher:SharedWind [StructProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysicsSharedPublisher:SharedWind"
-msgid "共有する ProceduralWind。本ノードでは風の位相クロック（Time）と有効フラグだけを配る。風のパラメータと突風の共有は後続の更新で有効になる。\nProceduralWind shared with consumers. This node currently publishes the wind clock (Time) and enabled flag; parameter and gust sharing arrives in a later change."
-msgstr "共有する ProceduralWind。本ノードでは風の位相クロック（Time）と有効フラグだけを配る。風のパラメータと突風の共有は後続の更新で有効になる。"
+msgid "消費側へ配る ProceduralWind。13 項目（Wind Direction 〜 Random Force Period）と、風の時計・有効状態・突風を共有する。Phase Offset / Seed / ボーンフィルタ / 空間は消費側の値を使う。\nProceduralWind shared with consumers: the 13 shared fields (Wind Direction through Random Force Period), the wind clock, enabled state, and gusts. Phase offsets, seed, bone filters, and space stay on each consumer."
+msgstr "消費側へ配る ProceduralWind。13 項目（Wind Direction 〜 Random Force Period）と、風の時計・有効状態・突風を共有する。Phase Offset / Seed / ボーンフィルタ / 空間は消費側の値を使う。"
 
 #. Key:	AnimNode_KawaiiPhysicsSharedPublisher:SimpleWorldCollision
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher:SimpleWorldCollision [StructProperty DisplayName meta-data]

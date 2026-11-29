@@ -69,8 +69,8 @@ public:
 	FKawaiiPhysicsSimpleWorldCollisionSettings SimpleWorldCollision;
 
 	/**
-	 * 共有する ProceduralWind。本ノードでは風の位相クロック（Time）と有効フラグだけを配る。風のパラメータと突風の共有は後続の更新で有効になる。
-	 * ProceduralWind shared with consumers. This node currently publishes the wind clock (Time) and enabled flag; parameter and gust sharing arrives in a later change.
+	 * 消費側へ配る ProceduralWind。13 項目（Wind Direction 〜 Random Force Period）と、風の時計・有効状態・突風を共有する。Phase Offset / Seed / ボーンフィルタ / 空間は消費側の値を使う。
+	 * ProceduralWind shared with consumers: the 13 shared fields (Wind Direction through Random Force Period), the wind clock, enabled state, and gusts. Phase offsets, seed, bone filters, and space stay on each consumer.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher|Wind",
 		meta = (PinHiddenByDefault, DisplayName = "Shared Wind"))

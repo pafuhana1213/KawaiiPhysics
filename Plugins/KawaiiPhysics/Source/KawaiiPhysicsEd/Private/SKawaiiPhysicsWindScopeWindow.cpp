@@ -3830,7 +3830,7 @@ UAnimGraphNode_Base* SKawaiiPhysicsWindScopeWindow::ResolveGraphNode() const
 
 FKawaiiPhysicsWindScopeTarget SKawaiiPhysicsWindScopeWindow::ResolveTarget() const
 {
-	// KawaiiPhysics ノード対象は Index が無効なら先頭の ProceduralWind へフォールバックする（旧実装と同じ挙動）
+	// KawaiiPhysics ノード対象は Index が無効なら先頭の ProceduralWind へフォールバックする
 	const auto ApplyIndexFallback = [](FKawaiiPhysicsWindScopeTarget Target)
 	{
 		if (UAnimGraphNode_KawaiiPhysics* KawaiiPhysicsNode = Target.ResolveKawaiiPhysicsGraphNode())

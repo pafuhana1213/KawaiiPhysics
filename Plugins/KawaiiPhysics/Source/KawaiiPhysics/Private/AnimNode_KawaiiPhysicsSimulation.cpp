@@ -338,12 +338,12 @@ void FAnimNode_KawaiiPhysics::ConsumeAndRemoveExpiredTransientExternalForces(con
 			if (Wind && Wind->RuntimeState.IsValid())
 			{
 				// まだ一度も評価されていない突風は寿命を減らさない（Simulate を飛ばすフレームが続いても、吹く前に消えないように）。
-				// 吹いている間も減らさない（終わる時刻は中の突風の時計で決まる。GU-7）
+				// 吹いている間も減らさない（終わる時刻は中の突風の時計で決まる）
 				if (!Item.bGustEvaluated || Wind->RuntimeState->Gusts.Num > 0)
 				{
 					continue;
 				}
-				// 中の突風が空になったフレームから、ノードの物理の時間で TransientGustLifetimeMargin 後に除去する（TW-GU-12）
+				// 中の突風が空になったフレームから、ノードの物理の時間で TransientGustLifetimeMargin 後に除去する
 				if (!Item.bGustCompletionStarted)
 				{
 					Item.RemainingLifetime = AnimNodeKawaiiPhysicsSimulationPrivate::TransientGustLifetimeMargin;
@@ -904,7 +904,7 @@ void FAnimNode_KawaiiPhysics::StepSubsteps(FComponentSpacePoseContext& Output,
 	}
 	else
 	{
-		// ===== 固定タイムステップ・サブステップ（§4） =====
+		// ===== 固定タイムステップ・サブステップ =====
 		const FKawaiiPhysicsSubstepPlan Plan = ComputeSubstepPlan(
 			SubstepAccumulator, FrameDeltaTime, MaxSubstepsCached, GetEffectiveTargetFramerate());
 		const float FixedDt = Plan.FixedDt;
@@ -955,7 +955,7 @@ void FAnimNode_KawaiiPhysics::StepSubsteps(FComponentSpacePoseContext& Output,
 			// 注: ローカル名は基底クラスのメンバ Alpha（ブレンド係数）を隠さないよう SubstepAlpha とする
 			const float SubstepAlpha = static_cast<float>(SubstepIndex + 1) / static_cast<float>(NumSteps);
 
-			// ポーズ目標をサブステップ補間（§5）
+			// ポーズ目標をサブステップ補間
 			for (FKawaiiPhysicsModifyBone& Bone : ModifyBones)
 			{
 				Bone.PoseLocation = FMath::Lerp(Bone.PrevPoseLocation, Bone.CurrentPoseLocation, SubstepAlpha);
