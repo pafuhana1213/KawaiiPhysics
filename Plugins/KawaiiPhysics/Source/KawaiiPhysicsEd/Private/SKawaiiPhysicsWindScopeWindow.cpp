@@ -2982,7 +2982,7 @@ TSharedRef<SWidget> SKawaiiPhysicsWindScopeWindow::GenerateSavePresetMenu()
 	if (!Settings || Settings->WindScopePresetDataAsset.IsNull())
 	{
 		FMenuBuilder MenuBuilder(true, nullptr);
-		const FText NoDataAssetText = LOCTEXT("SavePresetNoDataAssetMenuInfo", "Set the Wind Scope Preset Data Asset in Project Settings to save presets.");
+		const FText NoDataAssetText = LOCTEXT("SavePresetNoDataAssetMenuInfo", "Set Wind Preset Data Asset (Wind Scope category) in Project Settings to save presets.");
 		MenuBuilder.AddWidget(
 			SNew(SBox)
 			.MaxDesiredWidth(320.0f)
@@ -3055,10 +3055,10 @@ FText SKawaiiPhysicsWindScopeWindow::GetSavePresetToolTipText() const
 	const UKawaiiPhysicsDeveloperSettings* Settings = GetDefault<UKawaiiPhysicsDeveloperSettings>();
 	if (!Settings || Settings->WindScopePresetDataAsset.IsNull())
 	{
-		return LOCTEXT("SavePresetNoDataAssetTooltip", "Set the Wind Scope Preset Data Asset in Project Settings to save presets.");
+		return LOCTEXT("SavePresetNoDataAssetTooltip", "Set Wind Preset Data Asset (Wind Scope category) in Project Settings to save presets.");
 	}
 
-	return LOCTEXT("SavePresetTooltip", "Save current parameters to the preset DataAsset.");
+	return LOCTEXT("SavePresetTooltip", "Write current parameters to the preset DataAsset. The asset itself is not saved to disk.");
 }
 
 UKawaiiPhysicsWindPresetDataAsset* SKawaiiPhysicsWindScopeWindow::ResolveWritablePresetDataAsset(
@@ -3070,7 +3070,7 @@ UKawaiiPhysicsWindPresetDataAsset* SKawaiiPhysicsWindScopeWindow::ResolveWritabl
 		if (bShowNotification)
 		{
 			KawaiiPhysicsEdWindowUtils::ShowNotification(
-				LOCTEXT("SavePresetNoDataAsset", "Set the Wind Scope Preset Data Asset in Project Settings first."),
+				LOCTEXT("SavePresetNoDataAsset", "Set Wind Preset Data Asset (Wind Scope category) in Project Settings first."),
 				SNotificationItem::CS_Fail);
 		}
 		return nullptr;
@@ -3080,7 +3080,7 @@ UKawaiiPhysicsWindPresetDataAsset* SKawaiiPhysicsWindScopeWindow::ResolveWritabl
 	if (!PresetDataAsset && bShowNotification)
 	{
 		KawaiiPhysicsEdWindowUtils::ShowNotification(
-			LOCTEXT("SavePresetLoadDataAssetFailed", "Failed to load the Wind Scope Preset Data Asset."),
+			LOCTEXT("SavePresetLoadDataAssetFailed", "Failed to load the Wind Preset Data Asset."),
 			SNotificationItem::CS_Fail);
 	}
 	return PresetDataAsset;
@@ -3151,8 +3151,8 @@ bool SKawaiiPhysicsWindScopeWindow::SaveCurrentWindAsPreset(int32 PresetIndex)
 	KawaiiPhysicsEdWindowUtils::ShowNotification(
 		FText::Format(
 			bAddNewPreset
-				? LOCTEXT("SavePresetSucceededAdd", "Saved {0} wind preset.")
-				: LOCTEXT("SavePresetSucceededOverwrite", "Overwrote {0} wind preset."),
+				? LOCTEXT("SavePresetSucceededAdd", "Added {0} wind preset to the DataAsset. Save the asset to keep it.")
+				: LOCTEXT("SavePresetSucceededOverwrite", "Overwrote {0} wind preset in the DataAsset. Save the asset to keep it."),
 			SavedPresetName),
 		SNotificationItem::CS_Success);
 	return true;

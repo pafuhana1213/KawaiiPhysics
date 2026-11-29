@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: KawaiiPhysics\n"
-"POT-Creation-Date: 2026-11-29 16:04\n"
-"PO-Revision-Date: 2026-11-29 16:04\n"
+"POT-Creation-Date: 2026-11-29 17:02\n"
+"PO-Revision-Date: 2026-11-29 17:02\n"
 "Language-Team: \n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
@@ -346,8 +346,8 @@ msgstr "Box Collision Data"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:BoxLimitsData [ArrayProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:BoxLimitsData [ArrayProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:BoxLimitsData"
-msgid "コリジョン設定（DataAsset版）におけるボックスコリジョンのプレビュー\nPreview of box collision in collision settings (DataAsset version)"
-msgstr "コリジョン設定（DataAsset版）におけるボックスコリジョンのプレビュー\nPreview of box collision in collision settings (DataAsset version)"
+msgid "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるボックスコリジョンのプレビュー\nPreview of box collision from the DataAsset, PhysicsAsset and mirroring"
+msgstr "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるボックスコリジョンのプレビュー\nPreview of box collision from the DataAsset, PhysicsAsset and mirroring"
 
 #. Key:	Collision|Shared Collision
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bSharedCollisionSource [BoolProperty Category meta-data]
@@ -486,8 +486,8 @@ msgstr "Use Warm Up when Reset Dynamics"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bUseWarmUpWhenResetDynamics [BoolProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bUseWarmUpWhenResetDynamics [BoolProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:bUseWarmUpWhenResetDynamics"
-msgid "ResetDynamics時に物理の空回しを行うフラグ\nFlags to use warmup physics when ResetDynamics"
-msgstr "ResetDynamics時に物理の空回しを行うフラグ\nFlags to use warmup physics when ResetDynamics"
+msgid "ResetDynamics時に物理の空回しを行うフラグ。bNeedWarmUp が OFF でも、WarmUpFrames が 1 以上なら空回しを行う\nFlag to warm up physics on ResetDynamics. Runs when WarmUpFrames is 1 or more, even if bNeedWarmUp is off"
+msgstr "ResetDynamics時に物理の空回しを行うフラグ。bNeedWarmUp が OFF でも、WarmUpFrames が 1 以上なら空回しを行う\nFlag to warm up physics on ResetDynamics. Runs when WarmUpFrames is 1 or more, even if bNeedWarmUp is off"
 
 #. Key:	AnimNode_KawaiiPhysics:bUseWorldSpaceGravity
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bUseWorldSpaceGravity [BoolProperty DisplayName meta-data]
@@ -542,8 +542,8 @@ msgstr "Capsule Collision Data"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:CapsuleLimitsData [ArrayProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:CapsuleLimitsData [ArrayProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:CapsuleLimitsData"
-msgid "コリジョン設定（DataAsset版）におけるカプセルコリジョンのプレビュー\nPreview of capsule collision in collision settings (DataAsset version)"
-msgstr "コリジョン設定（DataAsset版）におけるカプセルコリジョンのプレビュー\nPreview of capsule collision in collision settings (DataAsset version)"
+msgid "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるカプセルコリジョンのプレビュー\nPreview of capsule collision from the DataAsset, PhysicsAsset and mirroring"
+msgstr "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるカプセルコリジョンのプレビュー\nPreview of capsule collision from the DataAsset, PhysicsAsset and mirroring"
 
 #. Key:	AnimNode_KawaiiPhysics:CollisionChannelSettings
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:CollisionChannelSettings [StructProperty DisplayName meta-data]
@@ -857,8 +857,8 @@ msgstr "Planar Collision Data"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:PlanarLimitsData [ArrayProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:PlanarLimitsData [ArrayProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:PlanarLimitsData"
-msgid "コリジョン設定（DataAsset版）における平面コリジョンのプレビュー\nPreview of planar collision in collision settings (DataAsset version)"
-msgstr "コリジョン設定（DataAsset版）における平面コリジョンのプレビュー\nPreview of planar collision in collision settings (DataAsset version)"
+msgid "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）における平面コリジョンのプレビュー\nPreview of planar collision from the DataAsset, PhysicsAsset and mirroring"
+msgstr "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）における平面コリジョンのプレビュー\nPreview of planar collision from the DataAsset, PhysicsAsset and mirroring"
 
 #. Key:	AnimNode_KawaiiPhysics:RadiusCurveData
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:RadiusCurveData [StructProperty DisplayName meta-data]
@@ -1004,8 +1004,8 @@ msgstr "Shared Tag (Experimental)"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSharedTag [StructProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSharedTag [StructProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:SimpleWorldCollisionSharedTag"
-msgid "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\nShared / Auto で読む Kawaii Physics Shared Publisher の共有タグ。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。\nShared tag for the Kawaii Physics Shared Publisher read by Shared / Auto. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback."
-msgstr "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\nShared / Auto で読む Kawaii Physics Shared Publisher の共有タグ。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。\nShared tag for the Kawaii Physics Shared Publisher read by Shared / Auto. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback."
+msgid "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\nShared / Auto で読む Kawaii Physics Shared Publisher の共有タグ。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。Shared Tag が未設定なら警告を出して Local として動作します。\nShared tag for the Kawaii Physics Shared Publisher read by Shared / Auto. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback. When Shared Tag is None, a warning is logged and the node runs as Local."
+msgstr "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\nShared / Auto で読む Kawaii Physics Shared Publisher の共有タグ。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。Shared Tag が未設定なら警告を出して Local として動作します。\nShared tag for the Kawaii Physics Shared Publisher read by Shared / Auto. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback. When Shared Tag is None, a warning is logged and the node runs as Local."
 
 #. Key:	AnimNode_KawaiiPhysics:SimpleWorldCollisionSkeletalMeshCollision
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSkeletalMeshCollision [EnumProperty DisplayName meta-data]
@@ -1032,8 +1032,8 @@ msgstr "Source (Experimental)"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSource [EnumProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSource [EnumProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:SimpleWorldCollisionSource"
-msgid "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\nシンプルワールドコリジョンの収集元。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。\nSource for Simple World Collision. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback."
-msgstr "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\nシンプルワールドコリジョンの収集元。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。\nSource for Simple World Collision. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback."
+msgid "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\nシンプルワールドコリジョンの収集元。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。Shared Tag が未設定なら警告を出して Local として動作します。\nSource for Simple World Collision. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback. When Shared Tag is None, a warning is logged and the node runs as Local."
+msgstr "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\nシンプルワールドコリジョンの収集元。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。Shared Tag が未設定なら警告を出して Local として動作します。\nSource for Simple World Collision. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback. When Shared Tag is None, a warning is logged and the node runs as Local."
 
 #. Key:	AnimNode_KawaiiPhysics:SimulationBaseBone
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimulationBaseBone [StructProperty DisplayName meta-data]
@@ -1109,8 +1109,8 @@ msgstr "Spherical Collision Data"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SphericalLimitsData [ArrayProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SphericalLimitsData [ArrayProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:SphericalLimitsData"
-msgid "コリジョン設定（DataAsset版）における球コリジョンのプレビュー\nPreview of sphere collision in collision settings (DataAsset version)"
-msgstr "コリジョン設定（DataAsset版）における球コリジョンのプレビュー\nPreview of sphere collision in collision settings (DataAsset version)"
+msgid "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）における球コリジョンのプレビュー\nPreview of sphere collision from the DataAsset, PhysicsAsset and mirroring"
+msgstr "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）における球コリジョンのプレビュー\nPreview of sphere collision from the DataAsset, PhysicsAsset and mirroring"
 
 #. Key:	AnimNode_KawaiiPhysics:StiffnessCurveData
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:StiffnessCurveData [StructProperty DisplayName meta-data]
@@ -1144,8 +1144,8 @@ msgstr "Sync Bones"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SyncBones [ArrayProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SyncBones [ArrayProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:SyncBones"
-msgid "同期元のボーンの移動・回転を物理制御下のボーンに適用します。スカートが足などを貫通するのを防ぐのに役立ちます\nApplies the movement and rotation of the sync source bone to the bone under physics control. Helps prevent skirts from penetrating legs, etc."
-msgstr "同期元のボーンの移動・回転を物理制御下のボーンに適用します。スカートが足などを貫通するのを防ぐのに役立ちます\nApplies the movement and rotation of the sync source bone to the bone under physics control. Helps prevent skirts from penetrating legs, etc."
+msgid "同期元のボーンの移動を物理制御下のボーンに適用します（回転は適用しません）。スカートが足などを貫通するのを防ぐのに役立ちます\nApplies the movement of the sync source bone to the bone under physics control (rotation is not applied). Helps prevent skirts from penetrating legs, etc."
+msgstr "同期元のボーンの移動を物理制御下のボーンに適用します（回転は適用しません）。スカートが足などを貫通するのを防ぐのに役立ちます\nApplies the movement of the sync source bone to the bone under physics control (rotation is not applied). Helps prevent skirts from penetrating legs, etc."
 
 #. Key:	AnimNode_KawaiiPhysics:TaperedCapsuleLimits
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:TaperedCapsuleLimits [ArrayProperty DisplayName meta-data]
@@ -1172,8 +1172,8 @@ msgstr "Tapered Capsule Collision Data"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:TaperedCapsuleLimitsData [ArrayProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:TaperedCapsuleLimitsData [ArrayProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:TaperedCapsuleLimitsData"
-msgid "コリジョン設定（DataAsset版）におけるテーパードカプセルコリジョンのプレビュー\nPreview of tapered capsule collision in collision settings (DataAsset version)"
-msgstr "コリジョン設定（DataAsset版）におけるテーパードカプセルコリジョンのプレビュー\nPreview of tapered capsule collision in collision settings (DataAsset version)"
+msgid "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるテーパードカプセルコリジョンのプレビュー\nPreview of tapered capsule collision from the DataAsset, PhysicsAsset and mirroring"
+msgstr "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるテーパードカプセルコリジョンのプレビュー\nPreview of tapered capsule collision from the DataAsset, PhysicsAsset and mirroring"
 
 #. Key:	AnimNode_KawaiiPhysics:TargetFramerate
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:TargetFramerate [IntProperty DisplayName meta-data]
@@ -1431,8 +1431,8 @@ msgstr "Wind Preset Data Asset"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher:WindPresetDataAsset [ObjectProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher:WindPresetDataAsset [ObjectProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysicsSharedPublisher:WindPresetDataAsset"
-msgid "設定すると、初期化・reinit のたびに Wind Preset Tag のプリセットを Shared Wind に適用する（Shared Wind の 12 項目が上書きされ、Enabled=true / Time Scale=1 になる）。null なら Shared Wind の値をそのまま使う。\nWhen set, the preset selected by Wind Preset Tag is applied to Shared Wind on every initialize / reinit (12 fields overwritten, Enabled=true, Time Scale=1). Leave null to use the Shared Wind values as authored."
-msgstr "設定すると、初期化・reinit のたびに Wind Preset Tag のプリセットを Shared Wind に適用する（Shared Wind の 12 項目が上書きされ、Enabled=true / Time Scale=1 になる）。null なら Shared Wind の値をそのまま使う。\nWhen set, the preset selected by Wind Preset Tag is applied to Shared Wind on every initialize / reinit (12 fields overwritten, Enabled=true, Time Scale=1). Leave null to use the Shared Wind values as authored."
+msgid "設定すると、初期化・reinit のたびに Wind Preset Tag のプリセットを Shared Wind に適用する（Shared Wind の 11 項目が上書きされ、Enabled=true / Time Scale=1 になる）。null なら Shared Wind の値をそのまま使う。\nWhen set, the preset selected by Wind Preset Tag is applied to Shared Wind on every initialize / reinit (11 fields overwritten, Enabled=true, Time Scale=1). Leave null to use the Shared Wind values as authored."
+msgstr "設定すると、初期化・reinit のたびに Wind Preset Tag のプリセットを Shared Wind に適用する（Shared Wind の 11 項目が上書きされ、Enabled=true / Time Scale=1 になる）。null なら Shared Wind の値をそのまま使う。\nWhen set, the preset selected by Wind Preset Tag is applied to Shared Wind on every initialize / reinit (11 fields overwritten, Enabled=true, Time Scale=1). Leave null to use the Shared Wind values as authored."
 
 #. Key:	AnimNode_KawaiiPhysicsSharedPublisher:WindPresetTag
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher:WindPresetTag [StructProperty DisplayName meta-data]
@@ -2362,8 +2362,8 @@ msgstr "Ripple Force"
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:RippleForce [FloatProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:RippleForce [FloatProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,KawaiiPhysics_ExternalForce_ProceduralWind:RippleForce"
-msgid "根元から毛先へ伝播する波揺れ(Ripple)の振幅。伝播の要は RippleTipPhaseDelay で、0 だと Sway と同じ動きになる。Wind Scope の Ripple 系列に対応\nAmplitude of the wave that travels from root to tip. RippleTipPhaseDelay drives the propagation; at 0 the motion matches Sway. Corresponds to the Ripple series in Wind Scope."
-msgstr "根元から毛先へ伝播する波揺れ(Ripple)の振幅。伝播の要は RippleTipPhaseDelay で、0 だと Sway と同じ動きになる。Wind Scope の Ripple 系列に対応\nAmplitude of the wave that travels from root to tip. RippleTipPhaseDelay drives the propagation; at 0 the motion matches Sway. Corresponds to the Ripple series in Wind Scope."
+msgid "根元から毛先へ伝播する波揺れ(Ripple)の振幅。伝播の要は RippleTipPhaseDelay で、0 だと Sway のように全ボーンが同位相で揺れる。Wind Scope の Ripple 系列に対応\nAmplitude of the wave that travels from root to tip. RippleTipPhaseDelay drives the propagation; at 0 all bones move in the same phase, like Sway. Corresponds to the Ripple series in Wind Scope."
+msgstr "根元から毛先へ伝播する波揺れ(Ripple)の振幅。伝播の要は RippleTipPhaseDelay で、0 だと Sway のように全ボーンが同位相で揺れる。Wind Scope の Ripple 系列に対応\nAmplitude of the wave that travels from root to tip. RippleTipPhaseDelay drives the propagation; at 0 all bones move in the same phase, like Sway. Corresponds to the Ripple series in Wind Scope."
 
 #. Key:	KawaiiPhysics_ExternalForce_ProceduralWind:RipplePeriod
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:RipplePeriod [FloatProperty DisplayName meta-data]
@@ -2404,8 +2404,8 @@ msgstr "Ripple Tip Phase Delay"
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:RippleTipPhaseDelay [FloatProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:RippleTipPhaseDelay [FloatProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,KawaiiPhysics_ExternalForce_ProceduralWind:RippleTipPhaseDelay"
-msgid "毛先（LengthRate=1）での位相遅れ角。伝播の要で、0 だと Sway と同じ動きになる。波が根元から毛先へ走り抜ける時間 = RipplePeriod × (TipPhaseDelay/360°)。負値で毛先→根元へ逆走。Wind Scope の Ripple 系列に対応\nPhase delay at the tip (LengthRate=1). This drives the propagation; at 0 the motion matches Sway. Travel time from root to tip = RipplePeriod x (TipPhaseDelay/360deg). Negative values make the wave travel from tip to root. Corresponds to the Ripple series in Wind Scope."
-msgstr "毛先（LengthRate=1）での位相遅れ角。伝播の要で、0 だと Sway と同じ動きになる。波が根元から毛先へ走り抜ける時間 = RipplePeriod × (TipPhaseDelay/360°)。負値で毛先→根元へ逆走。Wind Scope の Ripple 系列に対応\nPhase delay at the tip (LengthRate=1). This drives the propagation; at 0 the motion matches Sway. Travel time from root to tip = RipplePeriod x (TipPhaseDelay/360deg). Negative values make the wave travel from tip to root. Corresponds to the Ripple series in Wind Scope."
+msgid "毛先（LengthRate=1）での位相遅れ角。伝播の要で、0 だと Sway のように全ボーンが同位相で揺れる。波が根元から毛先へ走り抜ける時間 = RipplePeriod × (TipPhaseDelay/360°)。負値で毛先→根元へ逆走。Wind Scope の Ripple 系列に対応\nPhase delay at the tip (LengthRate=1). This drives the propagation; at 0 all bones move in the same phase, like Sway. Travel time from root to tip = RipplePeriod x (TipPhaseDelay/360deg). Negative values make the wave travel from tip to root. Corresponds to the Ripple series in Wind Scope."
+msgstr "毛先（LengthRate=1）での位相遅れ角。伝播の要で、0 だと Sway のように全ボーンが同位相で揺れる。波が根元から毛先へ走り抜ける時間 = RipplePeriod × (TipPhaseDelay/360°)。負値で毛先→根元へ逆走。Wind Scope の Ripple 系列に対応\nPhase delay at the tip (LengthRate=1). This drives the propagation; at 0 all bones move in the same phase, like Sway. Travel time from root to tip = RipplePeriod x (TipPhaseDelay/360deg). Negative values make the wave travel from tip to root. Corresponds to the Ripple series in Wind Scope."
 
 #. Key:	KawaiiPhysics_ExternalForce_ProceduralWind:Seed
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:Seed [IntProperty DisplayName meta-data]
@@ -2586,8 +2586,8 @@ msgstr "Wind Source (Experimental)"
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:WindSource [EnumProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:WindSource [EnumProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,KawaiiPhysics_ExternalForce_ProceduralWind:WindSource"
-msgid "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\n風の計算元。Shared のとき、共有 13 項目（Wind Direction 〜 Random Force Period）は Publisher の値で毎フレーム上書きされ、このノードの値は無視される。Phase Offset / Seed / Time Scale / Enabled / ボーンフィルタ / 空間はこのノードの値のまま。Auto は Local フォールバック時にだけこのノードの共有 13 項目を使う\nWind source. In Shared mode, the 13 shared fields (Wind Direction through Random Force Period) are overwritten every frame from the Publisher and this node's values are ignored. Phase Offset / Seed / Time Scale / Enabled / bone filters / space stay on this node. Auto uses this node's 13 shared fields only during Local fallback."
-msgstr "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\n風の計算元。Shared のとき、共有 13 項目（Wind Direction 〜 Random Force Period）は Publisher の値で毎フレーム上書きされ、このノードの値は無視される。Phase Offset / Seed / Time Scale / Enabled / ボーンフィルタ / 空間はこのノードの値のまま。Auto は Local フォールバック時にだけこのノードの共有 13 項目を使う\nWind source. In Shared mode, the 13 shared fields (Wind Direction through Random Force Period) are overwritten every frame from the Publisher and this node's values are ignored. Phase Offset / Seed / Time Scale / Enabled / bone filters / space stay on this node. Auto uses this node's 13 shared fields only during Local fallback."
+msgid "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\n風の計算元。Shared のとき、共有 13 項目（Wind Direction 〜 Random Force Period）は Publisher の値で毎フレーム上書きされ、このノードの値は無視される。風の時計は Publisher の Time Scale で進み、このノードの Time Scale は Local フォールバック時にだけ使う。Phase Offset / Seed / Enabled / ボーンフィルタ / 空間はこのノードの値のまま。Auto は Local フォールバック時にだけこのノードの共有 13 項目を使う\nWind source. In Shared mode, the 13 shared fields (Wind Direction through Random Force Period) are overwritten every frame from the Publisher and this node's values are ignored. The wind clock follows the Publisher's Time Scale; this node's Time Scale is used only during Local fallback. Phase Offset / Seed / Enabled / bone filters / space stay on this node. Auto uses this node's 13 shared fields only during Local fallback."
+msgstr "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\n風の計算元。Shared のとき、共有 13 項目（Wind Direction 〜 Random Force Period）は Publisher の値で毎フレーム上書きされ、このノードの値は無視される。風の時計は Publisher の Time Scale で進み、このノードの Time Scale は Local フォールバック時にだけ使う。Phase Offset / Seed / Enabled / ボーンフィルタ / 空間はこのノードの値のまま。Auto は Local フォールバック時にだけこのノードの共有 13 項目を使う\nWind source. In Shared mode, the 13 shared fields (Wind Direction through Random Force Period) are overwritten every frame from the Publisher and this node's values are ignored. The wind clock follows the Publisher's Time Scale; this node's Time Scale is used only during Local fallback. Phase Offset / Seed / Enabled / bone filters / space stay on this node. Auto uses this node's 13 shared fields only during Local fallback."
 
 #. Key:	KawaiiPhysics_ExternalForce_Wind
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_Wind [ScriptStruct DisplayName meta-data]
@@ -4385,8 +4385,8 @@ msgstr "Gather Radius"
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSimpleWorldCollisionSettings:GatherRadius [FloatProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysicsSimpleWorldCollisionSettings:GatherRadius [FloatProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,KawaiiPhysicsSimpleWorldCollisionSettings:GatherRadius"
-msgid "シンプルワールドコリジョンの収集半径のオーバーライド。無効時は SkeletalMesh の Bounds から自動算出します。\nOverride for the Simple World Collision gather radius. When disabled, it is calculated automatically from SkeletalMesh bounds."
-msgstr "シンプルワールドコリジョンの収集半径のオーバーライド。無効時は SkeletalMesh の Bounds から自動算出します。\nOverride for the Simple World Collision gather radius. When disabled, it is calculated automatically from SkeletalMesh bounds."
+msgid "シンプルワールドコリジョンの収集半径のオーバーライド。無効時または 0 のときは、Gather Scope に応じた Bounds の半径と Project Settings の倍率から自動算出します。\nOverride for the Simple World Collision gather radius. When disabled or 0, it is calculated automatically from the bounds radius for the Gather Scope and the scale in Project Settings."
+msgstr "シンプルワールドコリジョンの収集半径のオーバーライド。無効時または 0 のときは、Gather Scope に応じた Bounds の半径と Project Settings の倍率から自動算出します。\nOverride for the Simple World Collision gather radius. When disabled or 0, it is calculated automatically from the bounds radius for the Gather Scope and the scale in Project Settings."
 
 #. Key:	KawaiiPhysicsSimpleWorldCollisionSettings:GatherScope
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSimpleWorldCollisionSettings:GatherScope [EnumProperty DisplayName meta-data]
@@ -4413,8 +4413,8 @@ msgstr "Object Types"
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSimpleWorldCollisionSettings:ObjectTypes [ArrayProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysicsSimpleWorldCollisionSettings:ObjectTypes [ArrayProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,KawaiiPhysicsSimpleWorldCollisionSettings:ObjectTypes"
-msgid "シンプルワールドコリジョンが反応するオブジェクトタイプ。空の場合は WorldStatic + WorldDynamic を使用します。収集されるのは、これらのタイプに属し、かつ所有 SkeletalMeshComponent の ObjectType（Override SkelComp Collision Params 有効時はその ObjectType）を Block するコンポーネントだけです。Overlap / Ignore 応答（トリガー等）は収集しません。bGatherFamilyMembers を使うときは Pawn を含める必要があります。\nObject types used by Simple World Collision. Empty means WorldStatic + WorldDynamic. Only components of these types that Block the owning SkeletalMeshComponent's ObjectType (or the ObjectType from Override SkelComp Collision Params when enabled) are gathered. Overlap / Ignore responses (triggers, etc.) are never gathered. Include Pawn when using bGatherFamilyMembers."
-msgstr "シンプルワールドコリジョンが反応するオブジェクトタイプ。空の場合は WorldStatic + WorldDynamic を使用します。収集されるのは、これらのタイプに属し、かつ所有 SkeletalMeshComponent の ObjectType（Override SkelComp Collision Params 有効時はその ObjectType）を Block するコンポーネントだけです。Overlap / Ignore 応答（トリガー等）は収集しません。bGatherFamilyMembers を使うときは Pawn を含める必要があります。\nObject types used by Simple World Collision. Empty means WorldStatic + WorldDynamic. Only components of these types that Block the owning SkeletalMeshComponent's ObjectType (or the ObjectType from Override SkelComp Collision Params when enabled) are gathered. Overlap / Ignore responses (triggers, etc.) are never gathered. Include Pawn when using bGatherFamilyMembers."
+msgid "シンプルワールドコリジョンが反応するオブジェクトタイプ。空の場合は WorldStatic + WorldDynamic を使用します。収集されるのは、これらのタイプに属し、かつ所有 SkeletalMeshComponent の ObjectType（Collision Channel の上書きが有効ならその Channel）を Block するコンポーネントだけです。Overlap / Ignore 応答（トリガー等）は収集しません。bGatherFamilyMembers を使うときは Pawn を含める必要があります。\nObject types used by Simple World Collision. Empty means WorldStatic + WorldDynamic. Only components of these types that Block the owning SkeletalMeshComponent's ObjectType (or the Collision Channel when its override is enabled) are gathered. Overlap / Ignore responses (triggers, etc.) are never gathered. Include Pawn when using bGatherFamilyMembers."
+msgstr "シンプルワールドコリジョンが反応するオブジェクトタイプ。空の場合は WorldStatic + WorldDynamic を使用します。収集されるのは、これらのタイプに属し、かつ所有 SkeletalMeshComponent の ObjectType（Collision Channel の上書きが有効ならその Channel）を Block するコンポーネントだけです。Overlap / Ignore 応答（トリガー等）は収集しません。bGatherFamilyMembers を使うときは Pawn を含める必要があります。\nObject types used by Simple World Collision. Empty means WorldStatic + WorldDynamic. Only components of these types that Block the owning SkeletalMeshComponent's ObjectType (or the Collision Channel when its override is enabled) are gathered. Overlap / Ignore responses (triggers, etc.) are never gathered. Include Pawn when using bGatherFamilyMembers."
 
 #. Key:	KawaiiPhysicsSimpleWorldCollisionSettings:SkeletalMeshCollision
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSimpleWorldCollisionSettings:SkeletalMeshCollision [EnumProperty DisplayName meta-data]
@@ -4441,8 +4441,8 @@ msgstr "Kawaii Physics Sync Bone"
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncBone [ScriptStruct ToolTip meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysicsSyncBone [ScriptStruct ToolTip meta-data]
 msgctxt "UObjectToolTips,KawaiiPhysicsSyncBone"
-msgid "SyncBone：同期元のボーンの移動・回転を物理制御下のボーンに適用します。\nスカートが足などを貫通するのを防ぐのに役立ちます\nApplies the movement and rotation of the sync source bone to the bone under physics control.\nHelps prevent skirts from penetrating legs, etc."
-msgstr "SyncBone：同期元のボーンの移動・回転を物理制御下のボーンに適用します。\nスカートが足などを貫通するのを防ぐのに役立ちます\nApplies the movement and rotation of the sync source bone to the bone under physics control.\nHelps prevent skirts from penetrating legs, etc."
+msgid "SyncBone：同期元のボーンの移動を物理制御下のボーンに適用します（回転は適用しません）。\nスカートが足などを貫通するのを防ぐのに役立ちます\nApplies the movement of the sync source bone to the bone under physics control (rotation is not applied).\nHelps prevent skirts from penetrating legs, etc."
+msgstr "SyncBone：同期元のボーンの移動を物理制御下のボーンに適用します（回転は適用しません）。\nスカートが足などを貫通するのを防ぐのに役立ちます\nApplies the movement of the sync source bone to the bone under physics control (rotation is not applied).\nHelps prevent skirts from penetrating legs, etc."
 
 #. Key:	KawaiiPhysicsSyncBone:ApplyDirectionX
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncBone:ApplyDirectionX [EnumProperty DisplayName meta-data]
@@ -4535,6 +4535,13 @@ msgctxt "UObjectToolTips,KawaiiPhysicsSyncBone:bEnableDistanceAttenuation"
 msgid "SyncBoneとの距離に応じてTargetへの適用量(Alpha)を減衰させる設定\nAttenuation of application amount(Alpha) based on distance from SyncBone to each Target"
 msgstr "SyncBoneとの距離に応じてTargetへの適用量(Alpha)を減衰させる設定\nAttenuation of application amount(Alpha) based on distance from SyncBone to each Target"
 
+#. Key:	Sync Bone
+#. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty Category meta-data]
+#: /Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty Category meta-data]
+msgctxt "UObjectCategory,Sync Bone"
+msgid "Sync Bone"
+msgstr "Sync Bone"
+
 #. Key:	KawaiiPhysicsSyncBone:Bone
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty DisplayName meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty DisplayName meta-data]
@@ -4602,8 +4609,8 @@ msgstr "Max Attenuation Rate"
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncBone:MaxAttenuationRate [FloatProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysicsSyncBone:MaxAttenuationRate [FloatProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,KawaiiPhysicsSyncBone:MaxAttenuationRate"
-msgid "最大減衰量(0以上)：0=減衰なし, 1=減衰MAX（SyncBoneの適用量が0になる）\nMax attenuation amount (>=0): 0=no attenuation, 1=max attenuation (SyncBone application amount becomes 0)"
-msgstr "最大減衰量(0以上)：0=減衰なし, 1=減衰MAX（SyncBoneの適用量が0になる）\nMax attenuation amount (>=0): 0=no attenuation, 1=max attenuation (SyncBone application amount becomes 0)"
+msgid "最大減衰量(0〜1)：0=減衰なし, 1=減衰MAX（SyncBoneの適用量が0になる）\nMax attenuation amount (0 to 1): 0=no attenuation, 1=max attenuation (SyncBone application amount becomes 0)"
+msgstr "最大減衰量(0〜1)：0=減衰なし, 1=減衰MAX（SyncBoneの適用量が0になる）\nMax attenuation amount (0 to 1): 0=no attenuation, 1=max attenuation (SyncBone application amount becomes 0)"
 
 #. Key:	KawaiiPhysicsSyncBone:ScaleCurveByDeltaDistance
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncBone:ScaleCurveByDeltaDistance [StructProperty DisplayName meta-data]
@@ -4793,13 +4800,6 @@ msgstr "ChildTargets(Preview)"
 msgctxt "UObjectToolTips,KawaiiPhysicsSyncTargetRoot:ChildTargets"
 msgid "適用対象である子ボーン\nChild bones that are targets for application"
 msgstr "適用対象である子ボーン\nChild bones that are targets for application"
-
-#. Key:	Sync Bone
-#. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate [StructProperty Category meta-data]
-#: /Script/KawaiiPhysics.KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate [StructProperty Category meta-data]
-msgctxt "UObjectCategory,Sync Bone"
-msgid "Sync Bone"
-msgstr "Sync Bone"
 
 #. Key:	KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate [StructProperty DisplayName meta-data]
@@ -7038,8 +7038,8 @@ msgstr "{0}\n{1}"
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/AnimGraphNode_KawaiiPhysicsSharedPublisher.cpp(191)
 #: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/AnimGraphNode_KawaiiPhysicsSharedPublisher.cpp(191)
 msgctxt "KawaiiPhysics,SharedPublisherNodeTooltip"
-msgid "Experimental: settings and behavior may change in a future version.\nPublishes Simple World Collision gather settings and wind state to every Kawaii Physics node that shares the same Shared Group Tag.\nPlace one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose.\nConsumers: set Simple World Collision > Source to Shared or Auto with the same tag."
-msgstr "Experimental: settings and behavior may change in a future version.\nPublishes Simple World Collision gather settings and wind state to every Kawaii Physics node that shares the same Shared Group Tag.\nPlace one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose.\nConsumers: set Simple World Collision > Source to Shared or Auto with the same tag."
+msgid "Experimental: settings and behavior may change in a future version.\nPublishes Simple World Collision gather settings and wind state to every Kawaii Physics node that shares the same Shared Group Tag.\nPlace one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose.\nConsumers: set Simple World Collision > Source, or a Procedural Wind's Wind Source, to Shared or Auto with the same tag."
+msgstr "Experimental: settings and behavior may change in a future version.\nPublishes Simple World Collision gather settings and wind state to every Kawaii Physics node that shares the same Shared Group Tag.\nPlace one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose.\nConsumers: set Simple World Collision > Source, or a Procedural Wind's Wind Source, to Shared or Auto with the same tag."
 
 #. Key:	SharedPublisherNoTag
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/AnimGraphNode_KawaiiPhysicsSharedPublisher.cpp(260)
@@ -9082,8 +9082,8 @@ msgstr "Applied {0} wind preset. (node only — no live target)"
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(2985)
 #: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(2985)
 msgctxt "KawaiiPhysicsWindScopeWindow,SavePresetNoDataAssetMenuInfo"
-msgid "Set the Wind Scope Preset Data Asset in Project Settings to save presets."
-msgstr "Set the Wind Scope Preset Data Asset in Project Settings to save presets."
+msgid "Set Wind Preset Data Asset (Wind Scope category) in Project Settings to save presets."
+msgstr "Set Wind Preset Data Asset (Wind Scope category) in Project Settings to save presets."
 
 #. Key:	OpenProjectSettingsMenu
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(2998)
@@ -9131,29 +9131,29 @@ msgstr "Overwrite this preset with current parameters."
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3058)
 #: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3058)
 msgctxt "KawaiiPhysicsWindScopeWindow,SavePresetNoDataAssetTooltip"
-msgid "Set the Wind Scope Preset Data Asset in Project Settings to save presets."
-msgstr "Set the Wind Scope Preset Data Asset in Project Settings to save presets."
+msgid "Set Wind Preset Data Asset (Wind Scope category) in Project Settings to save presets."
+msgstr "Set Wind Preset Data Asset (Wind Scope category) in Project Settings to save presets."
 
 #. Key:	SavePresetTooltip
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3061)
 #: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3061)
 msgctxt "KawaiiPhysicsWindScopeWindow,SavePresetTooltip"
-msgid "Save current parameters to the preset DataAsset."
-msgstr "Save current parameters to the preset DataAsset."
+msgid "Write current parameters to the preset DataAsset. The asset itself is not saved to disk."
+msgstr "Write current parameters to the preset DataAsset. The asset itself is not saved to disk."
 
 #. Key:	SavePresetNoDataAsset
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3073)
 #: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3073)
 msgctxt "KawaiiPhysicsWindScopeWindow,SavePresetNoDataAsset"
-msgid "Set the Wind Scope Preset Data Asset in Project Settings first."
-msgstr "Set the Wind Scope Preset Data Asset in Project Settings first."
+msgid "Set Wind Preset Data Asset (Wind Scope category) in Project Settings first."
+msgstr "Set Wind Preset Data Asset (Wind Scope category) in Project Settings first."
 
 #. Key:	SavePresetLoadDataAssetFailed
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3083)
 #: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3083)
 msgctxt "KawaiiPhysicsWindScopeWindow,SavePresetLoadDataAssetFailed"
-msgid "Failed to load the Wind Scope Preset Data Asset."
-msgstr "Failed to load the Wind Scope Preset Data Asset."
+msgid "Failed to load the Wind Preset Data Asset."
+msgstr "Failed to load the Wind Preset Data Asset."
 
 #. Key:	SavePresetInvalidOverwriteTarget
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3109)
@@ -9187,15 +9187,15 @@ msgstr "Custom {0}"
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3154)
 #: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3154)
 msgctxt "KawaiiPhysicsWindScopeWindow,SavePresetSucceededAdd"
-msgid "Saved {0} wind preset."
-msgstr "Saved {0} wind preset."
+msgid "Added {0} wind preset to the DataAsset. Save the asset to keep it."
+msgstr "Added {0} wind preset to the DataAsset. Save the asset to keep it."
 
 #. Key:	SavePresetSucceededOverwrite
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3155)
 #: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3155)
 msgctxt "KawaiiPhysicsWindScopeWindow,SavePresetSucceededOverwrite"
-msgid "Overwrote {0} wind preset."
-msgstr "Overwrote {0} wind preset."
+msgid "Overwrote {0} wind preset in the DataAsset. Save the asset to keep it."
+msgstr "Overwrote {0} wind preset in the DataAsset. Save the asset to keep it."
 
 #. Key:	CopyWindParametersSucceeded
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/SKawaiiPhysicsWindScopeWindow.cpp(3183)

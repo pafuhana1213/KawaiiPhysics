@@ -543,11 +543,11 @@ public:
 	                                                              UObject* Owner);
 
 	/**
-	 * 非推奨。AddExternalForceWithExecResult を使ってください。
-	 * Deprecated. Use AddExternalForceWithExecResult.
+	 * 非推奨。AddExternalForceWithExecResult を使ってください（単発の外力は AddExternalForcesOnComponent の bIsOneShot を使う）。
+	 * Deprecated. Use AddExternalForceWithExecResult (for one-shot forces, use bIsOneShot of AddExternalForcesOnComponent).
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics",
-		meta=(BlueprintThreadSafe, DeprecatedFunction, DeprecationMessage = "Use AddExternalForceWithExecResult instead. This node will keep working but is no longer recommended."))
+		meta=(BlueprintThreadSafe, DeprecatedFunction, DeprecationMessage = "Use AddExternalForceWithExecResult instead (for one-shot forces, use bIsOneShot of AddExternalForcesOnComponent). This node will keep working but is no longer recommended."))
 	static bool AddExternalForce(const FKawaiiPhysicsReference& KawaiiPhysics,
 	                             UPARAM(meta=(BaseStruct="/Script/KawaiiPhysics.KawaiiPhysics_ExternalForce", ExcludeBaseStruct)) FInstancedStruct& ExternalForce,
 	                             UObject* Owner, bool bIsOneShot = false);
@@ -641,10 +641,10 @@ public:
 		bool bFilterExactMatch = false);
 
 	/**
-	 * ハンドルで停止できるランタイム専用 ProceduralWind Gust を開始する。Duration は Rise + Hold + Decay の合計秒（ノードの物理の時間。ノードの TimeScale に従う）で、Hold = max(0, Duration - RiseTime - DecayTime)（KawaiiPhysics::ResolveWindGustEnvelope）。
+	 * ハンドルで停止できるランタイム専用 ProceduralWind Gust を開始する。Duration は Rise + Hold + Decay の合計秒（ノードの物理の時間。ノードの TimeScale に従う）で、Hold = max(0, Duration - RiseTime - DecayTime)（KawaiiPhysics::ResolveWindGustEnvelope）。RiseTime + DecayTime が Duration を超える場合は、Duration に収まるよう両方を比例して短くする。
 	 * Duration が 0 以下または非有限なら突風を作らず、警告をプロセスで 1 回出す。
 	 * bRealTimeEnvelope: true = ProceduralWind の TimeScale を無視して進行（ノードの TimeScale には従う）/ false = wind 時間で進行（ProceduralWind の TimeScale の影響を受ける。旧 Trigger API 相当）。同時に保持できる transient スロットは上限8で、超過時は最古が破棄される。破棄された風のハンドルは失効し Stop は no-op。URO/LOD で評価が止まると実時間が伸びる。
-	 * Start a runtime-only ProceduralWind gust that can be stopped by handle. Duration is the total seconds of Rise + Hold + Decay in the node's physics time (follows the node's TimeScale), where Hold = max(0, Duration - RiseTime - DecayTime) (KawaiiPhysics::ResolveWindGustEnvelope).
+	 * Start a runtime-only ProceduralWind gust that can be stopped by handle. Duration is the total seconds of Rise + Hold + Decay in the node's physics time (follows the node's TimeScale), where Hold = max(0, Duration - RiseTime - DecayTime) (KawaiiPhysics::ResolveWindGustEnvelope). When RiseTime + DecayTime exceeds Duration, both are scaled down proportionally to fit.
 	 * A non-positive or non-finite Duration creates no gust and emits one warning per process.
 	 * bRealTimeEnvelope: true = ignore ProceduralWind TimeScale (still follows the node's TimeScale) / false = progress in wind time (affected by ProceduralWind TimeScale; equivalent to the old Trigger API). Transient slots are capped at 8; beyond the cap, the oldest entry is evicted. Handles for evicted winds become stale and Stop is a no-op. If URO/LOD stops evaluation, real time is extended.
 	 * @param ExecResult ノード参照の解決結果 / Result of resolving the node reference.
@@ -706,13 +706,13 @@ public:
 		FKawaiiProceduralWindDynamicParams& OutParams);
 
 	/**
-	 * Component 内の対象 KawaiiPhysics ノードへ、ハンドルで停止できるランタイム専用 ProceduralWind Gust を開始する。Duration は Rise + Hold + Decay の合計秒（ノードの物理の時間。ノードの TimeScale に従う）で、Hold = max(0, Duration - RiseTime - DecayTime)（KawaiiPhysics::ResolveWindGustEnvelope）。
+	 * Component 内の対象 KawaiiPhysics ノードへ、ハンドルで停止できるランタイム専用 ProceduralWind Gust を開始する。Duration は Rise + Hold + Decay の合計秒（ノードの物理の時間。ノードの TimeScale に従う）で、Hold = max(0, Duration - RiseTime - DecayTime)（KawaiiPhysics::ResolveWindGustEnvelope）。RiseTime + DecayTime が Duration を超える場合は、Duration に収まるよう両方を比例して短くする。
 	 * Duration が 0 以下または非有限なら突風を作らず、警告をプロセスで 1 回出す。
 	 * bRealTimeEnvelope: true = ProceduralWind の TimeScale を無視して進行（ノードの TimeScale には従う）/ false = wind 時間で進行（ProceduralWind の TimeScale の影響を受ける。旧 Trigger API 相当）。同時に保持できる transient スロットは上限8で、超過時は最古が破棄される。破棄された風のハンドルは失効し Stop は no-op。URO/LOD で評価が止まると実時間が伸びる。InheritAllWinds ファンアウトが上限8を超えた場合、共通ハンドルは保持された transient のみを指す。
 	 * Component / Linked AnimInstance / PostProcess から KawaiiPhysics ノード参照を収集する（FilterTags が空なら全件）。
 	 * AnimGraph の BlueprintThreadSafe 文脈から呼ぶ場合、対象は呼び出し元（呼び出しノード自身）の Component に限ります。
 	 * それ以外のオブジェクトから収集する場合は、そのオブジェクトが評価中でない GameThread で呼び出してください。
-	 * Start runtime-only ProceduralWind gusts on target KawaiiPhysics nodes in a component that can be stopped by handle. Duration is the total seconds of Rise + Hold + Decay in the node's physics time (follows the node's TimeScale), where Hold = max(0, Duration - RiseTime - DecayTime) (KawaiiPhysics::ResolveWindGustEnvelope).
+	 * Start runtime-only ProceduralWind gusts on target KawaiiPhysics nodes in a component that can be stopped by handle. Duration is the total seconds of Rise + Hold + Decay in the node's physics time (follows the node's TimeScale), where Hold = max(0, Duration - RiseTime - DecayTime) (KawaiiPhysics::ResolveWindGustEnvelope). When RiseTime + DecayTime exceeds Duration, both are scaled down proportionally to fit.
 	 * A non-positive or non-finite Duration creates no gust and emits one warning per process.
 	 * bRealTimeEnvelope: true = ignore ProceduralWind TimeScale (still follows the node's TimeScale) / false = progress in wind time (affected by ProceduralWind TimeScale; equivalent to the old Trigger API). Transient slots are capped at 8; beyond the cap, the oldest entry is evicted. Handles for evicted winds become stale and Stop is a no-op. If URO/LOD stops evaluation, real time is extended. If InheritAllWinds fan-out exceeds the cap of 8, the shared handle only points to retained transients.
 	 * When called from an AnimGraph BlueprintThreadSafe context, the target must be the caller's (the calling node's) own Component. Collecting from any other object must be done from the GameThread while that object is not being evaluated.
@@ -1028,12 +1028,12 @@ public:
 		bool bFilterExactMatch = false);
 
 	/**
-	 * DataAsset のプリセットから ProceduralWind の動的パラメータ更新をリクエストする。プリセットの調整可能な12項目のみ上書きし、
-	 * TimeScale, WindDirection, RipplePhaseOffset, StrengthCyclePhaseOffset, WindDirectionNoisePeriod は維持する。PendingRequest 経由でスレッドセーフ。次フレームの PreApply で反映。
+	 * DataAsset のプリセットから ProceduralWind の動的パラメータ更新をリクエストする。プリセットの11項目のみ上書きし、
+	 * 有効状態, TimeScale, WindDirection, SwayPhaseOffset, RipplePhaseOffset, StrengthCyclePhaseOffset, WindDirectionNoisePeriod は維持する。PendingRequest 経由でスレッドセーフ。次フレームの PreApply で反映。
 	 * PresetDataAsset が null または Presets 配列が空の場合は、組み込み既定プリセット3件（KawaiiPhysics.WindPreset.Breeze / Strong / Storm）からタグ照合する。
 	 * 呼び出し側で DataAsset を事前ロードし、シミュレーション中に編集または再ロードしないこと。
-	 * Request a ProceduralWind dynamic parameter update from a DataAsset preset. Only the preset's 12 tunable fields are overwritten;
-	 * TimeScale, WindDirection, RipplePhaseOffset, StrengthCyclePhaseOffset, and WindDirectionNoisePeriod are left untouched. Thread-safe via PendingRequest. Applied in the next frame's PreApply.
+	 * Request a ProceduralWind dynamic parameter update from a DataAsset preset. Only the preset's 11 fields are overwritten;
+	 * The enabled state, TimeScale, WindDirection, SwayPhaseOffset, RipplePhaseOffset, StrengthCyclePhaseOffset, and WindDirectionNoisePeriod are left untouched. Thread-safe via PendingRequest. Applied in the next frame's PreApply.
 	 * When PresetDataAsset is null or its Presets array is empty, the tag is matched against the 3 built-in default presets (KawaiiPhysics.WindPreset.Breeze / Strong / Storm).
 	 * The DataAsset must be pre-loaded by the caller and must not be edited or reloaded while simulation is running.
 	 * @param ExecResult 対象 ProceduralWind へのアクセス結果 / Result of accessing the target ProceduralWind.
@@ -1052,12 +1052,12 @@ public:
 		FGameplayTag PresetTag);
 
 	/**
-	 * DataAsset のプリセットから Component 内の ProceduralWind へ動的パラメータ更新を一括リクエストする。プリセットの調整可能な12項目のみ上書きし、
-	 * TimeScale, WindDirection, RipplePhaseOffset, StrengthCyclePhaseOffset, WindDirectionNoisePeriod は維持する。PendingRequest 経由でスレッドセーフ。次フレームの PreApply で反映。
+	 * DataAsset のプリセットから Component 内の ProceduralWind へ動的パラメータ更新を一括リクエストする。プリセットの11項目のみ上書きし、
+	 * 有効状態, TimeScale, WindDirection, SwayPhaseOffset, RipplePhaseOffset, StrengthCyclePhaseOffset, WindDirectionNoisePeriod は維持する。PendingRequest 経由でスレッドセーフ。次フレームの PreApply で反映。
 	 * PresetDataAsset が null または Presets 配列が空の場合は、組み込み既定プリセット3件（KawaiiPhysics.WindPreset.Breeze / Strong / Storm）からタグ照合する。
 	 * 呼び出し側で DataAsset を事前ロードし、シミュレーション中に編集または再ロードしないこと。
-	 * Request dynamic parameter updates for ProceduralWind entries in a component from a DataAsset preset. Only the preset's 12 tunable fields are overwritten;
-	 * TimeScale, WindDirection, RipplePhaseOffset, StrengthCyclePhaseOffset, and WindDirectionNoisePeriod are left untouched. Thread-safe via PendingRequest. Applied in the next frame's PreApply.
+	 * Request dynamic parameter updates for ProceduralWind entries in a component from a DataAsset preset. Only the preset's 11 fields are overwritten;
+	 * The enabled state, TimeScale, WindDirection, SwayPhaseOffset, RipplePhaseOffset, StrengthCyclePhaseOffset, and WindDirectionNoisePeriod are left untouched. Thread-safe via PendingRequest. Applied in the next frame's PreApply.
 	 * When PresetDataAsset is null or its Presets array is empty, the tag is matched against the 3 built-in default presets (KawaiiPhysics.WindPreset.Breeze / Strong / Storm).
 	 * The DataAsset must be pre-loaded by the caller and must not be edited or reloaded while simulation is running.
 	 * @param MeshComp 対象の SkeletalMeshComponent / Target SkeletalMeshComponent.
@@ -1331,10 +1331,10 @@ public:
 	/**
 	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * 同じ Actor ファミリーの Shared Publisher（Tag）に突風を積む。Publisher の次の Update で消費され、Shared の全消費ノードに同時に届く。Publisher が無ければ false。
-	 * Duration は Rise + Hold + Decay の合計。既定では Wind の TimeScale を無視するゲーム内秒。Hold = max(0, Duration - RiseTime - DecayTime)。
+	 * Duration は Rise + Hold + Decay の合計。既定では Wind の TimeScale を無視するゲーム内秒。Hold = max(0, Duration - RiseTime - DecayTime)。RiseTime + DecayTime が Duration を超える場合は、Duration に収まるよう両方を比例して短くする。
 	 * Duration が 0 以下または非有限なら突風を作らず、警告をプロセスで 1 回出す。
 	 * Queues a gust on the Shared Publisher (tag) of this actor family. Consumed on the publisher's next Update and delivered to every Shared consumer at once. Returns false when no publisher exists.
-	 * Duration is the total Rise + Hold + Decay, in game seconds ignoring wind TimeScale by default. Hold = max(0, Duration - RiseTime - DecayTime).
+	 * Duration is the total Rise + Hold + Decay, in game seconds ignoring wind TimeScale by default. Hold = max(0, Duration - RiseTime - DecayTime). When RiseTime + DecayTime exceeds Duration, both are scaled down proportionally to fit.
 	 * A non-positive or non-finite Duration creates no gust and emits one warning per process.
 	 * @param Actor 対象 Actor ファミリー内の Actor / Actor in the target actor family.
 	 * @param SharedGroupTag 対象 Shared Publisher の Tag / Target Shared Publisher tag.
@@ -1371,10 +1371,10 @@ public:
 
 	/**
 	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
-	 * bOverride が true の項目だけを Publisher の Shared Wind に上書きする。上書きは永続で、Initialize / reinit では戻らない（Set Shared Publisher Enabled / Set Simple World Collision Settings On Shared Publisher とは異なる）。
-	 * 共有されるのは Wind Direction 〜 Random Force Period の 13 項目で、Enabled / Phase Offset / Time Scale の override は Publisher 側の値を変えるだけで消費側には配られない。
-	 * Overrides only the fields whose bOverride is true on the publisher's Shared Wind. The override is persistent and is not reverted by Initialize / reinit (unlike Set Shared Publisher Enabled / Set Simple World Collision Settings On Shared Publisher).
-	 * Only the 13 shared fields (Wind Direction ... Random Force Period) reach consumers; Enabled / Phase Offset / Time Scale overrides change the publisher's own values only.
+	 * bOverride が true の項目だけを Publisher の Shared Wind に上書きする。上書きは永続で、Initialize / reinit では戻らない（Set Shared Publisher Enabled / Set Simple World Collision Settings On Shared Publisher とは異なる）。ただし Wind Preset Data Asset を設定した Publisher では、初期化・reinit などでプリセットが再適用され、その項目と Enabled / Time Scale は上書きされる。
+	 * 消費側に値が配られるのは Wind Direction 〜 Random Force Period の 13 項目。Enabled と Time Scale は Publisher の風の有効状態と時計の速さとして消費側にも効く（無効なら消費側の風も 0）。Phase Offset の override は消費側に影響しない。
+	 * Overrides only the fields whose bOverride is true on the publisher's Shared Wind. The override is persistent and is not reverted by Initialize / reinit (unlike Set Shared Publisher Enabled / Set Simple World Collision Settings On Shared Publisher). When the publisher has a Wind Preset Data Asset, however, the preset is re-applied on initialize / reinit and similar events, overwriting its fields plus Enabled and Time Scale.
+	 * The values of the 13 shared fields (Wind Direction ... Random Force Period) reach consumers. Enabled and Time Scale also affect consumers as the publisher's wind enabled state and clock rate (disabled means zero wind on consumers). Phase Offset overrides do not affect consumers.
 	 * @param Actor 対象 Actor ファミリー内の Actor / Actor in the target actor family.
 	 * @param SharedGroupTag 対象 Shared Publisher の Tag / Target Shared Publisher tag.
 	 * @param Params Publisher の Shared Wind に適用する動的パラメータ / Dynamic parameters to apply to the publisher's Shared Wind.
@@ -1464,7 +1464,7 @@ public:
 	static bool GetNodeStructPropertyValue(const FAnimNode_KawaiiPhysics& Node, FName PropertyName,
 	                                       ValueType& OutValue);
 
-	/** 値が違うプロパティだけ書く。物理状態は保ち、ボーン構成が変わるときだけ作り直す。ポーズへ戻したいときは ResetDynamics を呼ぶ。ExternalForces と CustomExternalForces は除外。 / Write only changed properties and preserve physics state, rebuilding bones only when topology changes. Call ResetDynamics to return to the pose. ExternalForces and CustomExternalForces are skipped. */
+	/** 値が違うプロパティだけ書く。物理状態は保ち、ボーン構成が変わるときだけ作り直す。ポーズへ戻したいときは ResetDynamics を呼ぶ。ExternalForces / CustomExternalForces / bNeedWarmUp は除外。 / Write only changed properties and preserve physics state, rebuilding bones only when topology changes. Call ResetDynamics to return to the pose. ExternalForces, CustomExternalForces and bNeedWarmUp are skipped. */
 	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics",
 		meta=(BlueprintThreadSafe, ExpandEnumAsExecs = "ExecResult"))
 	static FKawaiiPhysicsReference ApplyPresetDataAsset(EKawaiiPhysicsAccessResult& ExecResult,
@@ -1922,7 +1922,7 @@ public:
 		return GetExternalForceProperty<float>(ExecResult, KawaiiPhysics, ExternalForceIndex, PropertyName);
 	}
 
-	/** Get ExternalForceParameter Vector */
+	/** Set ExternalForceParameter Vector */
 	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics",
 		meta=(BlueprintThreadSafe, ExpandEnumAsExecs = "ExecResult"))
 	static FKawaiiPhysicsReference SetExternalForceVectorProperty(EKawaiiPhysicsAccessExternalForceResult& ExecResult,
@@ -1944,7 +1944,7 @@ public:
 		return GetExternalForceStructProperty<FVector>(ExecResult, KawaiiPhysics, ExternalForceIndex, PropertyName);
 	}
 
-	/** Get ExternalForceParameter Rotator */
+	/** Set ExternalForceParameter Rotator */
 	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics",
 		meta=(BlueprintThreadSafe, ExpandEnumAsExecs = "ExecResult"))
 	static FKawaiiPhysicsReference SetExternalForceRotatorProperty(EKawaiiPhysicsAccessExternalForceResult& ExecResult,
@@ -1967,7 +1967,7 @@ public:
 		return GetExternalForceStructProperty<FRotator>(ExecResult, KawaiiPhysics, ExternalForceIndex, PropertyName);
 	}
 
-	/** Get ExternalForceParameter Transform */
+	/** Set ExternalForceParameter Transform */
 	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics",
 		meta=(BlueprintThreadSafe, ExpandEnumAsExecs = "ExecResult"))
 	static FKawaiiPhysicsReference SetExternalForceTransformProperty(

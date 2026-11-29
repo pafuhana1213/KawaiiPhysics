@@ -45,8 +45,8 @@ struct KAWAIIPHYSICS_API FKawaiiPhysicsSimpleWorldCollisionSettings
 	float GatherInterval = 0.2f;
 
 	/**
-	 * シンプルワールドコリジョンが反応するオブジェクトタイプ。空の場合は WorldStatic + WorldDynamic を使用します。収集されるのは、これらのタイプに属し、かつ所有 SkeletalMeshComponent の ObjectType（Override SkelComp Collision Params 有効時はその ObjectType）を Block するコンポーネントだけです。Overlap / Ignore 応答（トリガー等）は収集しません。bGatherFamilyMembers を使うときは Pawn を含める必要があります。
-	 * Object types used by Simple World Collision. Empty means WorldStatic + WorldDynamic. Only components of these types that Block the owning SkeletalMeshComponent's ObjectType (or the ObjectType from Override SkelComp Collision Params when enabled) are gathered. Overlap / Ignore responses (triggers, etc.) are never gathered. Include Pawn when using bGatherFamilyMembers.
+	 * シンプルワールドコリジョンが反応するオブジェクトタイプ。空の場合は WorldStatic + WorldDynamic を使用します。収集されるのは、これらのタイプに属し、かつ所有 SkeletalMeshComponent の ObjectType（Collision Channel の上書きが有効ならその Channel）を Block するコンポーネントだけです。Overlap / Ignore 応答（トリガー等）は収集しません。bGatherFamilyMembers を使うときは Pawn を含める必要があります。
+	 * Object types used by Simple World Collision. Empty means WorldStatic + WorldDynamic. Only components of these types that Block the owning SkeletalMeshComponent's ObjectType (or the Collision Channel when its override is enabled) are gathered. Overlap / Ignore responses (triggers, etc.) are never gathered. Include Pawn when using bGatherFamilyMembers.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher|Simple World Collision",
 		meta = (PinHiddenByDefault, EditCondition = "bEnabled", DisplayName = "Object Types"))
@@ -69,8 +69,8 @@ struct KAWAIIPHYSICS_API FKawaiiPhysicsSimpleWorldCollisionSettings
 	bool bOverrideGatherRadius = false;
 
 	/**
-	 * シンプルワールドコリジョンの収集半径のオーバーライド。無効時は SkeletalMesh の Bounds から自動算出します。
-	 * Override for the Simple World Collision gather radius. When disabled, it is calculated automatically from SkeletalMesh bounds.
+	 * シンプルワールドコリジョンの収集半径のオーバーライド。無効時または 0 のときは、Gather Scope に応じた Bounds の半径と Project Settings の倍率から自動算出します。
+	 * Override for the Simple World Collision gather radius. When disabled or 0, it is calculated automatically from the bounds radius for the Gather Scope and the scale in Project Settings.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher|Simple World Collision",
 		meta = (PinHiddenByDefault, EditCondition = "bOverrideGatherRadius", ClampMin = "0",
