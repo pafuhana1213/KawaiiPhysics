@@ -2745,13 +2745,22 @@ void UKawaiiPhysicsSharedCollisionSubsystem::GatherSimpleWorldEntry(
 			}
 
 			FHitResult Hit;
-			const bool bHitGround = World.LineTraceSingleByChannel(
-				Hit,
-				Center,
-				Center - FVector(0.0f, 0.0f, GroundTraceLength),
-				CollisionChannel,
-				GroundQueryParams,
-				ResponseParams);
+			bool bHitGround = false;
+			const FVector TraceEnd = Center - FVector(0.0f, 0.0f, GroundTraceLength);
+			// SkeletalMesh は None なら収集対象外、他のモードなら形状として収集するため地面 Box にしない。
+			// 無視した Mesh の下にある床を探せるよう、同じ線分で有界回数だけ引き直す。
+			constexpr int32 MaxSkippedSkeletalMeshes = 8;
+			for (int32 TraceIndex = 0; TraceIndex <= MaxSkippedSkeletalMeshes; ++TraceIndex)
+			{
+				bHitGround = World.LineTraceSingleByChannel(
+					Hit, Center, TraceEnd, CollisionChannel, GroundQueryParams, ResponseParams);
+				if (!bHitGround || !Cast<USkeletalMeshComponent>(Hit.GetComponent()))
+				{
+					break;
+				}
+				GroundQueryParams.AddIgnoredComponent(Hit.GetComponent());
+				bHitGround = false;
+			}
 
 			FBoxLimit NewGroundBox;
 			if (bHitGround

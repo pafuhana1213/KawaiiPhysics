@@ -28,7 +28,7 @@ GRAYCHAN_IDLE_ANIMATION_PATH = '/Game/KawaiiPhysicsSample/Model/GrayChan/Animati
 SKIRT_ANIMATION_PATH = '/Game/KawaiiPhysicsSample/Model/Skirt/Animations/A_CheckSkirt'
 SKIRT_MESH_PATH = '/Game/KawaiiPhysicsSample/Model/Skirt/Meshs/SKM_Skirt'
 SKIRT_SKELETON_PATH = '/Game/KawaiiPhysicsSample/Model/Skirt/Meshs/SK_Skirt'
-SKIRT_CONSTRAINTS_PATH = '/Game/KawaiiPhysicsSample/Examples/05_Advanced/DA_5_2_SkirtConstraints'
+SKIRT_CONSTRAINTS_PATH = '/Game/KawaiiPhysicsSample/Examples/05_Advanced/DA_05_02_SkirtConstraints'
 SKIRT_RING_ROOTS = ([f'skirt_{i:02d}_01_l' for i in range(1, 9)] +
                     [f'skirt_{i:02d}_01_r' for i in range(8, 0, -1)])
 GRAYCHAN_MESH_PATH = '/Game/KawaiiPhysicsSample/Model/GrayChan/Mesh/GrayChan'
@@ -854,7 +854,7 @@ class KawaiiPhysicsToolsetTestCase(ToolCallTestCase):
         self._require_world()
         mesh = unreal.EditorAssetLibrary.load_asset(SKIRT_MESH_PATH)
         blueprint = unreal.EditorAssetLibrary.load_asset(
-            '/Game/KawaiiPhysicsSample/Examples/05_Advanced/ABP_5_1_BoneConstraint_On')
+            '/Game/KawaiiPhysicsSample/Examples/05_Advanced/ABP_05_01_BoneConstraint_On')
         if mesh is None or blueprint is None:
             self.skipTest('Skirt mesh or AnimBlueprint is unavailable.')
         actor_subsystem = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)

@@ -15,7 +15,7 @@ class USkeleton;
 class UToolMenu;
 struct FPropertyChangedChainEvent;
 
-UCLASS(MinimalAPI)
+UCLASS(MinimalAPI, Experimental)
 class UAnimGraphNode_KawaiiPhysicsSharedPublisher : public UAnimGraphNode_Base
 {
 	GENERATED_BODY()

@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: KawaiiPhysics\n"
-"POT-Creation-Date: 2026-11-26 18:12\n"
-"PO-Revision-Date: 2026-11-26 18:12\n"
+"POT-Creation-Date: 2026-11-29 05:04\n"
+"PO-Revision-Date: 2026-11-29 05:04\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -437,8 +437,8 @@ msgstr "レガシーGravityを使用"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bUseLegacyGravity [BoolProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bUseLegacyGravity [BoolProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:bUseLegacyGravity"
-msgid "Gravityの適用方式（レガシー互換）\ntrue : 従来互換（位置に 0.5 * Gravity * dt^2 を加算）\nfalse: AnimDynamics互換（速度に Gravity * dt を加算してから位置更新）\nGravity application method (legacy compatibility)\ntrue : Legacy compatibility (add 0.5 * Gravity * dt^2 to position)\nfalse: AnimDynamics compatibility (add Gravity * dt to velocity before updating position)"
-msgstr "Gravityの適用方式（レガシー互換）\ntrue : 従来互換（位置に 0.5 * Gravity * dt^2 を加算）\nfalse: AnimDynamics互換（速度に Gravity * dt を加算してから位置更新）"
+msgid "旧版（v1.19 以前）の重力の挙動に合わせるための互換設定。新規のセットアップでは false のまま使う\ntrue : 従来互換（位置に 0.5 * Gravity * dt^2 を加算）\nfalse: AnimDynamics互換（速度に Gravity * dt を加算してから位置更新）\nCompatibility setting to match the gravity behavior of older versions (v1.19 and earlier). Leave false for new setups\ntrue : Legacy compatibility (add 0.5 * Gravity * dt^2 to position)\nfalse: AnimDynamics compatibility (add Gravity * dt to velocity before updating position)"
+msgstr "旧版（v1.19 以前）の重力の挙動に合わせるための互換設定。新規のセットアップでは false のまま使う\ntrue : 従来互換（位置に 0.5 * Gravity * dt^2 を加算）\nfalse: AnimDynamics互換（速度に Gravity * dt を加算してから位置更新）"
 
 #. Key:	AnimNode_KawaiiPhysics:bUseSharedCollision
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bUseSharedCollision [BoolProperty DisplayName meta-data]
@@ -794,8 +794,8 @@ msgstr "コリジョン用Physics Asset"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:PhysicsAssetForLimits [ObjectProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:PhysicsAssetForLimits [ObjectProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:PhysicsAssetForLimits"
-msgid "コリジョン設定（PhysicsAsset版）。別AnimNode・ABPで設定を流用したい場合はこちらを推奨\nCollision settings (PhysicsAsset). This is recommended if you want to reuse the settings for another AnimNode or ABP."
-msgstr "コリジョン設定（PhysicsAsset版）。別AnimNode・ABPで設定を流用したい場合はこちらを推奨"
+msgid "コリジョン設定（PhysicsAsset版）。別AnimNode・ABPで設定を流用したい場合はこちらを推奨\nこのノードが揺らすボーンに付いたボディも取り込むため、揺れもの自身が押し出されることがある。その場合は、そのボディを除いた PhysicsAsset を使う\nCollision settings (PhysicsAsset). This is recommended if you want to reuse the settings for another AnimNode or ABP.\nBodies on bones simulated by this node are also imported, which can push the simulated bones themselves. In that case, use a PhysicsAsset without those bodies."
+msgstr "コリジョン設定（PhysicsAsset版）。別AnimNode・ABPで設定を流用したい場合はこちらを推奨\nこのノードが揺らすボーンに付いたボディも取り込むため、揺れもの自身が押し出されることがある。その場合は、そのボディを除いた PhysicsAsset を使う"
 
 #. Key:	Physics Settings
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:PhysicsSettings [StructProperty Category meta-data]
@@ -934,8 +934,8 @@ msgstr "単純なExternal Force"
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleExternalForce [StructProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleExternalForce [StructProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:SimpleExternalForce"
-msgid "単純な外力ベクトル\nSimple external force vector"
-msgstr "単純な外力ベクトル"
+msgid "単純な外力ベクトル。毎ステップ、位置に SimpleExternalForce * DeltaTime を加える。\nVerlet のため、加えた変位は次のステップの速度にも残り、一定の向きに押し続ける力として働く\nSimple external force vector. Adds SimpleExternalForce * DeltaTime to the position every step.\nBecause of Verlet integration, the offset carries into the next step's velocity, so it acts as a steady push in one direction"
+msgstr "単純な外力ベクトル。毎ステップ、位置に SimpleExternalForce * DeltaTime を加える。\nVerlet のため、加えた変位は次のステップの速度にも残り、一定の向きに押し続ける力として働く"
 
 #. Key:	AnimNode_KawaiiPhysics:SimpleWorldCollisionConvexFallbackShape
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionConvexFallbackShape [EnumProperty DisplayName meta-data]
@@ -997,15 +997,15 @@ msgstr "シンプルワールドコリジョンが反応するオブジェクト
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSharedTag [StructProperty DisplayName meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSharedTag [StructProperty DisplayName meta-data]
 msgctxt "UObjectDisplayNames,AnimNode_KawaiiPhysics:SimpleWorldCollisionSharedTag"
-msgid "Shared Tag"
-msgstr "共有タグ"
+msgid "Shared Tag (Experimental)"
+msgstr "共有タグ (Experimental)"
 
 #. Key:	AnimNode_KawaiiPhysics:SimpleWorldCollisionSharedTag
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSharedTag [StructProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSharedTag [StructProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:SimpleWorldCollisionSharedTag"
-msgid "Shared / Auto で読む Kawaii Physics Shared Publisher の共有タグ。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。\nShared tag for the Kawaii Physics Shared Publisher read by Shared / Auto. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback."
-msgstr "Shared / Auto で読む Kawaii Physics Shared Publisher の共有タグ。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。"
+msgid "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\nShared / Auto で読む Kawaii Physics Shared Publisher の共有タグ。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。\nShared tag for the Kawaii Physics Shared Publisher read by Shared / Auto. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback."
+msgstr "実験的な機能です。次の版で設定や挙動が変わることがあります。\nShared / Auto で読む Kawaii Physics Shared Publisher の共有タグ。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。"
 
 #. Key:	AnimNode_KawaiiPhysics:SimpleWorldCollisionSkeletalMeshCollision
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSkeletalMeshCollision [EnumProperty DisplayName meta-data]
@@ -1025,15 +1025,15 @@ msgstr "Simple World Collision で収集した周囲の SkeletalMeshComponent �
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSource [EnumProperty DisplayName meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSource [EnumProperty DisplayName meta-data]
 msgctxt "UObjectDisplayNames,AnimNode_KawaiiPhysics:SimpleWorldCollisionSource"
-msgid "Source"
-msgstr "収集元"
+msgid "Source (Experimental)"
+msgstr "収集元 (Experimental)"
 
 #. Key:	AnimNode_KawaiiPhysics:SimpleWorldCollisionSource
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSource [EnumProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleWorldCollisionSource [EnumProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:SimpleWorldCollisionSource"
-msgid "シンプルワールドコリジョンの収集元。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。\nSource for Simple World Collision. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback."
-msgstr "シンプルワールドコリジョンの収集元。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。"
+msgid "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\nシンプルワールドコリジョンの収集元。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。\nSource for Simple World Collision. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback."
+msgstr "実験的な機能です。次の版で設定や挙動が変わることがあります。\nシンプルワールドコリジョンの収集元。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。"
 
 #. Key:	AnimNode_KawaiiPhysics:SimulationBaseBone
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimulationBaseBone [StructProperty DisplayName meta-data]
@@ -1326,8 +1326,8 @@ msgstr ""
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher [ScriptStruct ToolTip meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher [ScriptStruct ToolTip meta-data]
 msgctxt "UObjectToolTips,AnimNode_KawaiiPhysicsSharedPublisher"
-msgid "Kawaii Physics ノード群が共有する Simple World Collision の収集設定と風の状態を、同じ Shared Group Tag を持つノードへ配る pass-through ノード。1 キャラ（Actor ファミリー）に 1 個、本体メッシュの Post Process AnimBP または Output Pose 直前の幹（Blend で weight 0 にならない位置）に置く。\nA pass-through node that publishes Simple World Collision gather settings and wind state to every Kawaii Physics node sharing the same Shared Group Tag. Place one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose (a branch whose blend weight never reaches zero)."
-msgstr "Kawaii Physics ノード群が共有する Simple World Collision の収集設定と風の状態を、同じ Shared Group Tag を持つノードへ配る pass-through ノード。1 キャラ（Actor ファミリー）に 1 個、本体メッシュの Post Process AnimBP または Output Pose 直前の幹（Blend で weight 0 にならない位置）に置く。"
+msgid "実験的な機能です。次の版で設定や挙動が変わることがあります。\nExperimental: settings and behavior may change in a future version.\nKawaii Physics ノード群が共有する Simple World Collision の収集設定と風の状態を、同じ Shared Group Tag を持つノードへ配る pass-through ノード。1 キャラ（Actor ファミリー）に 1 個、本体メッシュの Post Process AnimBP または Output Pose 直前の幹（Blend で weight 0 にならない位置）に置く。\nA pass-through node that publishes Simple World Collision gather settings and wind state to every Kawaii Physics node sharing the same Shared Group Tag. Place one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose (a branch whose blend weight never reaches zero)."
+msgstr "実験的な機能です。次の版で設定や挙動が変わることがあります。\nKawaii Physics ノード群が共有する Simple World Collision の収集設定と風の状態を、同じ Shared Group Tag を持つノードへ配る pass-through ノード。1 キャラ（Actor ファミリー）に 1 個、本体メッシュの Post Process AnimBP または Output Pose 直前の幹（Blend で weight 0 にならない位置）に置く。"
 
 #. Key:	Shared Publisher
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher:bEnabled [BoolProperty Category meta-data]
@@ -2425,15 +2425,15 @@ msgstr "この外力内の全ランダム要素（Random 系列と WindDirection
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:SharedWindTag [StructProperty DisplayName meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:SharedWindTag [StructProperty DisplayName meta-data]
 msgctxt "UObjectDisplayNames,KawaiiPhysics_ExternalForce_ProceduralWind:SharedWindTag"
-msgid "Shared Wind Tag"
-msgstr "共有Windタグ"
+msgid "Shared Wind Tag (Experimental)"
+msgstr "共有Windタグ (Experimental)"
 
 #. Key:	KawaiiPhysics_ExternalForce_ProceduralWind:SharedWindTag
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:SharedWindTag [StructProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:SharedWindTag [StructProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,KawaiiPhysics_ExternalForce_ProceduralWind:SharedWindTag"
-msgid "Shared / Auto のときに参照する Shared Publisher の Shared Group Tag。Publisher 側の Shared Group Tag と一致させる\nShared Group Tag of the Shared Publisher used in Shared / Auto mode. Must match the publisher's Shared Group Tag."
-msgstr "Shared / Auto のときに参照する Shared Publisher の Shared Group Tag。Publisher 側の Shared Group Tag と一致させる"
+msgid "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\nShared / Auto のときに参照する Shared Publisher の Shared Group Tag。Publisher 側の Shared Group Tag と一致させる\nShared Group Tag of the Shared Publisher used in Shared / Auto mode. Must match the publisher's Shared Group Tag."
+msgstr "実験的な機能です。次の版で設定や挙動が変わることがあります。\nShared / Auto のときに参照する Shared Publisher の Shared Group Tag。Publisher 側の Shared Group Tag と一致させる"
 
 #. Key:	KawaiiPhysics_ExternalForce_ProceduralWind:StrengthCyclePeriod
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:StrengthCyclePeriod [FloatProperty DisplayName meta-data]
@@ -2579,15 +2579,15 @@ msgstr "WindDirection の揺らぎが変化する周期（秒）"
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:WindSource [EnumProperty DisplayName meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:WindSource [EnumProperty DisplayName meta-data]
 msgctxt "UObjectDisplayNames,KawaiiPhysics_ExternalForce_ProceduralWind:WindSource"
-msgid "Wind Source"
-msgstr "風の計算元"
+msgid "Wind Source (Experimental)"
+msgstr "風の計算元 (Experimental)"
 
 #. Key:	KawaiiPhysics_ExternalForce_ProceduralWind:WindSource
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:WindSource [EnumProperty ToolTip meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_ProceduralWind:WindSource [EnumProperty ToolTip meta-data]
 msgctxt "UObjectToolTips,KawaiiPhysics_ExternalForce_ProceduralWind:WindSource"
-msgid "風の計算元。Shared のとき、共有 13 項目（Wind Direction 〜 Random Force Period）は Publisher の値で毎フレーム上書きされ、このノードの値は無視される。Phase Offset / Seed / Time Scale / Enabled / ボーンフィルタ / 空間はこのノードの値のまま。Auto は Local フォールバック時にだけこのノードの共有 13 項目を使う\nWind source. In Shared mode, the 13 shared fields (Wind Direction through Random Force Period) are overwritten every frame from the Publisher and this node's values are ignored. Phase Offset / Seed / Time Scale / Enabled / bone filters / space stay on this node. Auto uses this node's 13 shared fields only during Local fallback."
-msgstr "風の計算元。Shared のとき、共有 13 項目（Wind Direction 〜 Random Force Period）は Publisher の値で毎フレーム上書きされ、このノードの値は無視される。Phase Offset / Seed / Time Scale / Enabled / ボーンフィルタ / 空間はこのノードの値のまま。Auto は Local フォールバック時にだけこのノードの共有 13 項目を使う"
+msgid "実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.\n風の計算元。Shared のとき、共有 13 項目（Wind Direction 〜 Random Force Period）は Publisher の値で毎フレーム上書きされ、このノードの値は無視される。Phase Offset / Seed / Time Scale / Enabled / ボーンフィルタ / 空間はこのノードの値のまま。Auto は Local フォールバック時にだけこのノードの共有 13 項目を使う\nWind source. In Shared mode, the 13 shared fields (Wind Direction through Random Force Period) are overwritten every frame from the Publisher and this node's values are ignored. Phase Offset / Seed / Time Scale / Enabled / bone filters / space stay on this node. Auto uses this node's 13 shared fields only during Local fallback."
+msgstr "実験的な機能です。次の版で設定や挙動が変わることがあります。\n風の計算元。Shared のとき、共有 13 項目（Wind Direction 〜 Random Force Period）は Publisher の値で毎フレーム上書きされ、このノードの値は無視される。Phase Offset / Seed / Time Scale / Enabled / ボーンフィルタ / 空間はこのノードの値のまま。Auto は Local フォールバック時にだけこのノードの共有 13 項目を使う"
 
 #. Key:	KawaiiPhysics_ExternalForce_Wind
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysics_ExternalForce_Wind [ScriptStruct DisplayName meta-data]
@@ -4535,13 +4535,6 @@ msgctxt "UObjectToolTips,KawaiiPhysicsSyncBone:bEnableDistanceAttenuation"
 msgid "SyncBoneとの距離に応じてTargetへの適用量(Alpha)を減衰させる設定\nAttenuation of application amount(Alpha) based on distance from SyncBone to each Target"
 msgstr "SyncBoneとの距離に応じてTargetへの適用量(Alpha)を減衰させる設定"
 
-#. Key:	Sync Bone
-#. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty Category meta-data]
-#: /Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty Category meta-data]
-msgctxt "UObjectCategory,Sync Bone"
-msgid "Sync Bone"
-msgstr "同期ボーン"
-
 #. Key:	KawaiiPhysicsSyncBone:Bone
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty DisplayName meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysicsSyncBone:Bone [StructProperty DisplayName meta-data]
@@ -4800,6 +4793,13 @@ msgstr "子Target（プレビュー）"
 msgctxt "UObjectToolTips,KawaiiPhysicsSyncTargetRoot:ChildTargets"
 msgid "適用対象である子ボーン\nChild bones that are targets for application"
 msgstr "適用対象である子ボーン"
+
+#. Key:	Sync Bone
+#. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate [StructProperty Category meta-data]
+#: /Script/KawaiiPhysics.KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate [StructProperty Category meta-data]
+msgctxt "UObjectCategory,Sync Bone"
+msgid "Sync Bone"
+msgstr "同期ボーン"
 
 #. Key:	KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSyncTargetRoot:ScaleCurveByBoneLengthRate [StructProperty DisplayName meta-data]
@@ -7010,14 +7010,14 @@ msgstr "更新されていません（枝の weight が 0 の可能性）"
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/AnimGraphNode_KawaiiPhysicsSharedPublisher.cpp(158)
 #: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/AnimGraphNode_KawaiiPhysicsSharedPublisher.cpp(158)
 msgctxt "KawaiiPhysics,SharedPublisherPreviewPublishing"
-msgid "Publishing: {0} / serial {1} / readers {2}"
-msgstr "publish 中: {0} / シリアル {1} / 消費側 {2}"
+msgid "Publishing: {0} / serial {1} / Simple World Collision readers {2}"
+msgstr "publish 中: {0} / シリアル {1} / Simple World Collision の受け手 {2}"
 
 #. Key:	SharedPublisherNodeTitle
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/AnimGraphNode_KawaiiPhysicsSharedPublisher.cpp(169)
 #: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/AnimGraphNode_KawaiiPhysicsSharedPublisher.cpp(169)
 msgctxt "KawaiiPhysics,SharedPublisherNodeTitle"
-msgid "Kawaii Physics Shared Publisher"
+msgid "Kawaii Physics Shared Publisher (Experimental)"
 msgstr ""
 
 #. Key:	SharedPublisherNoTagTitle
@@ -7038,8 +7038,8 @@ msgstr ""
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/AnimGraphNode_KawaiiPhysicsSharedPublisher.cpp(191)
 #: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/AnimGraphNode_KawaiiPhysicsSharedPublisher.cpp(191)
 msgctxt "KawaiiPhysics,SharedPublisherNodeTooltip"
-msgid "Publishes Simple World Collision gather settings and wind state to every Kawaii Physics node that shares the same Shared Group Tag.\nPlace one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose.\nConsumers: set Simple World Collision > Source to Shared or Auto with the same tag."
-msgstr "同じ共有グループタグを持つすべての Kawaii Physics ノードへ、Simple World Collision の収集設定と風の状態を配ります。\n1 キャラ（Actor ファミリー）に 1 個、本体メッシュの Post Process AnimBP または Output Pose 直前の幹に置いてください。\n消費側は Simple World Collision の「収集元」を Shared または Auto にし、同じタグを設定します。"
+msgid "Experimental: settings and behavior may change in a future version.\nPublishes Simple World Collision gather settings and wind state to every Kawaii Physics node that shares the same Shared Group Tag.\nPlace one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose.\nConsumers: set Simple World Collision > Source to Shared or Auto with the same tag."
+msgstr "実験的な機能です。次の版で設定や挙動が変わることがあります。\n同じ共有グループタグを持つすべての Kawaii Physics ノードへ、Simple World Collision の収集設定と風の状態を配ります。\n1 キャラ（Actor ファミリー）に 1 個、本体メッシュの Post Process AnimBP または Output Pose 直前の幹に置いてください。\n消費側は Simple World Collision の「収集元」を Shared または Auto にし、同じタグを設定します。"
 
 #. Key:	SharedPublisherNoTag
 #. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/AnimGraphNode_KawaiiPhysicsSharedPublisher.cpp(260)
@@ -7567,36 +7567,36 @@ msgid "Gust"
 msgstr ""
 
 #. Key:	KawaiiPhysicsNodeTitleFormat
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(173)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(173)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(180)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(180)
 msgctxt "KawaiiPhysicsWindScopeTarget,KawaiiPhysicsNodeTitleFormat"
 msgid "{0} - External Force [{1}]"
 msgstr "{0} - 外力 [{1}]"
 
 #. Key:	UnknownKawaiiPhysicsNodeTitle
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(177)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(177)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(184)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(184)
 msgctxt "KawaiiPhysicsWindScopeTarget,UnknownKawaiiPhysicsNodeTitle"
 msgid "KawaiiPhysics Node"
 msgstr "KawaiiPhysics ノード"
 
 #. Key:	SharedPublisherNoTagTitle
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(183)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(183)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(190)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(190)
 msgctxt "KawaiiPhysicsWindScopeTarget,SharedPublisherNoTagTitle"
 msgid "No Tag"
 msgstr ""
 
 #. Key:	SharedPublisherTitleFormat
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(185)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(185)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(192)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(192)
 msgctxt "KawaiiPhysicsWindScopeTarget,SharedPublisherTitleFormat"
 msgid "Kawaii Physics Shared Publisher ({0})"
 msgstr ""
 
 #. Key:	UnknownSharedPublisherTitle
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(188)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(188)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(195)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsWindScopeTarget.h(195)
 msgctxt "KawaiiPhysicsWindScopeTarget,UnknownSharedPublisherTitle"
 msgid "Kawaii Physics Shared Publisher"
 msgstr ""

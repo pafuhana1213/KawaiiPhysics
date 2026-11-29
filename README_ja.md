@@ -145,13 +145,11 @@ C++ビルド環境がない方は、以下のリンクからプラグインを�
 - **機能別サンプル**: `Content/KawaiiPhysicsSample/Examples/` にテーマごとのレベルがあります。各展示は 1 つの機能だけを専用の AnimBlueprint で紹介し、段階的に学べるようにしています。`Content/KawaiiPhysicsSample/L_KPS_AllExamples` ではテーマごとのレベルをすべて並べて読み込み、全機能を 1 か所で見て回れます。PIE 中は Z / X で同じテーマ内の前 / 次の展示へ、PageUp / PageDown で前 / 次のテーマへジャンプできます。H で、いま見ている展示の説明ページを [KawaiiPhysics Portal](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs) で開きます。B では、その展示で使っている AnimBlueprint をエディタで開きます。エディタでは看板アクタの Details にある **Open Docs** / **Open AnimBP** ボタンからも開けます。看板の説明文は現在の言語に合わせて切り替わります（日本語のときは日本語、それ以外は英語）。
   - `01_BoneChain`（RootBone / DummyBoneLength / ExcludeBones / AdditionalRootBones / 複数ノードとタグ）
   - `02_PhysicsSettings`（Damping / Stiffness / WorldDamping / LimitAngle / カーブ / テレポートしきい値 / ウォームアップ / SkelCompMoveScale / Per Axis LimitAngle / TimeScale）
-  - `03_Collision`（球 / カプセル / テーパードカプセル / 箱 / 平面 / LimitsDataAsset / PhysicsAsset / ワールドコリジョン）
-  - `04_Forces`（重力 / SimpleExternalForce / 外力プリセット / AnimNotify / 外力の座標系 / ボーン長による外力の倍率 / 従来方式の重力 / キャラの重力）
+  - `03_Collision`（球 / カプセル / テーパードカプセル / 箱 / 平面 / LimitsDataAsset / PhysicsAsset / ワールドコリジョン / Simple World Collision: レベルのコリジョンの自動収集・対応形状・スケルタルメッシュとの当たり・収集半径）
+  - `04_Forces`（重力 / SimpleExternalForce / 外力プリセット / AnimNotify / 外力の座標系 / ボーン長による外力の倍率 / キャラクターの重力 / 風: WindDirectionalSource・ProceduralWind の成分・風プリセット DataAsset・突風 AnimNotify・Shared Publisher）
   - `05_Advanced`（ボーン拘束 / ボーン細分化 / SyncBone / プリセット / 共有コリジョン）
   - `06_RuntimeControl`（Blueprint からの Alpha・設定倍率・突風 / 設定倍率の AnimNotifyState / Sequencer トラック / Sequencer 用の PostProcess ABP / AnimNode Function / 外力ボリューム）
-  - `07_SimpleWorldCollision`（レベルのコリジョンの自動収集 / 対応形状 / スケルタルメッシュとの当たり / 収集半径）
-  - `08_Wind`（ProceduralWind の成分 / 風プリセット DataAsset / 突風 AnimNotify / Shared Publisher）
-  - `09_Showcase`（TA式 鷺宮カノでの完成形のセットアップを部位ごとに紹介）
+  - `07_Showcase`（TA式 鷺宮カノでの完成形のセットアップを部位ごとに紹介）
 - **使用キャラクター**:
   - **Grayちゃん**: http://rarihoma.xvs.jp/products/graychan
   - **TA式 鷺宮カノ**: [株式会社TA様](https://xta.co.jp/)よりご提供

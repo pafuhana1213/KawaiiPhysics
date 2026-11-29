@@ -340,10 +340,11 @@ public:
 		bool bFilterExactMatch = false);
 
 	/**
+	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * AnimBlueprint 内の KawaiiPhysics Shared Publisher グラフノードを収集する。
 	 * Collect KawaiiPhysics Shared Publisher graph nodes in an AnimBlueprint.
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Editor")
+	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Editor", meta = (DisplayName = "Collect Kawaii Physics Shared Publisher Graph Nodes (Experimental)"))
 	static TArray<FKawaiiPhysicsSharedPublisherGraphNodeHandle> CollectKawaiiPhysicsSharedPublisherGraphNodes(
 		UAnimBlueprint* AnimBlueprint);
 
@@ -413,10 +414,11 @@ public:
 		const FString& Comment = TEXT(""));
 
 	/**
+	 * 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	 * AnimGraph に KawaiiPhysics Shared Publisher ノードを追加する。bReuseExisting 指定時は同 Tag の既存ノードを返す。
 	 * Add a KawaiiPhysics Shared Publisher node to the AnimGraph. With bReuseExisting, returns an existing node with the same tag.
 	 */
-	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Editor")
+	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Editor", meta = (DisplayName = "Add Kawaii Physics Shared Publisher Node (Experimental)"))
 	static FKawaiiPhysicsSharedPublisherGraphNodeHandle AddKawaiiPhysicsSharedPublisherNode(
 		UAnimBlueprint* AnimBlueprint,
 		FGameplayTag SharedGroupTag,
@@ -513,8 +515,8 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Kawaii Physics|Editor")
 	static bool IsBackgroundCPUThrottleEnabled();
 
-	/** Shared Publisher グラフノードハンドルが有効か / Check whether a Shared Publisher graph node handle is valid. */
-	UFUNCTION(BlueprintPure, Category = "Kawaii Physics|Editor")
+	/** 実験的な機能です。次の版で設定や挙動が変わることがあります。Shared Publisher グラフノードハンドルが有効か / Experimental: settings and behavior may change in a future version. Check whether a Shared Publisher graph node handle is valid. */
+	UFUNCTION(BlueprintPure, Category = "Kawaii Physics|Editor", meta = (DisplayName = "Is Shared Publisher Graph Node Handle Valid (Experimental)"))
 	static bool IsSharedPublisherGraphNodeHandleValid(const FKawaiiPhysicsSharedPublisherGraphNodeHandle& Handle);
 
 	/** ノードプロパティを文字列で設定 / Set a node property from string. */
@@ -567,15 +569,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Editor")
 	static UWorld* GetEditorWorldIgnoringPlayMode();
 
-	/** Shared Publisher ノードプロパティを文字列で設定 / Set a Shared Publisher node property from string. */
-	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Editor")
+	/** 実験的な機能です。次の版で設定や挙動が変わることがあります。Shared Publisher ノードプロパティを文字列で設定 / Experimental: settings and behavior may change in a future version. Set a Shared Publisher node property from string. */
+	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Editor", meta = (DisplayName = "Set Shared Publisher Node Property From String (Experimental)"))
 	static bool SetSharedPublisherNodePropertyFromString(
 		const FKawaiiPhysicsSharedPublisherGraphNodeHandle& Handle,
 		FName PropertyName,
 		const FString& Value);
 
-	/** Shared Publisher ノードプロパティを文字列で取得 / Get a Shared Publisher node property as string. */
-	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Editor")
+	/** 実験的な機能です。次の版で設定や挙動が変わることがあります。Shared Publisher ノードプロパティを文字列で取得 / Experimental: settings and behavior may change in a future version. Get a Shared Publisher node property as string. */
+	UFUNCTION(BlueprintCallable, Category = "Kawaii Physics|Editor", meta = (DisplayName = "Get Shared Publisher Node Property As String (Experimental)"))
 	static FString GetSharedPublisherNodePropertyAsString(
 		const FKawaiiPhysicsSharedPublisherGraphNodeHandle& Handle,
 		FName PropertyName);

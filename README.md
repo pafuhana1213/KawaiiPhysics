@@ -150,13 +150,11 @@ The sample project on GitHub includes a sample level and characters.
 - **Feature Samples**: `Content/KawaiiPhysicsSample/Examples/` has one level per topic. Each exhibit shows a single feature with its own AnimBlueprint, step by step. `Content/KawaiiPhysicsSample/L_KPS_AllExamples` loads every topic level side by side so you can browse all features in one place. In Play In Editor, press Z / X to jump to the previous / next exhibit in the current topic and PageUp / PageDown to jump to the previous / next topic. Press H to open the documentation page for the current exhibit on the [KawaiiPhysics Portal](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs). Press B to open the AnimBlueprint used by that exhibit in the editor. In the editor, the **Open Docs** and **Open AnimBP** buttons in the Details panel of each sign actor do the same. The descriptions on the signs follow the current language: Japanese when it is Japanese, English otherwise.
   - `01_BoneChain` (RootBone / DummyBoneLength / ExcludeBones / AdditionalRootBones / multiple nodes and tags)
   - `02_PhysicsSettings` (Damping / Stiffness / WorldDamping / LimitAngle / curves / teleport thresholds / warm-up / SkelCompMoveScale / Per Axis LimitAngle / TimeScale)
-  - `03_Collision` (sphere / capsule / tapered capsule / box / planar / LimitsDataAsset / PhysicsAsset / world collision)
-  - `04_Forces` (gravity / simple external force / external force presets / AnimNotify / external force space / force rate by bone length / legacy gravity / character gravity)
+  - `03_Collision` (sphere / capsule / tapered capsule / box / planar / LimitsDataAsset / PhysicsAsset / world collision / Simple World Collision: automatic level collision, gathered shapes, skeletal mesh collision modes, gather radius)
+  - `04_Forces` (gravity / simple external force / external force presets / AnimNotify / external force space / force rate by bone length / character gravity / wind: WindDirectionalSource, ProceduralWind components, wind preset DataAsset, trigger gust AnimNotify, Shared Publisher)
   - `05_Advanced` (bone constraints / bone subdivision / SyncBone / presets / shared collision)
   - `06_RuntimeControl` (alpha, physics settings multiplier and wind gusts from Blueprint / settings multiplier AnimNotifyState / Sequencer track / post process AnimBlueprint for Sequencer / AnimNode function / external force volume)
-  - `07_SimpleWorldCollision` (automatic level collision / gathered shapes / skeletal mesh collision modes / gather radius)
-  - `08_Wind` (ProceduralWind components / wind preset DataAsset / trigger gust AnimNotify / Shared Publisher)
-  - `09_Showcase` (a complete setup on the TA-style Kano Saginomiya character, part by part)
+  - `07_Showcase` (a complete setup on the TA-style Kano Saginomiya character, part by part)
 - **Characters Used**:
   - **Gray-chan**: http://rarihoma.xvs.jp/products/graychan
   - **TA-style Kano Saginomiya**: Provided by [TA Co., Ltd.](https://xta.co.jp/)

@@ -1567,7 +1567,9 @@ void FAnimNode_KawaiiPhysics::Simulate(FKawaiiPhysicsModifyBone& Bone,
 {
 	SCOPE_CYCLE_COUNTER(STAT_KawaiiPhysics_Simulate);
 
-	const FKawaiiPhysicsModifyBone& ParentBone = ModifyBones[Bone.ParentIndex];
+	// コリジョン専用 dummy は全実ボーンの積分後に配置されるため、ここで親にすると前ステップの位置を基準に Stiffness が効き、
+	// 何にも当たらない鎖の動きが分割数で変わる。角度制限・長さ復元と同じく実親を基準にする
+	const FKawaiiPhysicsModifyBone& ParentBone = ModifyBones[GetAngleLimitParentIndex(Bone)];
 
 	// wind（Output依存）を計算。減衰後の速度に足し込む寄与として ComputeVerletStepVelocity へ渡す。
 	FVector WindVelocity = FVector::ZeroVector;
@@ -1609,7 +1611,7 @@ void FAnimNode_KawaiiPhysics::Simulate(FKawaiiPhysicsModifyBone& Bone,
 	// 速度のぶんだけ位置を進める。
 	IntegrateVerletStepPosition(Bone, Velocity);
 
-	// Simple External Force（速度を経由しない位置オフセット）
+	// Simple External Force（位置オフセット。Verlet なので次のステップの速度にも残る）
 	ApplySimpleExternalForce(Bone);
 
 	// Follow World Movement
@@ -1739,7 +1741,7 @@ void FAnimNode_KawaiiPhysics::IntegrateVerletStepPosition(FKawaiiPhysicsModifyBo
 
 void FAnimNode_KawaiiPhysics::ApplySimpleExternalForce(FKawaiiPhysicsModifyBone& Bone)
 {
-	// Simple External Force（速度を経由しない位置オフセット。SimulateModifyBones でキャッシュ済み）。
+	// Simple External Force（速度の計算を通さず位置に加えるオフセット。加えた分は次のステップの速度に残る。SimulateModifyBones でキャッシュ済み）。
 	// world-move / stiffness と同じ「位置空間の後処理」なので Verlet ステップから分離している。
 	if (!SimpleExternalForceInSimSpace.IsNearlyZero())
 	{
