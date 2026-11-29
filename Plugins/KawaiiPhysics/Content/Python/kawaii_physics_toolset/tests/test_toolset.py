@@ -2169,7 +2169,7 @@ class KawaiiPhysicsToolsetTestCase(ToolCallTestCase):
             0,
         )
 
-    # ===== Task D: bone sampler space =====
+    # ===== bone sampler space =====
 
     def test_bone_sampler_component_space_ignores_actor_location(self):
         self._require_world()
@@ -2307,7 +2307,7 @@ class KawaiiPhysicsToolsetTestCase(ToolCallTestCase):
         finally:
             actor_subsystem.destroy_actor(actor)
 
-    # ===== Task F: alpha return shape =====
+    # ===== alpha return shape =====
 
     def test_unpack_float_out_handles_return_shapes(self):
         container = unreal.GameplayTagContainer()

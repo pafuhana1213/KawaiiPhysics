@@ -157,7 +157,7 @@ bool FGustStackingStopClocksTest::RunTest(const FString& Parameters)
 	return bOk;
 }
 
-// F2: 修正前は Inf Stop が全力のまま残り、NaN Strength が正常な系列も消す。
+// 修正前は Inf Stop が全力のまま残り、NaN Strength が正常な系列も消す。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGustStackingFiniteTest,
 	"KawaiiPhysics.ProceduralWind.GustStacking.FiniteInputs",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -210,7 +210,7 @@ bool FGustStackingCleanupTest::RunTest(const FString& Parameters)
 	return bOk;
 }
 
-// SH-7 / TW-SH-18 / TW-SH-20 / TW-SH-21 / F2: 修正前は Publisher の 2 件目が 1 件目を置き換え、Inf Stop は全力のまま残る。
+// SH-7 / TW-SH-18 / TW-SH-20 / TW-SH-21: 修正前は Publisher の 2 件目が 1 件目を置き換え、Inf Stop は全力のまま残る。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGustStackingSharedTest,
 	"KawaiiPhysics.ProceduralWind.GustStacking.SharedPublisher",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -282,9 +282,9 @@ bool FGustStackingSharedTest::RunTest(const FString& Parameters)
 	Publish(1.3);
 	Consume(AccessorA, ConsumerA);
 	Consume(AccessorB, ConsumerB);
-	bOk &= TestEqual(TEXT("F2: Inf Stop は Publisher で即時"), Publisher.SharedWind.RuntimeState->Gusts.Num, 0);
-	bOk &= TestEqual(TEXT("F2: 消費側 A も即時"), ConsumerA.RuntimeState->CachedGust, 0.0f);
-	bOk &= TestEqual(TEXT("F2: 消費側 B も即時"), ConsumerB.RuntimeState->CachedGust, 0.0f);
+	bOk &= TestEqual(TEXT("Inf Stop は Publisher で即時"), Publisher.SharedWind.RuntimeState->Gusts.Num, 0);
+	bOk &= TestEqual(TEXT("消費側 A も即時"), ConsumerA.RuntimeState->CachedGust, 0.0f);
+	bOk &= TestEqual(TEXT("消費側 B も即時"), ConsumerB.RuntimeState->CachedGust, 0.0f);
 	Entry->RequestGust(4.0f, 0.0f, 0.0f, 2.0f);
 	Entry->RequestGustStop(0.0f);
 	Publish(1.4);
@@ -305,7 +305,7 @@ bool FGustStackingSharedTest::RunTest(const FString& Parameters)
 	return bOk;
 }
 
-// F2（PR-5b レビュー F2）: 非有限の Start は列の空きを作る前に弾く。
+// 非有限の Start は列の空きを作る前に弾く。
 // 修正前は満杯の列で、正常な Start が最古の Start として押し出され、NaN も取り込み時に捨てられて何も吹かない（寄与 0）。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGustStackingInvalidStartKeepsQueueTest,
 	"KawaiiPhysics.ProceduralWind.GustStacking.InvalidStartKeepsQueue",
@@ -334,7 +334,7 @@ bool FGustStackingInvalidStartKeepsQueueTest::RunTest(const FString& Parameters)
 	return bOk;
 }
 
-// GU-8（PR-5b レビュー F1）: Publisher は Update の冒頭で時計を進めるので、取り込みの前に終わった突風を外す。
+// GU-8: Publisher は Update の冒頭で時計を進めるので、取り込みの前に終わった突風を外す。
 // 修正前は 8 件のうち 2 件目が終わったフレームに 9 件目が来ると、上限の判定で吹いている最古の 1 件目を捨て、
 // その後で 2 件目を片付けるので 7 件（合計 3+…+8+100 = 133）になる。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGustStackingSharedCapacityAfterExpiryTest,
