@@ -2821,7 +2821,7 @@ void UKawaiiPhysicsSharedCollisionSubsystem::UpdateSimpleWorldGround(
 
 	SCOPE_CYCLE_COUNTER(STAT_KawaiiPhysics_SimpleWorldCollision_Ground);
 	// Provider / CharacterMovement の再取得は収集中心・半径が有効なフレームだけ行う。
-	// Trace ソースの床追従（F14）は Center/Radius を使わないため、入力が不正な間も動き続ける。
+	// Trace ソースの床追従は Center/Radius を使わないため、入力が不正な間も動き続ける。
 	if (bGatherInputValid
 		&& (Entry.GroundSource == EKawaiiPhysicsSimpleWorldGroundSource::Provider
 			|| Entry.GroundSource == EKawaiiPhysicsSimpleWorldGroundSource::CharacterMovement))
@@ -3035,7 +3035,7 @@ void UKawaiiPhysicsSharedCollisionSubsystem::TickSimpleWorldCollision(float Delt
 	}
 
 	const uint64 CurrentFrame = GFrameCounter;
-	// Descの未読エイジアウト判定もSimpleWorld専用のCleanupMaxAge CVarを使う（従来はSharedCollision用を流用していた）
+	// Descの未読エイジアウト判定にもSimpleWorld専用のCleanupMaxAge CVarを使う
 	const int32 ReadMaxAge = CVarSimpleWorldCollisionCleanupMaxAge.GetValueOnGameThread();
 
 	const UKawaiiPhysicsDeveloperSettings* KawaiiSettings = GetDefault<UKawaiiPhysicsDeveloperSettings>();
@@ -3082,7 +3082,6 @@ void UKawaiiPhysicsSharedCollisionSubsystem::TickSimpleWorldCollision(float Delt
 				*TickEntry.Key.Tag.ToString(),
 				Entry.GetNumReaders(),
 				Entry.GatheredComponents.Num());
-			// Wind ベクトルの可視化は PR-5 で追加する。
 			DrawDebugString(World, LabelLocation, Label, nullptr, FColor::Yellow, 0.0f, true);
 		}
 	};

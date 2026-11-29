@@ -25,11 +25,11 @@ enum class EPlanarConstraint : uint8
 {
 	/** No planar constraint */
 	None,
-	/** Constrain to the X axis */
+	/** 親ボーンの X 軸に垂直な平面に固定 / Constrain to the plane perpendicular to the parent bone's X axis */
 	X,
-	/** Constrain to the Y axis */
+	/** 親ボーンの Y 軸に垂直な平面に固定 / Constrain to the plane perpendicular to the parent bone's Y axis */
 	Y,
-	/** Constrain to the Z axis */
+	/** 親ボーンの Z 軸に垂直な平面に固定 / Constrain to the plane perpendicular to the parent bone's Z axis */
 	Z,
 };
 

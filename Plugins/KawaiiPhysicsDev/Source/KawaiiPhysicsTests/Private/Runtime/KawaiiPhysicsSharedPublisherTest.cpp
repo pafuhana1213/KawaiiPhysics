@@ -834,7 +834,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKawaiiPhysicsSharedPublisherInputChangeBeatsSa
                                  "KawaiiPhysics.SharedPublisher.InputChangeBeatsSameFramePending",
                                  EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
-// 同じフレームに Blueprint の Pending 要求と UPROPERTY 変化が競合したら UPROPERTY 値が勝つ（docs §5-(b) 手順 2）
+// 同じフレームに Blueprint の Pending 要求と UPROPERTY 変化が競合したら UPROPERTY 値が勝つ
 bool FKawaiiPhysicsSharedPublisherInputChangeBeatsSameFramePendingTest::RunTest(const FString& Parameters)
 {
 	constexpr uint64 SourceID = 0xA001;

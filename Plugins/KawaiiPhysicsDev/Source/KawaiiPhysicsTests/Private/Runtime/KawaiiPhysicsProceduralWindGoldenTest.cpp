@@ -18,7 +18,7 @@
 
 namespace KawaiiPhysicsProceduralWindGoldenTestPrivate
 {
-// C1（PR-5a 最終検収）: 正常値での出力が変更前とビット一致であることを守る。物理式や風の式を意図的に変えたら -KPGoldenCapture で採り直し、PR 本文に理由を書く。
+// 正常値での出力が変更前とビット一致であることを守る。物理式や風の式を意図的に変えたら -KPGoldenCapture で採り直し、PR 本文に理由を書く。
 // 採取環境が空、または実行環境と異なる場合、通常実行では比較を成立させない。
 static const TCHAR* const Golden_Environment = TEXT("5.8.4-58902052+++UE5+Release-5.8|MSVC 194435222|AMD Ryzen 9 3950X 16-Core Processor            ");
 static const TArray<uint64> Golden_LocalComponentSpace = { 0xd7d04cc21ddbe4f7ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x0000000000000000ULL, 0x4011c1d1737e9788ULL, 0x40003c8cff7190abULL, 0xc021749c3648deb6ULL, 0x402276bbdd1107a9ULL, 0x4010f3f209d62184ULL, 0xc03138d646a3da06ULL, 0x4030228857086976ULL, 0x401d93cc780540beULL, 0xc037bb8bedc46646ULL, 0x403939148e507f78ULL, 0x4026fddef2f4020eULL, 0xc036f7d415059dc1ULL, 0x40412741609d292eULL, 0x402f5242ec2c4508ULL, 0xc03697e8542ac47cULL, };

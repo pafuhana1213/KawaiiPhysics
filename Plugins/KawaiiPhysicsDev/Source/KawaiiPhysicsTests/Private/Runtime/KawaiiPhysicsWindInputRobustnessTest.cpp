@@ -309,7 +309,7 @@ static FSharedClockResult EvaluateSharedClock(const float PublisherTimeScale)
 	return Result;
 }
 
-// PW-7（時刻の増分）/ Codex レビュー F1: Publisher の TimeScale が NaN / Inf なら、その増分は 0（TimeScale = 0 の対照と同じ）。
+// PW-7（時刻の増分）: Publisher の TimeScale が NaN / Inf なら、その増分は 0（TimeScale = 0 の対照と同じ）。
 // 修正前は Publisher が Time += dt × NaN をそのまま進め、公開された NaN の時刻を消費側がそのまま写していた。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FWindInputSharedClockTest,
 	"KawaiiPhysics.ProceduralWind.InputRobustness.SharedClock",

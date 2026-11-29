@@ -604,7 +604,7 @@ void FAnimNode_KawaiiPhysics::UpdateModifyBonesPoseTransform(FComponentSpacePose
 			const auto CompactPoseIndex = Bone.BoneRef.GetCompactPoseIndex(BoneContainer);
 			if (CompactPoseIndex < 0)
 			{
-				// ボーンの位置・回転をリセットすると、スケルトンのLOD切り替え時に問題が起きることがある #44
+				// ボーンの位置・回転をリセットすると、スケルトンのLOD切り替え時に問題が起きることがある: https://github.com/pafuhana1213/KawaiiPhysics/issues/44
 				if (ResetBoneTransformWhenBoneNotFound)
 				{
 					Bone.PoseLocation = FVector::ZeroVector;

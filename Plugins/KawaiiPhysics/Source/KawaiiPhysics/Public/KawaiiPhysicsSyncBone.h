@@ -134,9 +134,9 @@ struct KAWAIIPHYSICS_API FKawaiiPhysicsSyncTargetRoot : public FKawaiiPhysicsSyn
 	TArray<FKawaiiPhysicsSyncTarget> ChildTargets;
 };
 
-// SyncBone：同期元のボーンの移動・回転を物理制御下のボーンに適用します。
+// SyncBone：同期元のボーンの移動を物理制御下のボーンに適用します（回転は適用しません）。
 // スカートが足などを貫通するのを防ぐのに役立ちます 
-// Applies the movement and rotation of the sync source bone to the bone under physics control. 
+// Applies the movement of the sync source bone to the bone under physics control (rotation is not applied). 
 // Helps prevent skirts from penetrating legs, etc.
 USTRUCT(BlueprintType)
 struct KAWAIIPHYSICS_API FKawaiiPhysicsSyncBone
@@ -202,8 +202,8 @@ struct KAWAIIPHYSICS_API FKawaiiPhysicsSyncBone
 		meta=(EditCondition="bEnableDistanceAttenuation", ClampMin="0.0", UIMin = "0.0", Units="cm"))
 	float AttenuationOuterRadius = 0.0f;
 
-	// 最大減衰量(0以上)：0=減衰なし, 1=減衰MAX（SyncBoneの適用量が0になる）
-	// Max attenuation amount (>=0): 0=no attenuation, 1=max attenuation (SyncBone application amount becomes 0)
+	// 最大減衰量(0〜1)：0=減衰なし, 1=減衰MAX（SyncBoneの適用量が0になる）
+	// Max attenuation amount (0 to 1): 0=no attenuation, 1=max attenuation (SyncBone application amount becomes 0)
 	UPROPERTY(EditAnywhere, Category = "Sync Bone|Distance Attenuation",
 		meta=(EditCondition="bEnableDistanceAttenuation", ClampMin="0.0", ClampMax="1.0", UIMin = "0.0", UIMax = "1.0"))
 	float MaxAttenuationRate = 1.0f;

@@ -93,12 +93,12 @@ TAutoConsoleVariable<bool> CVarAnimNodeKawaiiPhysicsDebug(
 	TEXT("a.AnimNode.KawaiiPhysics.Debug"), false, TEXT("Turn on visualization debugging for KawaiiPhysics"));
 TAutoConsoleVariable<float> CVarAnimNodeKawaiiPhysicsDebugDrawThickness(
 	TEXT("a.AnimNode.KawaiiPhysics.DebugDrawThickness"), 1.0f,
-	TEXT("Override debug draw thickness used by KawaiiPhysics (<=0 uses per-call thickness)."));
+	TEXT("Debug draw line thickness used by KawaiiPhysics (<=0 draws the thinnest lines)."));
 #endif
 
 TAutoConsoleVariable<bool> CVarAnimNodeKawaiiPhysicsUseBoneContainerRefSkeletonWhenInit(
 	TEXT("a.AnimNode.KawaiiPhysics.UseBoneContainerRefSkeletonWhenInit"), true, TEXT(
-		"flag to revert the behavior of RefSkeleton in InitModifyBones to its previous implementation."));
+		"1 (default) uses the BoneContainer's RefSkeleton in InitModifyBones; 0 uses the Skeleton asset's RefSkeleton (previous implementation)."));
 
 // SharedCollision CVars
 TAutoConsoleVariable<int32> CVarSharedCollisionReadMaxAge(
@@ -130,8 +130,8 @@ TAutoConsoleVariable<float> CVarSimpleWorldCollisionGatherIntervalScale(
 	TEXT("実効収集間隔に乗算するスケール値 / Scale multiplied into the effective gather interval."));
 TAutoConsoleVariable<int32> CVarSimpleWorldCollisionMaxComponents(
 	TEXT("a.AnimNode.KawaiiPhysics.SimpleWorldCollision.MaxComponents"), -1,
-	TEXT("-1でDeveloperSettingsの値を使用。0以上でSkelComp単位の最大収集コンポーネント数を上書き / "
-		"-1 uses the DeveloperSettings value; >=0 overrides the max gathered components per SkelComp."));
+	TEXT("-1でDeveloperSettingsの値を使用。0以上で収集グループ（Entry）単位の最大収集コンポーネント数を上書き / "
+		"-1 uses the DeveloperSettings value; >=0 overrides the max gathered components per gather group (Entry)."));
 TAutoConsoleVariable<int32> CVarSimpleWorldCollisionMaxPhysicsAssetBodies(
 	TEXT("a.AnimNode.KawaiiPhysics.SimpleWorldCollision.MaxPhysicsAssetBodies"), -1,
 	TEXT("-1でDeveloperSettingsの値を使用。0でPhysicsAssetモードのSkeletalMeshを収集しない。1以上でSkelComp単位最大body数を上書き / "
@@ -165,7 +165,7 @@ TAutoConsoleVariable<int32> CVarSimpleWorldCollisionReaderReleaseMaxAge(
 		"Frames a reader keeps a shared entry after its provider stopped updating before releasing it."));
 TAutoConsoleVariable<int32> CVarSimpleWorldCollisionAutoResolveInterval(
 	TEXT("a.AnimNode.KawaiiPhysics.SharedPublisher.AutoResolveInterval"), 30,
-	TEXT("Frames between Auto Simple World Collision checks while running as a local provider."));
+	TEXT("Frames between Shared Publisher checks by Simple World Collision (Auto) and Procedural Wind (Shared / Auto) while no publisher is in use."));
 TAutoConsoleVariable<int32> CVarSimpleWorldCollisionSharedPublisherDebugDraw(
 	TEXT("a.AnimNode.KawaiiPhysics.SharedPublisher.DebugDraw"), 0,
 	TEXT("Draw Shared Publisher Simple World Collision labels from the subsystem tick."));
@@ -382,7 +382,7 @@ int64 FAnimNode_KawaiiPhysics::RequestTransientGust(const float Strength, const 
                                                     const float HoldTime, const int64 InHandleId,
                                                     const bool bRealTimeEnvelope)
 {
-	// F2: 非有限の突風はキューに積まない（満杯時の最古破棄より前に弾き、正常な要求を押し出さない）
+	// 非有限の突風はキューに積まない（満杯時の最古破棄より前に弾き、正常な要求を押し出さない）
 	if (!FMath::IsFinite(Strength) || !FMath::IsFinite(RiseTime) ||
 		!FMath::IsFinite(HoldTime) || !FMath::IsFinite(DecayTime))
 	{
@@ -417,7 +417,7 @@ void FAnimNode_KawaiiPhysics::RequestStopTransientExternalForce(const int64 Hand
 	{
 		if (PendingStop.HandleId == HandleId)
 		{
-			// GU-3 / F2: 同じハンドルへの再 Stop で期限を延ばさず、非有限は即時停止にする。
+			// 同じハンドルへの再 Stop で期限を延ばさず、非有限は即時停止にする。
 			PendingStop.BlendOutTime = !FMath::IsFinite(BlendOutTime) || !FMath::IsFinite(PendingStop.BlendOutTime)
 				? 0.0f : FMath::Min(PendingStop.BlendOutTime, BlendOutTime);
 			return;
@@ -570,9 +570,6 @@ void FAnimNode_KawaiiPhysics::UpdateInternal(const FAnimationUpdateContext& Cont
 
 void FAnimNode_KawaiiPhysics::GatherDebugData(FNodeDebugData& DebugData)
 {
-#if ENABLE_ANIM_DEBUG
-	// TODO
-#endif
 	Super::GatherDebugData(DebugData);
 }
 
