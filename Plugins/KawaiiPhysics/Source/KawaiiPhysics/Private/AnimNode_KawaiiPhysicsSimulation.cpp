@@ -57,6 +57,25 @@ namespace AnimNodeKawaiiPhysicsSimulationPrivate
 		return InstancedStruct.GetMutablePtr<FKawaiiPhysics_ExternalForce_ProceduralWind>();
 	}
 
+	// 時計が前回の時刻より戻ったか。float の丸めによる微小な戻り（時刻が大きいほど粗い）は戻りとみなさない
+	static bool IsClockRewound(const float PrevTime, const float CurrentTime)
+	{
+		return CurrentTime < PrevTime - FMath::Max(KINDA_SMALL_NUMBER, FMath::Abs(PrevTime) * 1.0e-6f);
+	}
+
+	// 一時突風の時計を、元の時計の 1 フレーム前に合わせる（突風の最初のサンプルを、通常と同じく開始から 1 フレーム後にする）
+	static void ResetTransientGustClockToSource(FKawaiiProceduralWindRuntimeState& State,
+	                                            const FKawaiiPhysics_ExternalForce_ProceduralWind& Source,
+	                                            const float DeltaTime)
+	{
+		const FKawaiiProceduralWindRuntimeState& SourceState = *Source.RuntimeState;
+		const float Dt = FMath::IsFinite(DeltaTime) ? FMath::Max(DeltaTime, 0.0f) : 0.0f;
+		const float TimeStep = Dt * (SourceState.SharedPublisherEntry.IsValid()
+			                             ? SourceState.CachedPublisherTimeScale : Source.TimeScale);
+		State.Time = FMath::IsFinite(TimeStep) ? SourceState.Time - TimeStep : SourceState.Time;
+		State.UnscaledTime = SourceState.UnscaledTime - Dt;
+	}
+
 	// worker上で突風用ProceduralWindを構築する
 	static void BuildTransientGustForceFromSource(FAnimNode_KawaiiPhysics& Node,
 	                                       const FKawaiiPhysicsTransientGustRequest& Request,
@@ -338,12 +357,12 @@ void FAnimNode_KawaiiPhysics::ConsumeAndRemoveExpiredTransientExternalForces(con
 			if (Wind && Wind->RuntimeState.IsValid())
 			{
 				// まだ一度も評価されていない突風は寿命を減らさない（Simulate を飛ばすフレームが続いても、吹く前に消えないように）。
-				// 吹いている間も減らさない（終わる時刻は中の突風の時計で決まる。GU-7）
+				// 吹いている間も減らさない（終わる時刻は中の突風の時計で決まる）
 				if (!Item.bGustEvaluated || Wind->RuntimeState->Gusts.Num > 0)
 				{
 					continue;
 				}
-				// 中の突風が空になったフレームから、ノードの物理の時間で TransientGustLifetimeMargin 後に除去する（TW-GU-12）
+				// 中の突風が空になったフレームから、ノードの物理の時間で TransientGustLifetimeMargin 後に除去する
 				if (!Item.bGustCompletionStarted)
 				{
 					Item.RemainingLifetime = AnimNodeKawaiiPhysicsSimulationPrivate::TransientGustLifetimeMargin;
@@ -802,20 +821,41 @@ void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Ou
 							Wind->RuntimeState->bUseInheritedClock = false;
 							if (Item.SourceWind)
 							{
+								auto& State = *Wind->RuntimeState;
+								// 下で切り離すときも、要求時の元の時刻から自分の時計で続ける
+								if (!Item.bGustEvaluated)
+								{
+									State.Time = Item.SourceTimeAtRequest;
+									State.UnscaledTime = Item.SourceUnscaledTimeAtRequest;
+								}
 								const auto* Source = ExternalForces.IsValidIndex(Item.SourceForceIndex)
 									? AnimNodeKawaiiPhysicsSimulationPrivate::GetMutableProceduralWindInNode(ExternalForces[Item.SourceForceIndex]) : nullptr;
-								if (Source != Item.SourceWind || !Source || !Source->bIsEnabled || !Source->RuntimeState.IsValid())
+								// Publisher の風が無効な間は元の時計が止まる。写し続けると突風が終わらないので、元の風が無効なときと同じく自分の時計で続ける
+								// 元の時計が前回写した時刻より戻ったとき（Publisher のリセットや、時計の若い Publisher の採用）も、
+								// 写し続けると時計が追いつくまで突風が止まり、その後に吹き直すので、同じく自分の時計で続ける
+								if (Source != Item.SourceWind || !Source || !Source->bIsEnabled || !Source->RuntimeState.IsValid() ||
+									Source->RuntimeState->bPublisherWindDisabled ||
+									(Item.bGustEvaluated &&
+										(AnimNodeKawaiiPhysicsSimulationPrivate::IsClockRewound(
+											State.InheritedTime, Source->RuntimeState->Time) ||
+										AnimNodeKawaiiPhysicsSimulationPrivate::IsClockRewound(
+											State.InheritedUnscaledTime, Source->RuntimeState->UnscaledTime))))
 								{
 									Item.SourceWind = nullptr;
 									Item.SourceForceIndex = INDEX_NONE;
 								}
 								else
 								{
-									auto& State = *Wind->RuntimeState;
-									if (!Item.bGustEvaluated)
+									// 要求を取り込んでから最初の評価までに元の時計が戻ったら、要求時の時刻から始めると時計が追いつくまで吹かないので、
+									// 戻った後の時計から始める。まだ吹いていないので、切り離さずに元の時刻を写し続ける
+									if (!Item.bGustEvaluated &&
+										(AnimNodeKawaiiPhysicsSimulationPrivate::IsClockRewound(
+											State.Time, Source->RuntimeState->Time) ||
+										AnimNodeKawaiiPhysicsSimulationPrivate::IsClockRewound(
+											State.UnscaledTime, Source->RuntimeState->UnscaledTime)))
 									{
-										State.Time = Item.SourceTimeAtRequest;
-										State.UnscaledTime = Item.SourceUnscaledTimeAtRequest;
+										AnimNodeKawaiiPhysicsSimulationPrivate::ResetTransientGustClockToSource(
+											State, *Source, GetStepDeltaTime());
 									}
 									State.bUseInheritedClock = true;
 									State.InheritedTime = Source->RuntimeState->Time;
@@ -904,7 +944,7 @@ void FAnimNode_KawaiiPhysics::StepSubsteps(FComponentSpacePoseContext& Output,
 	}
 	else
 	{
-		// ===== 固定タイムステップ・サブステップ（§4） =====
+		// ===== 固定タイムステップ・サブステップ =====
 		const FKawaiiPhysicsSubstepPlan Plan = ComputeSubstepPlan(
 			SubstepAccumulator, FrameDeltaTime, MaxSubstepsCached, GetEffectiveTargetFramerate());
 		const float FixedDt = Plan.FixedDt;
@@ -955,7 +995,7 @@ void FAnimNode_KawaiiPhysics::StepSubsteps(FComponentSpacePoseContext& Output,
 			// 注: ローカル名は基底クラスのメンバ Alpha（ブレンド係数）を隠さないよう SubstepAlpha とする
 			const float SubstepAlpha = static_cast<float>(SubstepIndex + 1) / static_cast<float>(NumSteps);
 
-			// ポーズ目標をサブステップ補間（§5）
+			// ポーズ目標をサブステップ補間
 			for (FKawaiiPhysicsModifyBone& Bone : ModifyBones)
 			{
 				Bone.PoseLocation = FMath::Lerp(Bone.PrevPoseLocation, Bone.CurrentPoseLocation, SubstepAlpha);

@@ -17,7 +17,7 @@
 
 namespace AnimNodeKawaiiPhysicsSharedPublisherPrivate
 {
-	// 共有風の時計を進める。増分や結果が非有限なら、その分は進めない（PW-7。消費側へ NaN の時刻を配らない）
+	// 共有風の時計を進める。増分や結果が非有限なら、その分は進めない（消費側へ NaN の時刻を配らない）
 	static void AdvanceSharedWindClock(FKawaiiProceduralWindRuntimeState& State, const float DeltaTime,
 	                                   const float TimeScale)
 	{
@@ -275,7 +275,7 @@ bool FKawaiiPhysicsSharedPublishHelper::Update(
 		//（風の Time 積算が UPROPERTY の Enabled 変化に同フレームで追従するため）。
 		const FInputChangeFlags InputChanges = ApplyInputChanges(Inputs);
 
-		// 同フレームに UPROPERTY 変化と Pending 要求が競合したら UPROPERTY 値が勝つ（docs §5-(b) 手順 2）。
+		// 同フレームに UPROPERTY 変化と Pending 要求が競合したら UPROPERTY 値が勝つ。
 		// Pending 消費の後に当フレームの変化分だけを戻す（変化していない項目は Pending の上書きを残す）
 		const auto ReapplyChangedInputs = [&]()
 		{
@@ -291,7 +291,7 @@ bool FKawaiiPhysicsSharedPublishHelper::Update(
 
 		if (!Inputs.SharedWind && WindRuntimeState.IsValid() && Inputs.bWindEnabled && bEffectiveEnabled)
 		{
-			// SharedWind 本体が無い既存テスト互換経路では、従来どおり publish 前に Time だけを直接進める。
+			// SharedWind を渡さない呼び出し（自動テスト用）では、publish 前に Time だけを進める。
 			AnimNodeKawaiiPhysicsSharedPublisherPrivate::AdvanceSharedWindClock(
 				*WindRuntimeState, EffectiveDeltaTime, Inputs.WindTimeScale);
 		}
@@ -336,7 +336,7 @@ bool FKawaiiPhysicsSharedPublishHelper::Update(
 			if (PublisherEntry->ConsumePendingPublisherRequests(Pending))
 			{
 				// 実効値への上書き。当フレームに同じ項目の UPROPERTY も変わっていれば、
-				// この後の ReapplyChangedInputs が UPROPERTY 値へ戻す（docs §5-(b) 手順 2）
+				// この後の ReapplyChangedInputs が UPROPERTY 値へ戻す
 				if (Pending.Enabled.IsSet())
 				{
 					bEffectiveEnabled = Pending.Enabled.GetValue();

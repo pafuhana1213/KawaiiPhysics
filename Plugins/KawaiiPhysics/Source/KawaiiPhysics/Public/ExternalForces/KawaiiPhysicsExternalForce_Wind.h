@@ -46,9 +46,9 @@ private:
 	uint32 StepWindDirectionSerial = 0;
 
 	/**
-	* 風パラメータ（ノードが PreUpdate で取得した値）をフレーム1回だけキャッシュし、サブステップ間で使い回す（§7-E / FixedSubstepping.md）。
+	* 風パラメータ（ノードが PreUpdate で取得した値）をフレーム1回だけキャッシュし、サブステップ間で使い回す。
 	* キーは ModifyBones の添字（ダミーボーンは BoneRef が空=NAME_None で衝突するため、ボーン名は使わない）。
-	* Per-frame cache of the wind params the node sampled in PreUpdate, reused across substeps (§7-E / FixedSubstepping.md).
+	* Per-frame cache of the wind params the node sampled in PreUpdate, reused across substeps.
 	* Keyed by ModifyBones index (dummy bones have an empty BoneRef = NAME_None, which would collide, so bone name can't be the key).
 	*/
 	// SimulationSpace の風向き（VRandConeノイズ適用後・風速乗算の前） / Wind direction in SimulationSpace (after VRandCone noise, before speed multiply)

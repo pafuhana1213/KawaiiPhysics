@@ -348,8 +348,8 @@ struct KAWAIIPHYSICS_API FKawaiiPhysics_ExternalForce_ProceduralWind : public FK
 
 	/**
 	* 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
-	* 風の計算元。Shared のとき、共有 13 項目（Wind Direction 〜 Random Force Period）は Publisher の値で毎フレーム上書きされ、このノードの値は無視される。Phase Offset / Seed / Time Scale / Enabled / ボーンフィルタ / 空間はこのノードの値のまま。Auto は Local フォールバック時にだけこのノードの共有 13 項目を使う
-	* Wind source. In Shared mode, the 13 shared fields (Wind Direction through Random Force Period) are overwritten every frame from the Publisher and this node's values are ignored. Phase Offset / Seed / Time Scale / Enabled / bone filters / space stay on this node. Auto uses this node's 13 shared fields only during Local fallback.
+	* 風の計算元。Shared のとき、共有 13 項目（Wind Direction 〜 Random Force Period）は Publisher の値で毎フレーム上書きされ、このノードの値は無視される。風の時計は Publisher の Time Scale で進み、このノードの Time Scale は Local フォールバック時にだけ使う。Phase Offset / Seed / Enabled / ボーンフィルタ / 空間はこのノードの値のまま。Auto は Local フォールバック時にだけこのノードの共有 13 項目を使う
+	* Wind source. In Shared mode, the 13 shared fields (Wind Direction through Random Force Period) are overwritten every frame from the Publisher and this node's values are ignored. The wind clock follows the Publisher's Time Scale; this node's Time Scale is used only during Local fallback. Phase Offset / Seed / Enabled / bone filters / space stay on this node. Auto uses this node's 13 shared fields only during Local fallback.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kawaii Physics|ExternalForce|Procedural Wind", meta = (DisplayName = "Wind Source (Experimental)", DisplayPriority = 1))
 	EKawaiiPhysicsProceduralWindSource WindSource = EKawaiiPhysicsProceduralWindSource::Local;
@@ -451,8 +451,8 @@ struct KAWAIIPHYSICS_API FKawaiiPhysics_ExternalForce_ProceduralWind : public FK
 	float SwayPhaseOffset = 0.0f;
 
 	/**
-	* 根元から毛先へ伝播する波揺れ(Ripple)の振幅。伝播の要は RippleTipPhaseDelay で、0 だと Sway と同じ動きになる。Wind Scope の Ripple 系列に対応
-	* Amplitude of the wave that travels from root to tip. RippleTipPhaseDelay drives the propagation; at 0 the motion matches Sway. Corresponds to the Ripple series in Wind Scope.
+	* 根元から毛先へ伝播する波揺れ(Ripple)の振幅。伝播の要は RippleTipPhaseDelay で、0 だと Sway のように全ボーンが同位相で揺れる。Wind Scope の Ripple 系列に対応
+	* Amplitude of the wave that travels from root to tip. RippleTipPhaseDelay drives the propagation; at 0 all bones move in the same phase, like Sway. Corresponds to the Ripple series in Wind Scope.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayPriority=10, ClampMin=0, UIMin=0, UIMax=50, PinHiddenByDefault),
 		Category="Kawaii Physics|ExternalForce|Procedural Wind")
@@ -476,8 +476,8 @@ struct KAWAIIPHYSICS_API FKawaiiPhysics_ExternalForce_ProceduralWind : public FK
 	float RipplePhaseOffset = 0.0f;
 
 	/**
-	* 毛先（LengthRate=1）での位相遅れ角。伝播の要で、0 だと Sway と同じ動きになる。波が根元から毛先へ走り抜ける時間 = RipplePeriod × (TipPhaseDelay/360°)。負値で毛先→根元へ逆走。Wind Scope の Ripple 系列に対応
-	* Phase delay at the tip (LengthRate=1). This drives the propagation; at 0 the motion matches Sway. Travel time from root to tip = RipplePeriod x (TipPhaseDelay/360deg). Negative values make the wave travel from tip to root. Corresponds to the Ripple series in Wind Scope.
+	* 毛先（LengthRate=1）での位相遅れ角。伝播の要で、0 だと Sway のように全ボーンが同位相で揺れる。波が根元から毛先へ走り抜ける時間 = RipplePeriod × (TipPhaseDelay/360°)。負値で毛先→根元へ逆走。Wind Scope の Ripple 系列に対応
+	* Phase delay at the tip (LengthRate=1). This drives the propagation; at 0 all bones move in the same phase, like Sway. Travel time from root to tip = RipplePeriod x (TipPhaseDelay/360deg). Negative values make the wave travel from tip to root. Corresponds to the Ripple series in Wind Scope.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayPriority=13, Units="Degrees", UIMin=0, UIMax=720,
 		PinHiddenByDefault), Category="Kawaii Physics|ExternalForce|Procedural Wind")

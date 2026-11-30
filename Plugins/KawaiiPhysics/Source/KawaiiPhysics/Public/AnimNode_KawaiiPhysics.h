@@ -64,7 +64,7 @@ struct FKawaiiPhysicsTransientExternalForce
 	float RemainingLifetime = 0.0f;
 	int64 HandleId = 0;
 	// 一時突風の時刻の継承元（ExternalForces の index と、照合専用のポインタ。読むのは照合が通ったときだけ）。
-	// 元が消えた・無効になった・配列が変わったら INDEX_NONE / nullptr に戻し、以後は自分の時計で進む（GU-9）
+	// 元が消えた・無効になった（Publisher の風の無効を含む）・時計が戻った・配列が変わったら INDEX_NONE / nullptr に戻し、以後は自分の時計で進む
 	// Source of the transient gust's clock (ExternalForces index plus a pointer used only for identity checks).
 	int32 SourceForceIndex = INDEX_NONE;
 	const FKawaiiPhysics_ExternalForce_ProceduralWind* SourceWind = nullptr;
@@ -339,8 +339,8 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 		meta = (PinHiddenByDefault, EditCondition="bNeedWarmUp", ClampMin = "0"))
 	int32 WarmUpFrames = 0;
 	/** 
-	* ResetDynamics時に物理の空回しを行うフラグ
-	* Flags to use warmup physics when ResetDynamics
+	* ResetDynamics時に物理の空回しを行うフラグ。bNeedWarmUp が OFF でも、WarmUpFrames が 1 以上なら空回しを行う
+	* Flag to warm up physics on ResetDynamics. Runs when WarmUpFrames is 1 or more, even if bNeedWarmUp is off
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Physics Settings",
 		meta = (PinHiddenByDefault, EditCondition="bNeedWarmUp"))
@@ -524,32 +524,32 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	bool bSkipMirroredBoneWithExistingCollision = true;
 
 	/**
-	* コリジョン設定（DataAsset版）における球コリジョンのプレビュー
-	* Preview of sphere collision in collision settings (DataAsset version)
+	* コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）における球コリジョンのプレビュー
+	* Preview of sphere collision from the DataAsset, PhysicsAsset and mirroring
 	*/
 	UPROPERTY(Transient, VisibleAnywhere, AdvancedDisplay, Category = "Collision", meta = (DisplayName = "Spherical Collision Data"))
 	TArray<FSphericalLimit> SphericalLimitsData;
 	/** 
-	* コリジョン設定（DataAsset版）におけるカプセルコリジョンのプレビュー
-	* Preview of capsule collision in collision settings (DataAsset version)
+	* コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるカプセルコリジョンのプレビュー
+	* Preview of capsule collision from the DataAsset, PhysicsAsset and mirroring
 	*/
 	UPROPERTY(Transient, VisibleAnywhere, AdvancedDisplay, Category = "Collision", meta = (DisplayName = "Capsule Collision Data"))
 	TArray<FCapsuleLimit> CapsuleLimitsData;
 	/**
-	* コリジョン設定（DataAsset版）におけるテーパードカプセルコリジョンのプレビュー
-	* Preview of tapered capsule collision in collision settings (DataAsset version)
+	* コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるテーパードカプセルコリジョンのプレビュー
+	* Preview of tapered capsule collision from the DataAsset, PhysicsAsset and mirroring
 	*/
 	UPROPERTY(Transient, VisibleAnywhere, AdvancedDisplay, Category = "Collision", meta = (DisplayName = "Tapered Capsule Collision Data"))
 	TArray<FTaperedCapsuleLimit> TaperedCapsuleLimitsData;
 	/** 
-	* コリジョン設定（DataAsset版）におけるボックスコリジョンのプレビュー
-	* Preview of box collision in collision settings (DataAsset version)
+	* コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるボックスコリジョンのプレビュー
+	* Preview of box collision from the DataAsset, PhysicsAsset and mirroring
 	*/
 	UPROPERTY(Transient, VisibleAnywhere, AdvancedDisplay, Category = "Collision", meta = (DisplayName = "Box Collision Data"))
 	TArray<FBoxLimit> BoxLimitsData;
 	/** 
-	* コリジョン設定（DataAsset版）における平面コリジョンのプレビュー
-	* Preview of planar collision in collision settings (DataAsset version)
+	* コリジョン設定（DataAsset / ミラー由来）における平面コリジョンのプレビュー
+	* Preview of planar collision from the DataAsset and mirroring
 	*/
 	UPROPERTY(Transient, VisibleAnywhere, AdvancedDisplay, Category = "Collision", meta = (DisplayName = "Planar Collision Data"))
 	TArray<FPlanarLimit> PlanarLimitsData;
@@ -677,8 +677,8 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	TArray<FModifyBoneConstraint> MergedBoneConstraints;
 
 	/**
-	* 同期元のボーンの移動・回転を物理制御下のボーンに適用します。スカートが足などを貫通するのを防ぐのに役立ちます
-	* Applies the movement and rotation of the sync source bone to the bone under physics control. Helps prevent skirts from penetrating legs, etc.
+	* 同期元のボーンの移動を物理制御下のボーンに適用します（回転は適用しません）。スカートが足などを貫通するのを防ぐのに役立ちます
+	* Applies the movement of the sync source bone to the bone under physics control (rotation is not applied). Helps prevent skirts from penetrating legs, etc.
 	*/
 	UPROPERTY(EditAnywhere, Category = "Force|Sync Bone", meta=(TitleProperty="{Bone}"))
 	TArray<FKawaiiPhysicsSyncBone> SyncBones;
@@ -948,8 +948,8 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	bool bOverrideSimpleWorldCollisionGatherRadius = false;
 
 	/**
-	* シンプルワールドコリジョンの収集半径のオーバーライド。無効時は SkeletalMesh の Bounds から自動算出します。
-	* Override for the Simple World Collision gather radius. When disabled, it is calculated automatically from SkeletalMesh bounds.
+	* シンプルワールドコリジョンの収集半径のオーバーライド。無効時または 0 のときは、SkeletalMesh の Bounds の半径と Project Settings の倍率から自動算出します。
+	* Override for the Simple World Collision gather radius. When disabled or 0, it is calculated automatically from the SkeletalMesh bounds radius and the scale in Project Settings.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision|Simple World Collision",
 		meta = (PinHiddenByDefault, EditCondition = "bOverrideSimpleWorldCollisionGatherRadius", ClampMin = "0",
@@ -975,8 +975,8 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 
 	/**
 	* 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
-	* シンプルワールドコリジョンの収集元。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。
-	* Source for Simple World Collision. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback.
+	* シンプルワールドコリジョンの収集元。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。Shared Tag が未設定なら警告を出して Local として動作します。
+	* Source for Simple World Collision. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback. When Shared Tag is None, a warning is logged and the node runs as Local.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision|Simple World Collision",
 		meta = (PinHiddenByDefault, EditCondition = "bUseSimpleWorldCollision", DisplayName = "Source (Experimental)"))
@@ -985,8 +985,8 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 
 	/**
 	* 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
-	* Shared / Auto で読む Kawaii Physics Shared Publisher の共有タグ。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。
-	* Shared tag for the Kawaii Physics Shared Publisher read by Shared / Auto. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback.
+	* Shared / Auto で読む Kawaii Physics Shared Publisher の共有タグ。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。Shared Tag が未設定なら警告を出して Local として動作します。
+	* Shared tag for the Kawaii Physics Shared Publisher read by Shared / Auto. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback. When Shared Tag is None, a warning is logged and the node runs as Local.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision|Simple World Collision",
 		meta = (PinHiddenByDefault, EditCondition = "bUseSimpleWorldCollision && SimpleWorldCollisionSource != EKawaiiPhysicsSimpleWorldCollisionSource::Local", DisplayName = "Shared Tag (Experimental)"))
@@ -2239,7 +2239,7 @@ private:
 	void SetSimpleWorldReaderKey(const FKawaiiPhysicsSimpleWorldRegistryKey& Key)
 	{
 		SimpleWorldReaderKey = Key;
-		// GameThread（ハーネス／将来の OnInitializeAnimInstance）からのみ呼ばれる前提なので、ここでの KeyObject デリファレンスは安全
+		// 自動テスト用。GameThread からのみ呼ぶ（KeyObject をデリファレンスするため）
 		SimpleWorldReaderKeyObjectName = Key.KeyObject.IsValid() ? Key.KeyObject->GetFName() : NAME_None;
 		bSimpleWorldReaderMode = Key.IsValid();
 		RequestSimpleWorldCollisionReinit();

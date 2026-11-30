@@ -259,7 +259,7 @@ bool FTransientGustInheritPausedTest::RunTest(const FString& Parameters)
 	return bOk;
 }
 
-// F2: 修正前は NaN Stop が RemainingLifetime に入り、一時突風が期限切れにならない。
+// 修正前は NaN Stop が RemainingLifetime に入り、一時突風が期限切れにならない。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTransientGustInheritFiniteStopTest,
 	"KawaiiPhysics.ProceduralWind.GustInherit.FiniteStop",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -291,11 +291,11 @@ bool FTransientGustInheritFiniteStopTest::RunTest(const FString& Parameters)
 	NodeFixture.Node.RequestTransientGust(std::numeric_limits<float>::quiet_NaN(), 0.0f, 1.0f,
 		FVector::ZeroVector, 0, 1.0f);
 	NodeFixture.EvaluateFrame();
-	bOk &= TestEqual(TEXT("F2: 異常な開始は一時スロットを取らない"), NodeFixture.Node.TransientForceStore.Items.Num(), 0);
+	bOk &= TestEqual(TEXT("異常な開始は一時スロットを取らない"), NodeFixture.Node.TransientForceStore.Items.Num(), 0);
 	return bOk;
 }
 
-// GU-4 / TW-GU-31 / F2: 修正前は継承元なしの突風は吹くが、NaN Stop 後も寿命が NaN となって残る。
+// GU-4 / TW-GU-31: 修正前は継承元なしの突風は吹くが、NaN Stop 後も寿命が NaN となって残る。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTransientGustInheritNoSourceTest,
 	"KawaiiPhysics.ProceduralWind.GustInherit.NoSource",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -322,11 +322,11 @@ bool FTransientGustInheritNoSourceTest::RunTest(const FString& Parameters)
 		NodeFixture.Node.TransientForceStore.Items[0].SourceWind == nullptr);
 	NodeFixture.Node.RequestStopTransientExternalForce(HandleId, std::numeric_limits<float>::quiet_NaN());
 	NodeFixture.EvaluateFrame();
-	bOk &= TestEqual(TEXT("F2: 継承元なしでも NaN Stop は即時"), NodeFixture.Node.TransientForceStore.Items.Num(), 0);
+	bOk &= TestEqual(TEXT("継承元なしでも NaN Stop は即時"), NodeFixture.Node.TransientForceStore.Items.Num(), 0);
 	return bOk;
 }
 
-// F2（PR-5b レビュー F2）: 非有限の一時突風は、満杯時の最古破棄より前に弾く。
+// 非有限の一時突風は、満杯時の最古破棄より前に弾く。
 // 修正前は正常な 8 件の後の NaN 要求が最古の 1 件を押し出し、NaN も構築時に捨てられて 7 件になる。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTransientGustInheritInvalidRequestTest,
 	"KawaiiPhysics.ProceduralWind.GustInherit.InvalidRequestKeepsQueue",
@@ -356,7 +356,7 @@ bool FTransientGustInheritInvalidRequestTest::RunTest(const FString& Parameters)
 	return bOk;
 }
 
-// TW-GU-12 / GU-7（PR-5b レビュー F3・最終検収 C2）: 一時突風の寿命は中の突風が吹き始めてから数え、
+// TW-GU-12 / GU-7: 一時突風の寿命は中の突風が吹き始めてから数え、
 // まだ一度も評価されていない（Simulate が飛ばされている）間は減らさない。
 // 修正前（master）は構築時に寿命 (0 + 0 + 0.05) / 1 + 0.2 = 0.25 秒を決め打ちし、評価の有無に関係なく減らすので、
 // 評価されないフレーム（WorldSpace の TeleportPhysics など）が 0.3 秒続くと一度も吹かずに消える。
@@ -401,9 +401,9 @@ bool FTransientGustInheritUnevaluatedTest::RunTest(const FString& Parameters)
 //     修正前（master）は一時突風の時計が 0 から独立に進み、TimeScale も継承するので τ = 0.2 で同じ 6 になるが、
 //     最初の評価で元の時刻から始めないと（開始時刻 0）τ = 0.4 → 2 になる。
 // (b) 実秒の突風（Decay 1.0）: 実秒は元の UnscaledTime（TimeScale に依らない）で進むので、5 フレーム後に τ = 0.5 → 5。
-//     修正前（master）も一時突風の TimeScale を 1 にして同じ 5 になる。この PR で実秒を UnscaledTime で評価する形に
-//     変えたので、その経路を守る（風の時間で評価すると τ = 1.0 で 0。TW-GU-18: 継承した TimeScale は実秒の突風では使わない）。
-// どちらも master と同じ値になる回帰の防壁（修正前に落ちるテストではない）。PR5b_FixRevert の 3100 / 8619 を落とす。
+//     修正前（master）も一時突風の TimeScale を 1 にして同じ 5 になる。実秒を UnscaledTime で評価する
+//     経路を守る（風の時間で評価すると τ = 1.0 で 0。TW-GU-18: 継承した TimeScale は実秒の突風では使わない）。
+// どちらも master と同じ値になる回帰の防壁（修正前に落ちるテストではない）。mutant 3100 / 8619 を落とす。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTransientGustInheritEnvelopeClockTest,
 	"KawaiiPhysics.ProceduralWind.GustInherit.EnvelopeClocks",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

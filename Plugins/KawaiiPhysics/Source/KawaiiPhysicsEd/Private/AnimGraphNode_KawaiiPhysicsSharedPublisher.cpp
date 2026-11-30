@@ -189,7 +189,7 @@ FText UAnimGraphNode_KawaiiPhysicsSharedPublisher::GetNodeTitle(ENodeTitleType::
 FText UAnimGraphNode_KawaiiPhysicsSharedPublisher::GetTooltipText() const
 {
 	return LOCTEXT("SharedPublisherNodeTooltip",
-	               "Experimental: settings and behavior may change in a future version.\nPublishes Simple World Collision gather settings and wind state to every Kawaii Physics node that shares the same Shared Group Tag.\nPlace one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose.\nConsumers: set Simple World Collision > Source to Shared or Auto with the same tag.");
+	               "Experimental: settings and behavior may change in a future version.\nPublishes Simple World Collision gather settings and wind state to every Kawaii Physics node that shares the same Shared Group Tag.\nPlace one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose.\nConsumers: set Simple World Collision > Source, or a Procedural Wind's Wind Source, to Shared or Auto with the same tag.");
 }
 
 FString UAnimGraphNode_KawaiiPhysicsSharedPublisher::GetNodeCategory() const

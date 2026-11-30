@@ -799,7 +799,7 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::RequestGust(
 	const float Strength, const float RiseTime, const float DecayTime, const float HoldTime,
 	const bool bRealTimeEnvelope)
 {
-	// F2: 非有限の突風は列に入れない（空きを作る前に弾き、正常な要求を押し出さない）
+	// 非有限の突風は列に入れない（空きを作る前に弾き、正常な要求を押し出さない）
 	if (!FMath::IsFinite(Strength) || !FMath::IsFinite(RiseTime) ||
 		!FMath::IsFinite(HoldTime) || !FMath::IsFinite(DecayTime))
 	{

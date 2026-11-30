@@ -553,7 +553,7 @@ KawaiiPhysicsNodeFixture::FOptions MakeAnalyticalOptions(const int32 Rate)
 	return Options;
 }
 
-// F1・FX-24。修正前の差分回転は、減衰・ゼロ置換の後の速度の式と向き、Location/PrevLocation の同一移動を壊す。
+// FX-24。修正前の差分回転は、減衰・ゼロ置換の後の速度の式と向き、Location/PrevLocation の同一移動を壊す。
 // 30fps の回転する二ステップと、60fps の変換を使わない一ステップの両方で独立した式を検査する。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBaseBoneDerivedForceStateTest,
 	"KawaiiPhysics.SolverSpec.Substep.BaseBoneDerivedForceState",
@@ -612,7 +612,7 @@ bool FBaseBoneDerivedForceStateTest::RunTest(const FString& Parameters)
 	return bOk;
 }
 
-// F2・FX-24・FX-U4。修正前の回転だけの補正では、最初のステップが (2/3,1,0) でなく (1/2,1,0) となる。
+// FX-24・FX-U4。修正前の回転だけの補正では、最初のステップが (2/3,1,0) でなく (1/2,1,0) となる。
 // ノード重力と各組み込み外力をコールバックの前後で観測し、非一様・負スケールも解析値と照合する。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBaseBoneForceStepScalesTest,
 	"KawaiiPhysics.SolverSpec.Substep.BaseBoneForceStepScales",
@@ -811,7 +811,7 @@ bool CheckBuiltInForceOverride(FAutomationTestBase& Test)
 	return bOk;
 }
 
-// F3・FX-24。Basic / Curve / Gravity / ProceduralWind の継承された Apply 系を、回転する 30fps の二ステップで通す。
+// FX-24。Basic / Curve / Gravity / ProceduralWind の継承された Apply 系を、回転する 30fps の二ステップで通す。
 // 修正前は Super 後のゼロ置換でも非ゼロの Component キャッシュが作用し、ゼロ変位と力なしセルとの一致が落ちる。
 // Super を呼ばないセルはゼロの Component キャッシュを読み、派生の値 × 0.25 × dt の主張が落ちる。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBaseBoneDerivedBuiltInForceStateTest,
@@ -944,7 +944,7 @@ bool CheckBuiltInForcePreparation(FAutomationTestBase& Test)
 	return bOk;
 }
 
-// F3（評価ごとの準備）・FX-24。四種とも最初の二フレームは Super、その後の二フレームは値を保持する。
+// FX-24（評価ごとの準備）。四種とも最初の二フレームは Super、その後の二フレームは値を保持する。
 // bool の印を持つ修正前は古い Component キャッシュを回転し、各ステップの「保持値 × 0.25 × dt」が落ちる。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBaseBoneDerivedBuiltInForcePreparationTest,
 	"KawaiiPhysics.SolverSpec.Substep.BaseBoneDerivedBuiltInForcePreparation",
@@ -959,7 +959,7 @@ bool FBaseBoneDerivedBuiltInForcePreparationTest::RunTest(const FString& Paramet
 	return bOk;
 }
 
-// 最終検収 C1・FX-24。Wind の派生が最初の二フレームだけ Super::PreApply を呼び、その後は呼ばずに基準ボーンを回す。
+// FX-24。Wind の派生が最初の二フレームだけ Super::PreApply を呼び、その後は呼ばずに基準ボーンを回す。
 // Wind の方向のキャッシュは private で、従来は sim 空間の方向をそのまま使い続ける。各ステップの変位は、
 // 基準ボーンが Identity の二フレーム目のステップの変位とビット近くで一致する（float の丸めのみ 1e-6）。
 // 評価の番号で確かめない版は、古い Component 空間の方向を 45° / 90° 回すので、この一致が 0.01 以上ずれて落ちる。
@@ -1021,9 +1021,9 @@ bool FBaseBoneDerivedWindPreparationTest::RunTest(const FString& Parameters)
 	return bOk;
 }
 
-// F4・FX-24。静止した Yaw 90° と非一様・負スケールで、同じ Seed のノイズを一ステップと二ステップで比較する。
+// FX-24。静止した Yaw 90° と非一様・負スケールで、同じ Seed のノイズを一ステップと二ステップで比較する。
 // 修正前は FTransform の往復で XY が伸縮・反転し、各ボーン・各ステップの方向一致（1e-6）が落ちる。
-// F6: スケール (2,0,1) は写像に逆が無い。逆が無いときに従来の標本へ戻さないと、30fps の方向一致が落ちる。
+// スケール (2,0,1) は写像に逆が無い。逆が無いときに従来の標本へ戻さないと、30fps の方向一致が落ちる。
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBaseBoneNoisyWindStepScalesTest,
 	"KawaiiPhysics.SolverSpec.Substep.BaseBoneNoisyWindStepScales",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -1031,7 +1031,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBaseBoneNoisyWindStepScalesTest,
 bool FBaseBoneNoisyWindStepScalesTest::RunTest(const FString& Parameters)
 {
 	bool bOk = true;
-	// (2,0,1) は写像に逆が無い場合（F6）。逆行列の代わりに単位行列を使うと、30fps だけ方向と強さが変わる。
+	// (2,0,1) は写像に逆が無い場合。逆行列の代わりに単位行列を使うと、30fps だけ方向と強さが変わる。
 	for (const FVector& Scale : {FVector(2, 1, 1), FVector(-1, 1, 1), FVector(2, 0, 1)})
 	{
 		const bool bSingularScale = Scale.Y == 0.0;
