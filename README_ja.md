@@ -75,6 +75,10 @@ Kawaii Physicsは、Unreal Engine向けのシンプルな疑似物理プラグ�
 - ボーン間の距離制約で、スカートの裾が足を貫通するのを抑えられます（BoneConstraint)
 - アニメ制御下のボーン（足など）の動きを揺れものに同期させ、追従や貫通対策ができます（SyncBone）
 - Blueprint・C++から、実行中にパラメータや外力を動的に制御できます
+- ボーンごとのトレースなしで周囲のコリジョンと当たり判定ができ（Simple World Collision）、コリジョンや風を複数のノード・コンポーネントで共有できます（Shared Publisher、Experimental）
+- 時間で変化する自然な風を Procedural Wind で加えられ、Wind Scope ウィンドウで確認・調整できます
+- Blueprint・AnimNotify・Sequencer トラックから物理設定を一時的に倍率で変えられ（Physics Settings Multiplier）、ノードの物理だけをスローや倍速にできます（TimeScale）
+- ノードの設定をプリセットとして保存し、タグで対象を選んで適用できます（エディタ・Blueprint / Python スクリプト）
 - その他の最新機能は [更新履歴（KawaiiPhysics Portal）](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs/changelog) を参照
 
 ### 参考資料

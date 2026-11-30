@@ -76,6 +76,10 @@ It allows you to easily and cutely animate things that sway, such as hair, skirt
 - Constrain the distance between bones to keep skirts from clipping through the legs (BoneConstraint)
 - Sync animation-driven bones (e.g. legs) into the simulation so cloth follows the body and avoids penetration (SyncBone)
 - Drive parameters and external forces at runtime from Blueprint or C++
+- Collide with world geometry without per-bone traces (Simple World Collision), and share collision and wind across nodes and components (Shared Publisher, experimental)
+- Add natural, time-varying wind with Procedural Wind, and preview and tune it in the Wind Scope window
+- Temporarily scale physics settings from Blueprint, AnimNotify or a Sequencer track (Physics Settings Multiplier), and run a node's physics slower or faster than world time (TimeScale)
+- Save node settings as presets and apply them by tag, from the editor or from Blueprint / Python scripts
 - For other recent features, see the [Changelog (KawaiiPhysics Portal)](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs/changelog)
 
 ### Reference Material
