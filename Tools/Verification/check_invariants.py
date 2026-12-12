@@ -17,7 +17,7 @@ THRESHOLDS = {
     'max_reach_cm': 2000.0,
     'quaternion_tolerance': 0.01,
     # Bone length restore runs after collision and there is no continuous collision, so some
-    # penetration is normal; ABP_9_Kano reaches 9.1 cm. penetration_reduced proves the limits work.
+    # penetration is normal; ABP_07_Kano reaches 9.1 cm. penetration_reduced proves the limits work.
     'max_penetration_cm': 12.0,
     'max_limit_angle_excess_degrees': 0.5,
 }

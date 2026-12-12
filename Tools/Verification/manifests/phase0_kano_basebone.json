@@ -4,7 +4,7 @@
 		{
 			"id": "kano_cs_moving",
 			"mesh": "/Game/KawaiiPhysicsSample/Model/TAStyleKano/Mesh/test_kano1.test_kano1",
-			"anim_class": "/Game/KawaiiPhysicsSample/Examples/09_Showcase/ABP_9_Kano.ABP_9_Kano_C",
+			"anim_class": "/Game/KawaiiPhysicsSample/Examples/07_Showcase/ABP_07_Kano.ABP_07_Kano_C",
 			"location": [0, 2000, 500],
 			"clear_external_forces": true,
 			"motion": {"linear_amplitude": [80, 30, 0], "linear_period": 1.2, "yaw_amplitude_degrees": 30, "yaw_period": 1.7},
@@ -13,7 +13,7 @@
 		{
 			"id": "kano_bb_moving",
 			"mesh": "/Game/KawaiiPhysicsSample/Model/TAStyleKano/Mesh/test_kano1.test_kano1",
-			"anim_class": "/Game/KawaiiPhysicsSample/Examples/09_Showcase/ABP_9_Kano.ABP_9_Kano_C",
+			"anim_class": "/Game/KawaiiPhysicsSample/Examples/07_Showcase/ABP_07_Kano.ABP_07_Kano_C",
 			"location": [1000, 2000, 500],
 			"clear_external_forces": true,
 			"motion": {"linear_amplitude": [80, 30, 0], "linear_period": 1.2, "yaw_amplitude_degrees": 30, "yaw_period": 1.7},
@@ -22,7 +22,7 @@
 		{
 			"id": "kano_bb_pelvis_moving",
 			"mesh": "/Game/KawaiiPhysicsSample/Model/TAStyleKano/Mesh/test_kano1.test_kano1",
-			"anim_class": "/Game/KawaiiPhysicsSample/Examples/09_Showcase/ABP_9_Kano.ABP_9_Kano_C",
+			"anim_class": "/Game/KawaiiPhysicsSample/Examples/07_Showcase/ABP_07_Kano.ABP_07_Kano_C",
 			"location": [2000, 2000, 500],
 			"clear_external_forces": true,
 			"motion": {"linear_amplitude": [80, 30, 0], "linear_period": 1.2, "yaw_amplitude_degrees": 30, "yaw_period": 1.7},

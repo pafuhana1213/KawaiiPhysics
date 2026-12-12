@@ -21,6 +21,8 @@ struct FKawaiiPhysicsSimpleWorldCollisionEntry;
 struct FKawaiiPhysicsSharedPublishHelper;
 
 /**
+ * 実験的な機能です。次の版で設定や挙動が変わることがあります。
+ * Experimental: settings and behavior may change in a future version.
  * Kawaii Physics ノード群が共有する Simple World Collision の収集設定と風の状態を、同じ Shared Group Tag を持つノードへ配る pass-through ノード。1 キャラ（Actor ファミリー）に 1 個、本体メッシュの Post Process AnimBP または Output Pose 直前の幹（Blend で weight 0 にならない位置）に置く。
  * A pass-through node that publishes Simple World Collision gather settings and wind state to every Kawaii Physics node sharing the same Shared Group Tag. Place one per character (actor family) in the body mesh's Post Process AnimBP or on the trunk right before Output Pose (a branch whose blend weight never reaches zero).
  */
@@ -67,16 +69,16 @@ public:
 	FKawaiiPhysicsSimpleWorldCollisionSettings SimpleWorldCollision;
 
 	/**
-	 * 共有する ProceduralWind。本ノードでは風の位相クロック（Time）と有効フラグだけを配る。風のパラメータと突風の共有は後続の更新で有効になる。
-	 * ProceduralWind shared with consumers. This node currently publishes the wind clock (Time) and enabled flag; parameter and gust sharing arrives in a later change.
+	 * 消費側へ配る ProceduralWind。13 項目（Wind Direction 〜 Random Force Period）と、風の時計・有効状態・突風を共有する。Phase Offset / Seed / ボーンフィルタ / 空間は消費側の値を使う。
+	 * ProceduralWind shared with consumers: the 13 shared fields (Wind Direction through Random Force Period), the wind clock, enabled state, and gusts. Phase offsets, seed, bone filters, and space stay on each consumer.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher|Wind",
 		meta = (PinHiddenByDefault, DisplayName = "Shared Wind"))
 	FKawaiiPhysics_ExternalForce_ProceduralWind SharedWind;
 
 	/**
-	 * 設定すると、初期化・reinit のたびに Wind Preset Tag のプリセットを Shared Wind に適用する（Shared Wind の 12 項目が上書きされ、Enabled=true / Time Scale=1 になる）。null なら Shared Wind の値をそのまま使う。
-	 * When set, the preset selected by Wind Preset Tag is applied to Shared Wind on every initialize / reinit (12 fields overwritten, Enabled=true, Time Scale=1). Leave null to use the Shared Wind values as authored.
+	 * 設定すると、初期化・reinit や、Tag・プリセットの変更などのときに、Wind Preset Tag のプリセットを Shared Wind に適用する（Shared Wind の 11 項目が上書きされ、Enabled=true / Time Scale=1 になる）。null なら Shared Wind の値をそのまま使う。
+	 * When set, the preset selected by Wind Preset Tag is applied to Shared Wind on initialize / reinit and when the tag or preset changes, among others (11 fields overwritten, Enabled=true, Time Scale=1). Leave null to use the Shared Wind values as authored.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher|Wind",
 		meta = (PinHiddenByDefault, DisplayName = "Wind Preset Data Asset"))

@@ -57,14 +57,48 @@ namespace AnimNodeKawaiiPhysicsSimulationPrivate
 		return InstancedStruct.GetMutablePtr<FKawaiiPhysics_ExternalForce_ProceduralWind>();
 	}
 
+	// 時計が前回の時刻より戻ったか。float の丸めによる微小な戻り（時刻が大きいほど粗い）は戻りとみなさない
+	static bool IsClockRewound(const float PrevTime, const float CurrentTime)
+	{
+		return CurrentTime < PrevTime - FMath::Max(KINDA_SMALL_NUMBER, FMath::Abs(PrevTime) * 1.0e-6f);
+	}
+
+	// 一時突風の時計を、元の時計の 1 フレーム前に合わせる（突風の最初のサンプルを、通常と同じく開始から 1 フレーム後にする）
+	static void ResetTransientGustClockToSource(FKawaiiProceduralWindRuntimeState& State,
+	                                            const FKawaiiPhysics_ExternalForce_ProceduralWind& Source,
+	                                            const float DeltaTime)
+	{
+		const FKawaiiProceduralWindRuntimeState& SourceState = *Source.RuntimeState;
+		const float Dt = FMath::IsFinite(DeltaTime) ? FMath::Max(DeltaTime, 0.0f) : 0.0f;
+		const float TimeStep = Dt * (SourceState.SharedPublisherEntry.IsValid()
+			                             ? SourceState.CachedPublisherTimeScale : Source.TimeScale);
+		State.Time = FMath::IsFinite(TimeStep) ? SourceState.Time - TimeStep : SourceState.Time;
+		State.UnscaledTime = SourceState.UnscaledTime - Dt;
+	}
+
 	// worker上で突風用ProceduralWindを構築する
 	static void BuildTransientGustForceFromSource(FAnimNode_KawaiiPhysics& Node,
 	                                       const FKawaiiPhysicsTransientGustRequest& Request,
 	                                       FKawaiiPhysics_ExternalForce_ProceduralWind* Source)
 	{
+		if (!FMath::IsFinite(Request.Strength) || !FMath::IsFinite(Request.RiseTime) ||
+			!FMath::IsFinite(Request.HoldTime) || !FMath::IsFinite(Request.DecayTime)) { return; }
 		FKawaiiPhysicsTransientExternalForce& Entry = Node.TransientForceStore.Items.AddDefaulted_GetRef();
 		Entry.Force = FInstancedStruct::Make<FKawaiiPhysics_ExternalForce_ProceduralWind>();
 		Entry.HandleId = Request.HandleId;
+		Entry.bIsTransientGust = true;
+		if (Source)
+		{
+			for (int32 Index = 0; Index < Node.ExternalForces.Num(); ++Index)
+			{
+				if (GetMutableProceduralWindInNode(Node.ExternalForces[Index]) == Source)
+				{
+					Entry.SourceForceIndex = Index;
+					Entry.SourceWind = Source;
+					break;
+				}
+			}
+		}
 
 		FKawaiiPhysics_ExternalForce_ProceduralWind* Wind =
 			Entry.Force.GetMutablePtr<FKawaiiPhysics_ExternalForce_ProceduralWind>();
@@ -82,11 +116,6 @@ namespace AnimNodeKawaiiPhysicsSimulationPrivate
 			Wind->RandomForceScaleRange = Source->RandomForceScaleRange;
 			Wind->TimeScale = Source->TimeScale;
 		}
-		if (Request.bRealTimeEnvelope)
-		{
-			// TimeScale 継承後に 1.0 へ戻し、突風エンベロープの持続時間を実秒基準に固定する。
-			Wind->TimeScale = 1.0f;
-		}
 
 		// 明示方向は決定論的なバーストとしてノイズ無し、方向継承時は旧挙動（authored のノイズ入り方向）に合わせて揺らぎも継承する。
 		if (!Request.Direction.IsNearlyZero(KINDA_SMALL_NUMBER))
@@ -103,15 +132,17 @@ namespace AnimNodeKawaiiPhysicsSimulationPrivate
 			Wind->Seed = Source->Seed;
 		}
 
-		const float EffectiveTimeScale = Wind->TimeScale;
-		Entry.RemainingLifetime =
-			(FMath::Max(Request.RiseTime, 0.0f) + FMath::Max(Request.HoldTime, 0.0f) +
-				FMath::Max(Request.DecayTime, 0.0f)) /
-			FMath::Max(EffectiveTimeScale, KINDA_SMALL_NUMBER) + TransientGustLifetimeMargin;
+		Entry.RemainingLifetime = TransientGustLifetimeMargin;
+		if (Source && Source->RuntimeState.IsValid())
+		{
+			Entry.SourceTimeAtRequest = Source->RuntimeState->Time;
+			Entry.SourceUnscaledTimeAtRequest = Source->RuntimeState->UnscaledTime;
+		}
 
 		// RequestGust後にProceduralWind本体をコピーするとRuntimeState内のPendingGustが失われる。
 		// Shared のコピーは Local に戻す（Entry へ転送すると全消費者に飛ぶ）。
-		Wind->RequestLocalGust(Request.Strength, Request.RiseTime, Request.DecayTime, Request.HoldTime);
+		Wind->RequestLocalGust(Request.Strength, Request.RiseTime, Request.DecayTime, Request.HoldTime,
+			Request.bRealTimeEnvelope);
 	}
 
 	// worker上で突風用ProceduralWindを構築する
@@ -318,8 +349,35 @@ void FAnimNode_KawaiiPhysics::ConsumeAndRemoveExpiredTransientExternalForces(con
 {
 	for (int32 i = TransientForceStore.Items.Num() - 1; i >= 0; --i)
 	{
-		TransientForceStore.Items[i].RemainingLifetime -= InFrameDeltaTime;
-		if (TransientForceStore.Items[i].RemainingLifetime <= 0.0f)
+		auto& Item = TransientForceStore.Items[i];
+		if (Item.bIsTransientGust)
+		{
+			const FKawaiiPhysics_ExternalForce_ProceduralWind* Wind =
+				AnimNodeKawaiiPhysicsSimulationPrivate::GetMutableProceduralWindInNode(Item.Force);
+			if (Wind && Wind->RuntimeState.IsValid())
+			{
+				// まだ一度も評価されていない突風は寿命を減らさない（Simulate を飛ばすフレームが続いても、吹く前に消えないように）。
+				// 吹いている間も減らさない（終わる時刻は中の突風の時計で決まる）
+				if (!Item.bGustEvaluated || Wind->RuntimeState->Gusts.Num > 0)
+				{
+					continue;
+				}
+				// 中の突風が空になったフレームから、ノードの物理の時間で TransientGustLifetimeMargin 後に除去する
+				if (!Item.bGustCompletionStarted)
+				{
+					Item.RemainingLifetime = AnimNodeKawaiiPhysicsSimulationPrivate::TransientGustLifetimeMargin;
+					Item.bGustCompletionStarted = true;
+				}
+				Item.RemainingLifetime -= InFrameDeltaTime;
+				if (Item.RemainingLifetime <= 0.0f)
+				{
+					TransientForceStore.Items.RemoveAt(i);
+				}
+				continue;
+			}
+		}
+		Item.RemainingLifetime -= InFrameDeltaTime;
+		if (Item.RemainingLifetime <= 0.0f)
 		{
 			TransientForceStore.Items.RemoveAt(i);
 		}
@@ -358,7 +416,7 @@ void FAnimNode_KawaiiPhysics::ConsumeAndRemoveExpiredTransientExternalForces(con
 			continue;
 		}
 
-		if (PendingStop.BlendOutTime <= KINDA_SMALL_NUMBER)
+		if (!FMath::IsFinite(PendingStop.BlendOutTime) || PendingStop.BlendOutTime <= KINDA_SMALL_NUMBER)
 		{
 			for (int32 i = TransientForceStore.Items.Num() - 1; i >= 0; --i)
 			{
@@ -380,11 +438,6 @@ void FAnimNode_KawaiiPhysics::ConsumeAndRemoveExpiredTransientExternalForces(con
 			if (FKawaiiPhysics_ExternalForce_ProceduralWind* Wind = AnimNodeKawaiiPhysicsSimulationPrivate::GetMutableProceduralWindInNode(Item.Force))
 			{
 				Wind->RequestGustStop(PendingStop.BlendOutTime);
-				// RequestGustStopはエンベロープを現在値からのフェードへ完全に置き換えるため、
-				// 寿命も新フェードに合わせて再設定する（Minで旧残寿命を採用するとフェード途中で掃除されポップが出る）
-				Item.RemainingLifetime =
-					PendingStop.BlendOutTime / FMath::Max(Wind->TimeScale, KINDA_SMALL_NUMBER) +
-					AnimNodeKawaiiPhysicsSimulationPrivate::TransientGustLifetimeMargin;
 			}
 			else
 			{
@@ -610,36 +663,6 @@ bool FAnimNode_KawaiiPhysics::ConsumeAndAdvancePhysicsSettingsMultipliers(const 
 	return !TransientForceStore.SettingsMultiplierItems.IsEmpty();
 }
 
-void FAnimNode_KawaiiPhysics::ResolveSkipSimulateFlags()
-{
-	for (FKawaiiPhysicsModifyBone& Bone : ModifyBones)
-	{
-		// bridge dummyは縦親(ParentIndex<0)を持たないが、コリジョン代理として非skipにする
-		// （Simulate()/長さ復元は別途スキップ。下のParentIndex<0分岐に落ちると誤ってskip&Pose固定される）
-		if (Bone.bBridgeDummy)
-		{
-			Bone.bSkipSimulate = false;
-			continue;
-		}
-
-		if (Bone.BoneRef.BoneIndex < 0 && !Bone.bDummy)
-		{
-			Bone.bSkipSimulate = true;
-			continue;
-		}
-
-		if (Bone.ParentIndex < 0)
-		{
-			// root: kinematic。実ポーズ追従（PrevLocation/Location更新）は SimulateOnce 内で、
-			// サブステップ補間後のポーズに対して毎ステップ行う。
-			Bone.bSkipSimulate = true;
-			continue;
-		}
-
-		Bone.bSkipSimulate = false;
-	}
-}
-
 void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Output,
                                                   const FTransform& ComponentTransform)
 {
@@ -726,6 +749,31 @@ void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Ou
 	}
 
 	// External Force : PreApply
+	if (SimulationSpace == EKawaiiPhysicsSimulationSpace::BaseBoneSpace)
+	{
+		// PreApply が入力を変更しても、このフレームの重力・Simple External Force は従来と同じ入力で固定する。
+		// ワールドから Component への変換と重力倍率はフレームに一度だけ求める。
+		GravityInComponentSpace = ConvertSimulationSpaceVector(Output,
+			bUseWorldSpaceGravity ? EKawaiiPhysicsSimulationSpace::WorldSpace
+				: EKawaiiPhysicsSimulationSpace::ComponentSpace,
+			EKawaiiPhysicsSimulationSpace::ComponentSpace, Gravity);
+		if (bUseDefaultGravityZProjectSetting)
+		{
+			GravityInComponentSpace *= FMath::Abs(UPhysicsSettings::Get()->DefaultGravityZ);
+		}
+		SimpleExternalForceInComponentSpace = bUseWorldSpaceSimpleExternalForce && !SimpleExternalForce.IsNearlyZero()
+			? ConvertSimulationSpaceVector(Output, EKawaiiPhysicsSimulationSpace::WorldSpace,
+				EKawaiiPhysicsSimulationSpace::ComponentSpace, SimpleExternalForce)
+			: FVector::ZeroVector;
+	}
+
+	// 仮想 PreApply の外で進め、Super を呼ばない派生でも前の評価の準備を無効にする。
+	// 永続外力と一時外力で同じ番号を使い、折り返し時も未準備の 0 は使わない。
+	if (++ExternalForcePreApplySerial == 0)
+	{
+		++ExternalForcePreApplySerial;
+	}
+
 	// 注: foreach を使うと問題が起きうる（ranged-for 中に配列が変化する）
 	for (int i = 0; i < CustomExternalForces.Num(); ++i)
 	{
@@ -756,11 +804,68 @@ void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Ou
 	}
 	for (int i = 0; i < TransientForceStore.Items.Num(); ++i)
 	{
-		if (TransientForceStore.Items[i].Force.IsValid())
+		auto& Item = TransientForceStore.Items[i];
+		if (Item.Force.IsValid())
 		{
-			if (auto* Force = TransientForceStore.Items[i].Force.GetMutablePtr<FKawaiiPhysics_ExternalForce>())
+			if (auto* Force = Item.Force.GetMutablePtr<FKawaiiPhysics_ExternalForce>())
 			{
 				EnsureExternalForceInitialized(*Force);
+				if (Item.bIsTransientGust)
+				{
+					auto* Wind = AnimNodeKawaiiPhysicsSimulationPrivate::GetMutableProceduralWindInNode(Item.Force);
+					if (Wind)
+					{
+						if (Wind->RuntimeState.IsValid())
+						{
+							Wind->RuntimeState->bUseInheritedClock = false;
+							if (Item.SourceWind)
+							{
+								auto& State = *Wind->RuntimeState;
+								// 下で切り離すときも、要求時の元の時刻から自分の時計で続ける
+								if (!Item.bGustEvaluated)
+								{
+									State.Time = Item.SourceTimeAtRequest;
+									State.UnscaledTime = Item.SourceUnscaledTimeAtRequest;
+								}
+								const auto* Source = ExternalForces.IsValidIndex(Item.SourceForceIndex)
+									? AnimNodeKawaiiPhysicsSimulationPrivate::GetMutableProceduralWindInNode(ExternalForces[Item.SourceForceIndex]) : nullptr;
+								// Publisher の風が無効な間は元の時計が止まる。写し続けると突風が終わらないので、元の風が無効なときと同じく自分の時計で続ける
+								// 元の時計が前回写した時刻より戻ったとき（Publisher のリセットや、時計の若い Publisher の採用）も、
+								// 写し続けると時計が追いつくまで突風が止まり、その後に吹き直すので、同じく自分の時計で続ける
+								if (Source != Item.SourceWind || !Source || !Source->bIsEnabled || !Source->RuntimeState.IsValid() ||
+									Source->RuntimeState->bPublisherWindDisabled ||
+									(Item.bGustEvaluated &&
+										(AnimNodeKawaiiPhysicsSimulationPrivate::IsClockRewound(
+											State.InheritedTime, Source->RuntimeState->Time) ||
+										AnimNodeKawaiiPhysicsSimulationPrivate::IsClockRewound(
+											State.InheritedUnscaledTime, Source->RuntimeState->UnscaledTime))))
+								{
+									Item.SourceWind = nullptr;
+									Item.SourceForceIndex = INDEX_NONE;
+								}
+								else
+								{
+									// 要求を取り込んでから最初の評価までに元の時計が戻ったら、要求時の時刻から始めると時計が追いつくまで吹かないので、
+									// 戻った後の時計から始める。まだ吹いていないので、切り離さずに元の時刻を写し続ける
+									if (!Item.bGustEvaluated &&
+										(AnimNodeKawaiiPhysicsSimulationPrivate::IsClockRewound(
+											State.Time, Source->RuntimeState->Time) ||
+										AnimNodeKawaiiPhysicsSimulationPrivate::IsClockRewound(
+											State.UnscaledTime, Source->RuntimeState->UnscaledTime)))
+									{
+										AnimNodeKawaiiPhysicsSimulationPrivate::ResetTransientGustClockToSource(
+											State, *Source, GetStepDeltaTime());
+									}
+									State.bUseInheritedClock = true;
+									State.InheritedTime = Source->RuntimeState->Time;
+									State.InheritedUnscaledTime = Source->RuntimeState->UnscaledTime;
+									State.InheritedClockGeneration = Source->RuntimeState->ClockGeneration;
+								}
+							}
+						}
+						Item.bGustEvaluated = true;
+					}
+				}
 				Force->PreApply(*this, Output);
 				Force->RefreshBoneFilterCache(*this);
 			}
@@ -771,6 +876,43 @@ void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Ou
 	const UKawaiiPhysicsDeveloperSettings* KawaiiSettings = GetDefault<UKawaiiPhysicsDeveloperSettings>();
 	bUseFixedSubsteppingCached = KawaiiSettings->bUseFixedSubstepping;
 	MaxSubstepsCached = FMath::Max(1, KawaiiSettings->MaxSubsteps);
+
+	StepSubsteps(Output, ComponentTransform, SkelComp);
+}
+
+void FAnimNode_KawaiiPhysics::ResolveSkipSimulateFlags()
+{
+	for (FKawaiiPhysicsModifyBone& Bone : ModifyBones)
+	{
+		// bridge dummyは縦親(ParentIndex<0)を持たないが、コリジョン代理として非skipにする
+		// （Simulate()/長さ復元は別途スキップ。下のParentIndex<0分岐に落ちると誤ってskip&Pose固定される）
+		if (Bone.bBridgeDummy)
+		{
+			Bone.bSkipSimulate = false;
+			continue;
+		}
+
+		if (Bone.BoneRef.BoneIndex < 0 && !Bone.bDummy)
+		{
+			Bone.bSkipSimulate = true;
+			continue;
+		}
+
+		if (Bone.ParentIndex < 0)
+		{
+			// root: kinematic。実ポーズ追従（PrevLocation/Location更新）は SimulateOnce 内で、
+			// サブステップ補間後のポーズに対して毎ステップ行う。
+			Bone.bSkipSimulate = true;
+			continue;
+		}
+
+		Bone.bSkipSimulate = false;
+	}
+}
+
+void FAnimNode_KawaiiPhysics::StepSubsteps(FComponentSpacePoseContext& Output,
+	const FTransform& ComponentTransform, const USkeletalMeshComponent* SkelComp)
+{
 
 	// 現フレームのポーズ目標をスナップショット（サブステップ中 PoseLocation を補間で上書きするため退避）。
 	// 初回/リセット後は前フレーム値と出力補間のオフセットを現在値で初期化（補間で飛ばないように）。
@@ -801,14 +943,14 @@ void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Ou
 	}
 	else
 	{
-		// ===== 固定タイムステップ・サブステップ（§4） =====
-		const float FixedDt = 1.0f / GetEffectiveTargetFramerate();
-		// クランプ前の蓄積実時間
-		const float RawElapsed = FMath::Max(SubstepAccumulator + FrameDeltaTime, KINDA_SMALL_NUMBER);
-		// spiral of death 防止：超過分は破棄
-		SubstepAccumulator = FMath::Min(RawElapsed, MaxSubstepsCached * FixedDt);
-		const float DroppedTime = RawElapsed - SubstepAccumulator; // クランプで破棄された時間
+		// ===== 固定タイムステップ・サブステップ =====
+		const FKawaiiPhysicsSubstepPlan Plan = ComputeSubstepPlan(
+			SubstepAccumulator, FrameDeltaTime, MaxSubstepsCached, GetEffectiveTargetFramerate());
+		const float FixedDt = Plan.FixedDt;
+		SubstepAccumulator = Plan.RemainingAccumulator;
 #if !UE_BUILD_SHIPPING
+		const float RawElapsed = Plan.RawElapsed;
+		const float DroppedTime = Plan.DroppedTime;
 		// TimeScale を掛けなければ収まっていた時間だけを捨てた場合に知らせる（ヒッチによる破棄は従来どおり黙って捨てる）
 		const float EffectiveTimeScale = GetEffectiveTimeScale();
 		if (DroppedTime > 0.0f && EffectiveTimeScale > 1.0f &&
@@ -819,20 +961,17 @@ void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Ou
 				EffectiveTimeScale, MaxSubstepsCached, GetEffectiveTargetFramerate());
 		}
 #endif
-		const int32 NumSteps = FMath::FloorToInt(SubstepAccumulator / FixedDt);
-		SubstepAccumulator -= NumSteps * FixedDt;
-
-		// world移動を各サブステップへ分配。RawElapsed 基準にし、ステップ未消費(NumSteps==0)でも取りこぼし/二重適用しない。
-		const float MoveFrac = FixedDt / RawElapsed;
-		// PreSkelCompTransform を「消費(NumSteps*FixedDt)＋破棄(DroppedTime)」割合だけ前進させ残りを繰り越す。破棄分は復活させない（超過分破棄と整合）。
-		PreSkelCompTransformConsumeFraction =
-			FMath::Clamp((NumSteps * FixedDt + DroppedTime) / RawElapsed, 0.0f, 1.0f);
+		const int32 NumSteps = Plan.NumSteps;
+		const float MoveFrac = Plan.MoveFrac;
+		PreSkelCompTransformConsumeFraction = Plan.ConsumeFraction;
 		const FVector FullSkelCompMove = SkelCompMoveVector;
 		const FQuat FullSkelCompRot = SkelCompMoveRotation;
 		bUseBaseBoneStepTransforms = SimulationSpace == EKawaiiPhysicsSimulationSpace::BaseBoneSpace &&
 			(NumSteps > 1 || MoveFrac < 1.0f);
 		const FTransform BaseBoneStart = PrevBaseBoneSpace2ComponentSpace;
 		const FTransform& BaseBoneEnd = CurrentEvalSimSpaceCache.TargetSpaceToComponent;
+		const FVector FrameGravityInSimSpace = GravityInSimSpace;
+		const FVector FrameSimpleExternalForceInSimSpace = SimpleExternalForceInSimSpace;
 
 		bInSubstep = true;
 		StepDeltaTime = FixedDt;
@@ -846,11 +985,16 @@ void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Ou
 				const FTransform StepCurrent = ComputeBaseBoneStepTransform(
 					BaseBoneStart, BaseBoneEnd, (SubstepIndex + 1) * MoveFrac);
 				BaseBoneStepComponentToCurrent = StepCurrent.Inverse();
+				GravityInSimSpace = BaseBoneStepComponentToCurrent.TransformVector(GravityInComponentSpace);
+				if (bUseWorldSpaceSimpleExternalForce)
+				{
+					SimpleExternalForceInSimSpace = BaseBoneStepComponentToCurrent.TransformVector(SimpleExternalForceInComponentSpace);
+				}
 			}
 			// 注: ローカル名は基底クラスのメンバ Alpha（ブレンド係数）を隠さないよう SubstepAlpha とする
 			const float SubstepAlpha = static_cast<float>(SubstepIndex + 1) / static_cast<float>(NumSteps);
 
-			// ポーズ目標をサブステップ補間（§5）
+			// ポーズ目標をサブステップ補間
 			for (FKawaiiPhysicsModifyBone& Bone : ModifyBones)
 			{
 				Bone.PoseLocation = FMath::Lerp(Bone.PrevPoseLocation, Bone.CurrentPoseLocation, SubstepAlpha);
@@ -866,6 +1010,11 @@ void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Ou
 			CaptureSubstepPoseOffsets();
 		}
 		bInSubstep = false;
+		if (bUseBaseBoneStepTransforms)
+		{
+			GravityInSimSpace = FrameGravityInSimSpace;
+			SimpleExternalForceInSimSpace = FrameSimpleExternalForceInSimSpace;
+		}
 		bUseBaseBoneStepTransforms = false;
 
 		// world移動メンバを元へ（次フレームの UpdateSkelCompMove で再計算されるが安全のため）
@@ -886,6 +1035,27 @@ void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Ou
 		Bone.PrevPoseLocation = Bone.CurrentPoseLocation;
 		Bone.PrevPoseRotation = Bone.CurrentPoseRotation;
 	}
+}
+
+FAnimNode_KawaiiPhysics::FKawaiiPhysicsSubstepPlan FAnimNode_KawaiiPhysics::ComputeSubstepPlan(
+	float InSubstepAccumulator, float InFrameDeltaTime, int32 InMaxSubsteps, int32 InTargetFramerate)
+{
+	float Accumulator = InSubstepAccumulator;
+	const float FixedDt = 1.0f / InTargetFramerate;
+	// クランプ前の蓄積実時間
+	const float RawElapsed = FMath::Max(Accumulator + InFrameDeltaTime, KINDA_SMALL_NUMBER);
+	// spiral of death 防止：超過分は破棄
+	Accumulator = FMath::Min(RawElapsed, InMaxSubsteps * FixedDt);
+	const float DroppedTime = RawElapsed - Accumulator; // クランプで破棄された時間
+	const int32 NumSteps = FMath::FloorToInt(Accumulator / FixedDt);
+	Accumulator -= NumSteps * FixedDt;
+
+	// world移動を各サブステップへ分配。RawElapsed 基準にし、ステップ未消費(NumSteps==0)でも取りこぼし/二重適用しない。
+	const float MoveFrac = FixedDt / RawElapsed;
+	// PreSkelCompTransform を「消費(NumSteps*FixedDt)＋破棄(DroppedTime)」割合だけ前進させ残りを繰り越す。破棄分は復活させない（超過分破棄と整合）。
+	const float ConsumeFraction =
+		FMath::Clamp((NumSteps * FixedDt + DroppedTime) / RawElapsed, 0.0f, 1.0f);
+	return {FixedDt, RawElapsed, DroppedTime, Accumulator, MoveFrac, ConsumeFraction, NumSteps};
 }
 
 void FAnimNode_KawaiiPhysics::SimulateOnce(FComponentSpacePoseContext& Output,
@@ -1436,7 +1606,9 @@ void FAnimNode_KawaiiPhysics::Simulate(FKawaiiPhysicsModifyBone& Bone,
 {
 	SCOPE_CYCLE_COUNTER(STAT_KawaiiPhysics_Simulate);
 
-	const FKawaiiPhysicsModifyBone& ParentBone = ModifyBones[Bone.ParentIndex];
+	// コリジョン専用 dummy は全実ボーンの積分後に配置されるため、ここで親にすると前ステップの位置を基準に Stiffness が効き、
+	// 何にも当たらない鎖の動きが分割数で変わる。角度制限・長さ復元と同じく実親を基準にする
+	const FKawaiiPhysicsModifyBone& ParentBone = ModifyBones[GetAngleLimitParentIndex(Bone)];
 
 	// wind（Output依存）を計算。減衰後の速度に足し込む寄与として ComputeVerletStepVelocity へ渡す。
 	FVector WindVelocity = FVector::ZeroVector;
@@ -1478,7 +1650,7 @@ void FAnimNode_KawaiiPhysics::Simulate(FKawaiiPhysicsModifyBone& Bone,
 	// 速度のぶんだけ位置を進める。
 	IntegrateVerletStepPosition(Bone, Velocity);
 
-	// Simple External Force（速度を経由しない位置オフセット）
+	// Simple External Force（位置オフセット。Verlet なので次のステップの速度にも残る）
 	ApplySimpleExternalForce(Bone);
 
 	// Follow World Movement
@@ -1487,9 +1659,10 @@ void FAnimNode_KawaiiPhysics::Simulate(FKawaiiPhysicsModifyBone& Bone,
 	{
 		// BaseBoneSpace は Output 依存の空間変換が必要なため、別関数に切り出さずここで実行。
 		// Follow Translation
-		const FVector SkelCompMoveVectorBBS =
-			ConvertSimulationSpaceVector(Output, EKawaiiPhysicsSimulationSpace::ComponentSpace,
-			                             EKawaiiPhysicsSimulationSpace::BaseBoneSpace, SkelCompMoveVector);
+		const FVector SkelCompMoveVectorBBS = bUseBaseBoneStepTransforms
+			? BaseBoneStepComponentToCurrent.TransformVector(SkelCompMoveVector)
+			: ConvertSimulationSpaceVector(Output, EKawaiiPhysicsSimulationSpace::ComponentSpace,
+			                               EKawaiiPhysicsSimulationSpace::BaseBoneSpace, SkelCompMoveVector);
 		Bone.Location += SkelCompMoveVectorBBS * (1.0f - Bone.PhysicsSettings.WorldDampingLocation);
 
 		// Follow Rotation
@@ -1607,7 +1780,7 @@ void FAnimNode_KawaiiPhysics::IntegrateVerletStepPosition(FKawaiiPhysicsModifyBo
 
 void FAnimNode_KawaiiPhysics::ApplySimpleExternalForce(FKawaiiPhysicsModifyBone& Bone)
 {
-	// Simple External Force（速度を経由しない位置オフセット。SimulateModifyBones でキャッシュ済み）。
+	// Simple External Force（速度の計算を通さず位置に加えるオフセット。加えた分は次のステップの速度に残る。SimulateModifyBones でキャッシュ済み）。
 	// world-move / stiffness と同じ「位置空間の後処理」なので Verlet ステップから分離している。
 	if (!SimpleExternalForceInSimSpace.IsNearlyZero())
 	{
@@ -1719,6 +1892,30 @@ void FAnimNode_KawaiiPhysics::StoreWindSamplePositions(FComponentSpacePoseContex
 	WindSample.EvaluatedComponentToWorld = GetSimulationSpaceCacheFor(Output, EKawaiiPhysicsSimulationSpace::WorldSpace).ComponentToTargetSpace;
 }
 
+FTransform FAnimNode_KawaiiPhysics::ResolveWindSampleComponentTransform(const USkeletalMeshComponent* SkelComp) const
+{
+	return SkelComp ? SkelComp->GetComponentTransform() : WindSample.EvaluatedComponentToWorld;
+}
+
+FVector FAnimNode_KawaiiPhysics::ComputeWindSampleCenterPosition(const FTransform& ComponentToWorld) const
+{
+	return WindSample.bHasCenterComponentPosition
+		       ? ComponentToWorld.TransformPosition(WindSample.CenterComponentPosition)
+		       : ComponentToWorld.GetLocation();
+}
+
+bool FAnimNode_KawaiiPhysics::ShouldSampleWindPerBone() const
+{
+	return WindSampleMode == EKawaiiPhysicsWindSampleMode::PerBone && !WindSample.BoneComponentPositions.IsEmpty() &&
+		(WindSample.bUsedInLastEvaluation || IsWindSampleNeededBySettings());
+}
+
+FVector FAnimNode_KawaiiPhysics::ComputeWindSampleBonePosition(const FTransform& ComponentToWorld,
+                                                               const int32 BoneIndex) const
+{
+	return ComponentToWorld.TransformPosition(WindSample.BoneComponentPositions[BoneIndex]);
+}
+
 void FAnimNode_KawaiiPhysics::SampleWindOnGameThread(const UWorld* World, const USkeletalMeshComponent* SkelComp)
 {
 	WindSample.BoneDirections.Reset();
@@ -1741,17 +1938,14 @@ void FAnimNode_KawaiiPhysics::SampleWindOnGameThread(const UWorld* World, const 
 	float MaxGust = 0.0f;
 
 	// 保存した位置はコンポーネント空間なので、今のコンポーネントの変換でワールド位置にする（移動中・評価が飛んだ後も今の位置）
-	const FTransform ComponentToWorld = SkelComp ? SkelComp->GetComponentTransform() : WindSample.EvaluatedComponentToWorld;
+	const FTransform ComponentToWorld = ResolveWindSampleComponentTransform(SkelComp);
 	// 初回など、まだ評価で位置を保存していないときはコンポーネントの位置で代用する
-	const FVector CenterPosition = WindSample.bHasCenterComponentPosition
-		                               ? ComponentToWorld.TransformPosition(WindSample.CenterComponentPosition)
-		                               : ComponentToWorld.GetLocation();
+	const FVector CenterPosition = ComputeWindSampleCenterPosition(ComponentToWorld);
 	Scene->GetWindParameters_GameThread(CenterPosition, WindSample.CenterDirection, WindSample.CenterSpeed,
 	                                    MinGust, MaxGust);
 	WindSample.bHasCenterSample = true;
 
-	if (WindSampleMode != EKawaiiPhysicsWindSampleMode::PerBone || WindSample.BoneComponentPositions.IsEmpty() ||
-		!(WindSample.bUsedInLastEvaluation || IsWindSampleNeededBySettings()))
+	if (!ShouldSampleWindPerBone())
 	{
 		return;
 	}
@@ -1761,7 +1955,7 @@ void FAnimNode_KawaiiPhysics::SampleWindOnGameThread(const UWorld* World, const 
 	WindSample.BoneSpeeds.SetNumUninitialized(NumBones);
 	for (int32 BoneIndex = 0; BoneIndex < NumBones; ++BoneIndex)
 	{
-		Scene->GetWindParameters_GameThread(ComponentToWorld.TransformPosition(WindSample.BoneComponentPositions[BoneIndex]),
+		Scene->GetWindParameters_GameThread(ComputeWindSampleBonePosition(ComponentToWorld, BoneIndex),
 		                                    WindSample.BoneDirections[BoneIndex], WindSample.BoneSpeeds[BoneIndex],
 		                                    MinGust, MaxGust);
 	}
@@ -1785,8 +1979,10 @@ FVector FAnimNode_KawaiiPhysics::GetWindVelocity(FComponentSpacePoseContext& Out
 		return FVector::ZeroVector;
 	}
 
-	WindDirection =
-		ConvertSimulationSpaceVector(Output, EKawaiiPhysicsSimulationSpace::WorldSpace, SimulationSpace, WindDirection);
+	WindDirection = bUseBaseBoneStepTransforms
+		? BaseBoneStepComponentToCurrent.TransformVector(ConvertSimulationSpaceVector(Output,
+			EKawaiiPhysicsSimulationSpace::WorldSpace, EKawaiiPhysicsSimulationSpace::ComponentSpace, WindDirection))
+		: ConvertSimulationSpaceVector(Output, EKawaiiPhysicsSimulationSpace::WorldSpace, SimulationSpace, WindDirection);
 
 	// 乱数(gust/cone)はフレーム頭で1回だけサンプルし、サブステップ間で同一値を使う（NumStepsに依存しない＝フレームレート非依存）
 	const uint64 CurrentFrame = GFrameCounter;
@@ -2041,6 +2237,14 @@ void FAnimNode_KawaiiPhysics::ApplySimulateResult(FComponentSpacePoseContext& Ou
 
 	// FCSPose<PoseType>::LocalBlendCSBoneTransforms 内のチェック用
 	OutBoneTransforms.Sort(FCompareBoneTransformIndex());
+}
+
+FVector FAnimNode_KawaiiPhysics::ConvertComponentVectorToSimulationSpace(FComponentSpacePoseContext& Output,
+                                                                       const FVector& InVector) const
+{
+	return bUseBaseBoneStepTransforms
+		? BaseBoneStepComponentToCurrent.TransformVector(InVector)
+		: ConvertSimulationSpaceVector(Output, EKawaiiPhysicsSimulationSpace::ComponentSpace, SimulationSpace, InVector);
 }
 
 FTransform FAnimNode_KawaiiPhysics::GetBoneTransformInSimSpace(FComponentSpacePoseContext& Output,

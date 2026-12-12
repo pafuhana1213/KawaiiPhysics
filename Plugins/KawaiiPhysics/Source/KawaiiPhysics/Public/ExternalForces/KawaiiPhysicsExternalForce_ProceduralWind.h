@@ -33,6 +33,28 @@ struct FKawaiiProceduralWindActiveGust
 	bool bIsActive = false;
 	/** StartTime とエンベロープの時計種別 / Clock used for StartTime and the envelope. */
 	bool bRealTimeEnvelope = false;
+	bool bIsStopping = false;
+};
+
+struct FKawaiiProceduralWindGusts
+{
+	static constexpr int32 MaxGusts = 8;
+	FKawaiiProceduralWindActiveGust Items[MaxGusts];
+	int32 Num = 0;
+};
+
+struct FKawaiiProceduralWindPendingGustRequest
+{
+	FKawaiiProceduralWindGustRequest Gust;
+	float BlendOutTime = 0.0f;
+	bool bStop = false;
+};
+
+struct FKawaiiProceduralWindPendingGusts
+{
+	static constexpr int32 MaxRequests = 16;
+	FKawaiiProceduralWindPendingGustRequest Items[MaxRequests];
+	int32 Num = 0;
 };
 
 struct FKawaiiPhysicsProceduralWindSample
@@ -94,7 +116,7 @@ struct KAWAIIPHYSICS_API FKawaiiProceduralWindDynamicParams
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Kawaii Physics|ExternalForce|Procedural Wind|DynamicParams")
 	bool bOverrideWindDirection = false;
 
-	/** 風方向。内部で正規化するため非正規化でも可 / Wind direction. Non-normalized values are allowed because this is normalized internally. */
+	/** 風方向。内部で正規化するため非正規化でも可。0 ベクトルまたは NaN / Inf のときは吹かない / Wind direction. Non-normalized values are allowed because this is normalized internally. A zero vector or NaN / Inf produces no wind. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Kawaii Physics|ExternalForce|Procedural Wind|DynamicParams")
 	FVector WindDirection = FVector::ForwardVector;
 
@@ -251,11 +273,14 @@ struct FKawaiiProceduralWindRuntimeState
 {
 	FCriticalSection Mutex;
 	TOptional<FKawaiiProceduralWindDynamicParams> PendingParams;
-	TOptional<FKawaiiProceduralWindGustRequest> PendingGust;
-	TOptional<float> PendingGustStop;
+	FKawaiiProceduralWindPendingGusts PendingGusts;
 
 	float Time = 0.0f;
-	FKawaiiProceduralWindActiveGust ActiveGust;
+	FKawaiiProceduralWindGusts Gusts;
+	bool bUseInheritedClock = false;
+	float InheritedTime = 0.0f;
+	float InheritedUnscaledTime = 0.0f;
+	uint32 InheritedClockGeneration = 0;
 	// Wind の TimeScale を掛けないエンベロープ時刻 / Envelope time without the wind TimeScale.
 	float UnscaledTime = 0.0f;
 	uint32 ClockGeneration = 0;
@@ -264,7 +289,12 @@ struct FKawaiiProceduralWindRuntimeState
 	float CachedStrengthCycle = 1.0f;
 	float CachedRandom = 0.0f;
 	float CachedGust = 0.0f;
+	float CachedRipplePeriod = 0.01f;
 	FVector CachedWindVector = FVector::ZeroVector;
+	FVector CachedWindVectorInComponentSpace = FVector::ZeroVector;
+	FVector WindVectorInSimSpaceAtPreApply = FVector::ZeroVector;
+	// 現在の評価で準備した方向だけを使い、派生の直接置換も尊重する。0 は未準備。
+	uint32 WindVectorPreApplySerial = 0;
 
 	// 以下の共有風状態は PreApply を回す Worker だけが読み書きする。Mutex の保護対象には含めない。
 	TSharedPtr<FKawaiiPhysicsSharedPublisherEntry> SharedPublisherEntry;
@@ -317,17 +347,19 @@ struct KAWAIIPHYSICS_API FKawaiiPhysics_ExternalForce_ProceduralWind : public FK
 	FKawaiiPhysics_ExternalForce_ProceduralWind& operator=(const FKawaiiPhysics_ExternalForce_ProceduralWind& Other);
 
 	/**
-	* 風の計算元。Shared のとき、共有 13 項目（Wind Direction 〜 Random Force Period）は Publisher の値で毎フレーム上書きされ、このノードの値は無視される。Phase Offset / Seed / Time Scale / Enabled / ボーンフィルタ / 空間はこのノードの値のまま。Auto は Local フォールバック時にだけこのノードの共有 13 項目を使う
-	* Wind source. In Shared mode, the 13 shared fields (Wind Direction through Random Force Period) are overwritten every frame from the Publisher and this node's values are ignored. Phase Offset / Seed / Time Scale / Enabled / bone filters / space stay on this node. Auto uses this node's 13 shared fields only during Local fallback.
+	* 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
+	* 風の計算元。Shared のとき、共有 13 項目（Wind Direction 〜 Random Force Period）は Publisher の値で毎フレーム上書きされ、このノードの値は無視される。風の時計は Publisher の Time Scale で進み、このノードの Time Scale は Local フォールバック時にだけ使う。Phase Offset / Seed / Enabled / ボーンフィルタ / 空間はこのノードの値のまま。Auto は Local フォールバック時にだけこのノードの共有 13 項目を使う
+	* Wind source. In Shared mode, the 13 shared fields (Wind Direction through Random Force Period) are overwritten every frame from the Publisher and this node's values are ignored. The wind clock follows the Publisher's Time Scale; this node's Time Scale is used only during Local fallback. Phase Offset / Seed / Enabled / bone filters / space stay on this node. Auto uses this node's 13 shared fields only during Local fallback.
 	*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kawaii Physics|ExternalForce|Procedural Wind", meta = (DisplayName = "Wind Source", DisplayPriority = 1))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kawaii Physics|ExternalForce|Procedural Wind", meta = (DisplayName = "Wind Source (Experimental)", DisplayPriority = 1))
 	EKawaiiPhysicsProceduralWindSource WindSource = EKawaiiPhysicsProceduralWindSource::Local;
 
 	/**
+	* 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
 	* Shared / Auto のときに参照する Shared Publisher の Shared Group Tag。Publisher 側の Shared Group Tag と一致させる
 	* Shared Group Tag of the Shared Publisher used in Shared / Auto mode. Must match the publisher's Shared Group Tag.
 	*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kawaii Physics|ExternalForce|Procedural Wind", meta = (DisplayName = "Shared Wind Tag", DisplayPriority = 1, EditCondition = "WindSource != EKawaiiPhysicsProceduralWindSource::Local"))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Kawaii Physics|ExternalForce|Procedural Wind", meta = (DisplayName = "Shared Wind Tag (Experimental)", DisplayPriority = 1, EditCondition = "WindSource != EKawaiiPhysicsProceduralWindSource::Local"))
 	FGameplayTag SharedWindTag;
 
 	/**
@@ -338,8 +370,8 @@ struct KAWAIIPHYSICS_API FKawaiiPhysics_ExternalForce_ProceduralWind : public FK
 	EKawaiiProceduralWindParameterMode ParameterMode = EKawaiiProceduralWindParameterMode::Simple;
 
 	/**
-	* 風の吹く方向。BP からは SetExternalForceVectorProperty("WindDirection") で変更可能。内部で正規化するため非正規化でも可
-	* Direction the wind blows. Controllable from BP via SetExternalForceVectorProperty("WindDirection"). Non-normalized values are allowed because this is normalized internally.
+	* 風の吹く方向。BP からは SetExternalForceVectorProperty("WindDirection") で変更可能。内部で正規化するため非正規化でも可。0 ベクトルまたは NaN / Inf のときは吹かない
+	* Direction the wind blows. Controllable from BP via SetExternalForceVectorProperty("WindDirection"). Non-normalized values are allowed because this is normalized internally. A zero vector or NaN / Inf produces no wind.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayPriority=3, PinHiddenByDefault),
 		Category="Kawaii Physics|ExternalForce|Procedural Wind")
@@ -419,8 +451,8 @@ struct KAWAIIPHYSICS_API FKawaiiPhysics_ExternalForce_ProceduralWind : public FK
 	float SwayPhaseOffset = 0.0f;
 
 	/**
-	* 根元から毛先へ伝播する波揺れ(Ripple)の振幅。伝播の要は RippleTipPhaseDelay で、0 だと Sway と同じ動きになる。Wind Scope の Ripple 系列に対応
-	* Amplitude of the wave that travels from root to tip. RippleTipPhaseDelay drives the propagation; at 0 the motion matches Sway. Corresponds to the Ripple series in Wind Scope.
+	* 根元から毛先へ伝播する波揺れ(Ripple)の振幅。伝播の要は RippleTipPhaseDelay で、0 だと Sway のように全ボーンが同位相で揺れる。Wind Scope の Ripple 系列に対応
+	* Amplitude of the wave that travels from root to tip. RippleTipPhaseDelay drives the propagation; at 0 all bones move in the same phase, like Sway. Corresponds to the Ripple series in Wind Scope.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayPriority=10, ClampMin=0, UIMin=0, UIMax=50, PinHiddenByDefault),
 		Category="Kawaii Physics|ExternalForce|Procedural Wind")
@@ -444,8 +476,8 @@ struct KAWAIIPHYSICS_API FKawaiiPhysics_ExternalForce_ProceduralWind : public FK
 	float RipplePhaseOffset = 0.0f;
 
 	/**
-	* 毛先（LengthRate=1）での位相遅れ角。伝播の要で、0 だと Sway と同じ動きになる。波が根元から毛先へ走り抜ける時間 = RipplePeriod × (TipPhaseDelay/360°)。負値で毛先→根元へ逆走。Wind Scope の Ripple 系列に対応
-	* Phase delay at the tip (LengthRate=1). This drives the propagation; at 0 the motion matches Sway. Travel time from root to tip = RipplePeriod x (TipPhaseDelay/360deg). Negative values make the wave travel from tip to root. Corresponds to the Ripple series in Wind Scope.
+	* 毛先（LengthRate=1）での位相遅れ角。伝播の要で、0 だと Sway のように全ボーンが同位相で揺れる。波が根元から毛先へ走り抜ける時間 = RipplePeriod × (TipPhaseDelay/360°)。負値で毛先→根元へ逆走。Wind Scope の Ripple 系列に対応
+	* Phase delay at the tip (LengthRate=1). This drives the propagation; at 0 all bones move in the same phase, like Sway. Travel time from root to tip = RipplePeriod x (TipPhaseDelay/360deg). Negative values make the wave travel from tip to root. Corresponds to the Ripple series in Wind Scope.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(DisplayPriority=13, Units="Degrees", UIMin=0, UIMax=720,
 		PinHiddenByDefault), Category="Kawaii Physics|ExternalForce|Procedural Wind")
@@ -527,10 +559,12 @@ struct KAWAIIPHYSICS_API FKawaiiPhysics_ExternalForce_ProceduralWind : public FK
 	void RequestGust(float Strength, float RiseTime, float DecayTime, float HoldTime = 0.0f,
 	                 bool bRealTimeEnvelope = false);
 	// transient 突風用に Local へ戻してから突風を要求する / Forces Local source and requests a gust for transient gusts
-	void RequestLocalGust(float Strength, float RiseTime, float DecayTime, float HoldTime = 0.0f);
+	void RequestLocalGust(float Strength, float RiseTime, float DecayTime, float HoldTime = 0.0f,
+		bool bRealTimeEnvelope = false);
 	// 現在のガストを指定時間でフェードアウト停止する
 	void RequestGustStop(float BlendOutTime);
 	void ConsumePendingRequests();
+	void RemoveExpiredGusts();
 
 	FKawaiiPhysicsProceduralWindSample ComputeWindSample(float InTime, float InLengthRate = 0.0f) const;
 	static uint32 ComputeStableHash(int32 Seed, int32 GridIndex, int32 Channel);

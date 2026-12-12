@@ -591,17 +591,17 @@ namespace KawaiiPhysicsSharedCollisionSubsystemPrivate
 			const FTaperedCapsuleLimit& Limit = LocalLimits.TaperedCapsuleLimits[TaperedCapsuleOffset + LimitIndex];
 			const FVector LocationWS = Transform.TransformPosition(Limit.Location);
 			const FQuat RotationWS = Transform.TransformRotation(Limit.Rotation);
-			const float AverageRadius = (Limit.Radius0 + Limit.Radius1) * 0.5f;
-			DrawDebugCapsule(&World, LocationWS, Limit.Length * 0.5f, AverageRadius, RotationWS, ShapeColor, false,
-				-1.0f, DepthPriority, ShapeThickness);
+			const float AverageRadius = (Limit.GetClampedRadius0() + Limit.GetClampedRadius1()) * 0.5f;
+			DrawDebugCapsule(&World, LocationWS, Limit.GetEffectiveLength() * 0.5f, AverageRadius, RotationWS,
+				ShapeColor, false, -1.0f, DepthPriority, ShapeThickness);
 		}
 		for (int32 LimitIndex = 0; LimitIndex < NumBoxes; ++LimitIndex)
 		{
 			const FBoxLimit& Limit = LocalLimits.BoxLimits[BoxOffset + LimitIndex];
 			const FVector LocationWS = Transform.TransformPosition(Limit.Location);
 			const FQuat RotationWS = Transform.TransformRotation(Limit.Rotation);
-			DrawDebugBox(&World, LocationWS, Limit.Extent, RotationWS, ShapeColor, false, -1.0f, DepthPriority,
-				ShapeThickness);
+			DrawDebugBox(&World, LocationWS, Limit.GetClampedExtent(), RotationWS, ShapeColor, false, -1.0f,
+				DepthPriority, ShapeThickness);
 		}
 		for (int32 LimitIndex = 0; LimitIndex < NumConvexes; ++LimitIndex)
 		{
@@ -719,7 +719,7 @@ namespace KawaiiPhysicsSharedCollisionSubsystemPrivate
 		// 地面Box
 		if (Entry.bHasGroundBox)
 		{
-			DrawDebugBox(&World, Entry.GroundBox.Location, Entry.GroundBox.Extent, Entry.GroundBox.Rotation,
+			DrawDebugBox(&World, Entry.GroundBox.Location, Entry.GroundBox.GetClampedExtent(), Entry.GroundBox.Rotation,
 				GetSimpleWorldGroundDebugColor(Entry.GroundBoxSource), false, -1.0f, DepthPriority, ShapeThickness);
 		}
 	}
@@ -2150,7 +2150,7 @@ void UKawaiiPhysicsSharedCollisionSubsystem::FillSimpleWorldCollisionDebugInfo(
 	OutInfo.GroundBoxSource = Entry.GroundBoxSource;
 	OutInfo.GroundBoxLocation = Entry.GroundBox.Location;
 	OutInfo.GroundBoxRotation = Entry.GroundBox.Rotation.Rotator();
-	OutInfo.GroundBoxExtent = Entry.GroundBox.Extent;
+	OutInfo.GroundBoxExtent = Entry.GroundBox.GetClampedExtent();
 	OutInfo.GatherRadius = Entry.LastGatherRadius;
 	OutInfo.TimeSinceLastGather = Entry.TimeSinceLastGather == FLT_MAX ? -1.0f : Entry.TimeSinceLastGather;
 	OutInfo.bHasGatheredOnce = Entry.bHasGatheredOnce;
@@ -2745,13 +2745,22 @@ void UKawaiiPhysicsSharedCollisionSubsystem::GatherSimpleWorldEntry(
 			}
 
 			FHitResult Hit;
-			const bool bHitGround = World.LineTraceSingleByChannel(
-				Hit,
-				Center,
-				Center - FVector(0.0f, 0.0f, GroundTraceLength),
-				CollisionChannel,
-				GroundQueryParams,
-				ResponseParams);
+			bool bHitGround = false;
+			const FVector TraceEnd = Center - FVector(0.0f, 0.0f, GroundTraceLength);
+			// SkeletalMesh は None なら収集対象外、他のモードなら形状として収集するため地面 Box にしない。
+			// 無視した Mesh の下にある床を探せるよう、同じ線分で有界回数だけ引き直す。
+			constexpr int32 MaxSkippedSkeletalMeshes = 8;
+			for (int32 TraceIndex = 0; TraceIndex <= MaxSkippedSkeletalMeshes; ++TraceIndex)
+			{
+				bHitGround = World.LineTraceSingleByChannel(
+					Hit, Center, TraceEnd, CollisionChannel, GroundQueryParams, ResponseParams);
+				if (!bHitGround || !Cast<USkeletalMeshComponent>(Hit.GetComponent()))
+				{
+					break;
+				}
+				GroundQueryParams.AddIgnoredComponent(Hit.GetComponent());
+				bHitGround = false;
+			}
 
 			FBoxLimit NewGroundBox;
 			if (bHitGround
@@ -2812,7 +2821,7 @@ void UKawaiiPhysicsSharedCollisionSubsystem::UpdateSimpleWorldGround(
 
 	SCOPE_CYCLE_COUNTER(STAT_KawaiiPhysics_SimpleWorldCollision_Ground);
 	// Provider / CharacterMovement の再取得は収集中心・半径が有効なフレームだけ行う。
-	// Trace ソースの床追従（F14）は Center/Radius を使わないため、入力が不正な間も動き続ける。
+	// Trace ソースの床追従は Center/Radius を使わないため、入力が不正な間も動き続ける。
 	if (bGatherInputValid
 		&& (Entry.GroundSource == EKawaiiPhysicsSimpleWorldGroundSource::Provider
 			|| Entry.GroundSource == EKawaiiPhysicsSimpleWorldGroundSource::CharacterMovement))
@@ -3026,7 +3035,7 @@ void UKawaiiPhysicsSharedCollisionSubsystem::TickSimpleWorldCollision(float Delt
 	}
 
 	const uint64 CurrentFrame = GFrameCounter;
-	// Descの未読エイジアウト判定もSimpleWorld専用のCleanupMaxAge CVarを使う（従来はSharedCollision用を流用していた）
+	// Descの未読エイジアウト判定にもSimpleWorld専用のCleanupMaxAge CVarを使う
 	const int32 ReadMaxAge = CVarSimpleWorldCollisionCleanupMaxAge.GetValueOnGameThread();
 
 	const UKawaiiPhysicsDeveloperSettings* KawaiiSettings = GetDefault<UKawaiiPhysicsDeveloperSettings>();
@@ -3073,7 +3082,6 @@ void UKawaiiPhysicsSharedCollisionSubsystem::TickSimpleWorldCollision(float Delt
 				*TickEntry.Key.Tag.ToString(),
 				Entry.GetNumReaders(),
 				Entry.GatheredComponents.Num());
-			// Wind ベクトルの可視化は PR-5 で追加する。
 			DrawDebugString(World, LabelLocation, Label, nullptr, FColor::Yellow, 0.0f, true);
 		}
 	};

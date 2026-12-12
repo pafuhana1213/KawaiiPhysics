@@ -76,6 +76,10 @@ It allows you to easily and cutely animate things that sway, such as hair, skirt
 - Constrain the distance between bones to keep skirts from clipping through the legs (BoneConstraint)
 - Sync animation-driven bones (e.g. legs) into the simulation so cloth follows the body and avoids penetration (SyncBone)
 - Drive parameters and external forces at runtime from Blueprint or C++
+- Collide with world geometry without per-bone traces (Simple World Collision), and share collision and wind across nodes and components (Shared Publisher, experimental)
+- Add natural, time-varying wind with Procedural Wind, and preview and tune it in the Wind Scope window
+- Temporarily scale physics settings from Blueprint, AnimNotify or a Sequencer track (Physics Settings Multiplier), and run a node's physics slower or faster than world time (TimeScale)
+- Save node settings as presets and apply them by tag, from the editor or from Blueprint / Python scripts
 - For other recent features, see the [Changelog (KawaiiPhysics Portal)](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs/changelog)
 
 ### Reference Material
@@ -146,13 +150,11 @@ The sample project on GitHub includes a sample level and characters.
 - **Feature Samples**: `Content/KawaiiPhysicsSample/Examples/` has one level per topic. Each exhibit shows a single feature with its own AnimBlueprint, step by step. `Content/KawaiiPhysicsSample/L_KPS_AllExamples` loads every topic level side by side so you can browse all features in one place. In Play In Editor, press Z / X to jump to the previous / next exhibit in the current topic and PageUp / PageDown to jump to the previous / next topic. Press H to open the documentation page for the current exhibit on the [KawaiiPhysics Portal](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs). Press B to open the AnimBlueprint used by that exhibit in the editor. In the editor, the **Open Docs** and **Open AnimBP** buttons in the Details panel of each sign actor do the same. The descriptions on the signs follow the current language: Japanese when it is Japanese, English otherwise.
   - `01_BoneChain` (RootBone / DummyBoneLength / ExcludeBones / AdditionalRootBones / multiple nodes and tags)
   - `02_PhysicsSettings` (Damping / Stiffness / WorldDamping / LimitAngle / curves / teleport thresholds / warm-up / SkelCompMoveScale / Per Axis LimitAngle / TimeScale)
-  - `03_Collision` (sphere / capsule / tapered capsule / box / planar / LimitsDataAsset / PhysicsAsset / world collision)
-  - `04_Forces` (gravity / simple external force / external force presets / AnimNotify / external force space / force rate by bone length / legacy gravity)
+  - `03_Collision` (sphere / capsule / tapered capsule / box / planar / LimitsDataAsset / PhysicsAsset / world collision / Simple World Collision: automatic level collision, gathered shapes, skeletal mesh collision modes, gather radius)
+  - `04_Forces` (gravity / simple external force / external force presets / AnimNotify / external force space / force rate by bone length / character gravity / wind: WindDirectionalSource, ProceduralWind components, wind preset DataAsset, trigger gust AnimNotify, Shared Publisher)
   - `05_Advanced` (bone constraints / bone subdivision / SyncBone / presets / shared collision)
   - `06_RuntimeControl` (alpha, physics settings multiplier and wind gusts from Blueprint / settings multiplier AnimNotifyState / Sequencer track / post process AnimBlueprint for Sequencer / AnimNode function / external force volume)
-  - `07_SimpleWorldCollision` (automatic level collision / gathered shapes / skeletal mesh collision modes / gather radius)
-  - `08_Wind` (ProceduralWind components / wind preset DataAsset / trigger gust AnimNotify / Shared Publisher)
-  - `09_Showcase` (a complete setup on the TA-style Kano Saginomiya character, part by part)
+  - `07_Showcase` (a complete setup on the TA-style Kano Saginomiya character, part by part)
 - **Characters Used**:
   - **Gray-chan**: http://rarihoma.xvs.jp/products/graychan
   - **TA-style Kano Saginomiya**: Provided by [TA Co., Ltd.](https://xta.co.jp/)

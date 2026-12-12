@@ -488,7 +488,7 @@ void UAnimGraphNode_KawaiiPhysics::PostLoad()
 {
 	Super::PostLoad();
 
-	// 本修正以前に複製された古いデータが重複Guidを持つ場合に備え、ロード時にも一意化する
+	// v1.21.0 より前に保存されたデータは重複Guidを持つことがあるため、ロード時にも一意化する
 	EnsureUniqueCollisionGuids();
 }
 

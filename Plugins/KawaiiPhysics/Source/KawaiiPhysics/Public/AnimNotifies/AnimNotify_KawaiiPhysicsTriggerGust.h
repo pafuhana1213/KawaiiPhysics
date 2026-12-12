@@ -65,11 +65,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Filter")
 	bool bFilterExactMatch = false;
 
-	/** 突風の送信先。Shared Publisher のとき Filter Tags / Gust Direction は使われない / Gust target. Filter Tags / Gust Direction are not used when targeting Shared Publisher. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Procedural Wind", meta = (DisplayName = "Gust Target"))
+	/** 実験的な機能です。次の版で設定や挙動が変わることがあります。突風の送信先。Shared Publisher のとき Filter Tags / Gust Direction は使われない / Experimental: settings and behavior may change in a future version. Gust target. Filter Tags / Gust Direction are not used when targeting Shared Publisher. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Procedural Wind", meta = (DisplayName = "Gust Target (Experimental)"))
 	EKawaiiPhysicsGustTarget GustTarget = EKawaiiPhysicsGustTarget::Nodes;
 
-	/** Shared Publisher 宛てに積むときの Tag / Tag used when queuing the gust on a Shared Publisher. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Procedural Wind", meta = (DisplayName = "Shared Publisher Tag", EditCondition = "GustTarget == EKawaiiPhysicsGustTarget::SharedPublisher"))
+	/** 実験的な機能です。次の版で設定や挙動が変わることがあります。Shared Publisher 宛てに積むときの Tag / Experimental: settings and behavior may change in a future version. Tag used when queuing the gust on a Shared Publisher. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Procedural Wind", meta = (DisplayName = "Shared Publisher Tag (Experimental)", EditCondition = "GustTarget == EKawaiiPhysicsGustTarget::SharedPublisher"))
 	FGameplayTag SharedPublisherTag;
 };

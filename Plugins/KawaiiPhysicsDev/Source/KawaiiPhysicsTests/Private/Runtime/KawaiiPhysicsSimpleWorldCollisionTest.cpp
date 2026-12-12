@@ -5,6 +5,7 @@
 #include "Misc/AutomationTest.h"
 #include "HAL/IConsoleManager.h"
 #include "KawaiiPhysicsTestHarness.h"
+#include "KawaiiPhysicsNodeFixture.h"
 #include "AnimNode_KawaiiPhysicsInternal.h"
 #include "KawaiiPhysicsSimpleWorldCollision.h"
 #include "KawaiiPhysicsSharedCollisionSubsystem.h"
@@ -25,6 +26,9 @@
 
 namespace KawaiiPhysicsSimpleWorldCollisionTestPrivate
 {
+// ハーネスは本番の外側条件（bUseSimpleWorldCollision と CVar）を通るので、CVar をテストの間だけ有効にする
+static const TCHAR* const GSimpleWorldEnableCVarName = TEXT("a.AnimNode.KawaiiPhysics.SimpleWorldCollision.Enable");
+
 KP_DEFINE_TEST_GAMEPLAY_TAG_STATIC(TAG_KawaiiPhysicsSimpleWorldRegistryX, "KawaiiPhysics.Test.SimpleWorld.Registry.X");
 KP_DEFINE_TEST_GAMEPLAY_TAG_STATIC(TAG_KawaiiPhysicsSimpleWorldRegistryY, "KawaiiPhysics.Test.SimpleWorld.Registry.Y");
 
@@ -2192,6 +2196,51 @@ bool FKawaiiPhysicsSimpleWorldNonUniformScaleMappingIsConservativeTest::RunTest(
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKawaiiPhysicsSimpleWorldNonUniformNegativeDimensionsMappingTest,
+	"KawaiiPhysics.SimpleWorld.NonUniformNegativeDimensionsMapping",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FKawaiiPhysicsSimpleWorldNonUniformNegativeDimensionsMappingTest::RunTest(const FString& Parameters)
+{
+	FKawaiiPhysicsTestAccessor Accessor;
+	Accessor.SetComponentSpaceCollisionTransform(FTransform(
+		FQuat::Identity, FVector::ZeroVector, FVector(2.0, 1.0, 0.5)));
+	FBoxLimit Box;
+	Box.Location = FVector::ZeroVector;
+	Box.Rotation = FQuat::Identity;
+	Box.Extent = FVector(-5.0, 10.0, 10.0);
+	FTaperedCapsuleLimit Tapered;
+	Tapered.Location = FVector::ZeroVector;
+	Tapered.Rotation = FQuat::Identity;
+	Tapered.Radius0 = -2.0f;
+	Tapered.Radius1 = -4.0f;
+	Tapered.Length = -6.0f;
+	FKawaiiPhysicsSharedCollisionData WorldData;
+	WorldData.BoxLimits.Add(Box);
+	WorldData.TaperedCapsuleLimits.Add(Tapered);
+	const auto Entry = MakeShared<FKawaiiPhysicsSimpleWorldCollisionEntry>();
+	Entry->Slot.Publish(WorldData);
+	Accessor.SetSimpleWorldEntry(Entry);
+	FAnimInstanceProxy Proxy;
+	FComponentSpacePoseContext Output(&Proxy);
+	Accessor.UpdateSimpleWorldCollisionLimits(Output);
+	if (!TestEqual(TEXT("One mapped negative box"), Accessor.GetSimpleWorldBoxLimits().Num(), 1)
+		|| !TestEqual(TEXT("One mapped negative tapered capsule"), Accessor.GetSimpleWorldTaperedCapsuleLimits().Num(), 1))
+	{
+		return false;
+	}
+	// ワールドからコンポーネントへの逆スケールは (0.5,1,2)。負の X は厚み 0 の板のまま写す。
+	TestTrue(TEXT("Mapped negative box keeps zero X extent"),
+		Accessor.GetSimpleWorldBoxLimits()[0].Extent.Equals(FVector(0.0, 10.0, 20.0), GSimpleWorldTol));
+	const FTaperedCapsuleLimit& MappedTapered = Accessor.GetSimpleWorldTaperedCapsuleLimits()[0];
+	// 負の長さと両端半径を 0 にしてから写すため、寸法はすべて 0 のままになる。
+	TestTrue(TEXT("Mapped negative tapered capsule keeps zero dimensions"),
+		FMath::IsNearlyZero(MappedTapered.Length, GSimpleWorldTol)
+		&& FMath::IsNearlyZero(MappedTapered.Radius0, GSimpleWorldTol)
+		&& FMath::IsNearlyZero(MappedTapered.Radius1, GSimpleWorldTol));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKawaiiPhysicsSharedCollisionScaledSourceAndTargetRoundTripTest,
                                  "KawaiiPhysics.SharedCollision.ScaledSourceAndTargetRoundTrip",
                                  EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
@@ -2741,6 +2790,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKawaiiPhysicsSimpleWorldThrottledReaderDetects
 
 bool FKawaiiPhysicsSimpleWorldThrottledReaderDetectsPinChangeTest::RunTest(const FString& Parameters)
 {
+	KawaiiPhysicsNodeFixture::FScopedCVar SimpleWorldEnable(GSimpleWorldEnableCVarName, TEXT("1"));
 	constexpr uint64 ProviderID = 0xFFFF1006;
 	constexpr int32 NumNoChangeEvaluations = 1;
 
@@ -2782,6 +2832,7 @@ bool FKawaiiPhysicsSimpleWorldThrottledReaderDetectsPinChangeTest::RunTest(const
 			FKawaiiPhysicsSimpleWorldRegistryKey::MakeLocalKey(SkelComp);
 
 		FKawaiiPhysicsTestAccessor Accessor;
+		Accessor.Node.bUseSimpleWorldCollision = true;
 		Accessor.SetSimulationSpace(EKawaiiPhysicsSimulationSpace::ComponentSpace);
 		Accessor.SetSimpleWorldOwnSkelComp(SkelComp);
 		Accessor.SetSimpleWorldSubsystem(Subsystem);
@@ -2831,6 +2882,7 @@ bool FKawaiiPhysicsSimpleWorldThrottledReaderDetectsPinChangeTest::RunTest(const
 		USkeletalMeshComponent* SkelComp = NewObject<USkeletalMeshComponent>(GetTransientPackage());
 
 		FKawaiiPhysicsTestAccessor Accessor;
+		Accessor.Node.bUseSimpleWorldCollision = true;
 		Accessor.SetSimulationSpace(EKawaiiPhysicsSimulationSpace::ComponentSpace);
 		Accessor.SetSimpleWorldOwnSkelComp(SkelComp);
 		Accessor.SetSimpleWorldSubsystem(Subsystem);
@@ -3124,6 +3176,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FKawaiiPhysicsSimpleWorldMissingProviderInitIsT
 
 bool FKawaiiPhysicsSimpleWorldMissingProviderInitIsThrottledTest::RunTest(const FString& Parameters)
 {
+	KawaiiPhysicsNodeFixture::FScopedCVar SimpleWorldEnable(GSimpleWorldEnableCVarName, TEXT("1"));
 	constexpr uint64 ProviderID = 0xFFFF1004;
 	constexpr int32 NumEvaluations = 130;
 
@@ -3149,6 +3202,7 @@ bool FKawaiiPhysicsSimpleWorldMissingProviderInitIsThrottledTest::RunTest(const 
 	ReaderKey.Tag = TAG_KawaiiPhysicsSimpleWorldRegistryX;
 
 	FKawaiiPhysicsTestAccessor Accessor;
+	Accessor.Node.bUseSimpleWorldCollision = true;
 	Accessor.SetSimulationSpace(EKawaiiPhysicsSimulationSpace::ComponentSpace);
 	Accessor.SetSimpleWorldOwnSkelComp(SkelComp);
 	Accessor.SetSimpleWorldSubsystem(Subsystem);

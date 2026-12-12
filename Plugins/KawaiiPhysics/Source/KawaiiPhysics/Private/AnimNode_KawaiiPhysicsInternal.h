@@ -83,7 +83,7 @@ DECLARE_CYCLE_STAT_EXTERN(TEXT("KawaiiPhysics_InsertInterBoneDummyBones"), STAT_
 // bridge dummyの毎フレーム処理（配置LERP + コリジョン変位転送）の合計時間 / Per-frame bridge dummy cost (placement LERP + collision displacement transfer)
 DECLARE_CYCLE_STAT_EXTERN(TEXT("KawaiiPhysics_BridgeDummy"), STAT_KawaiiPhysics_BridgeDummy, STATGROUP_Anim, KAWAIIPHYSICS_API);
 
-// 角度制限 + 平面制約 + ボーン長復元のO(N)ループ（従来SimulateModifyBonesに埋没） / Angle limit + planar constraint + bone-length restore O(N) loop (was hidden in SimulateModifyBones)
+// 角度制限 + 平面制約 + ボーン長復元のO(N)ループ / Angle limit + planar constraint + bone-length restore O(N) loop
 DECLARE_CYCLE_STAT_EXTERN(TEXT("KawaiiPhysics_AdjustByLimitsAndLength"), STAT_KawaiiPhysics_AdjustByLimitsAndLength, STATGROUP_Anim, KAWAIIPHYSICS_API);
 
 // 入力規模カウンタ（負荷=N×L等の相関用） / Input-size counters (correlate load = N×L, etc.)

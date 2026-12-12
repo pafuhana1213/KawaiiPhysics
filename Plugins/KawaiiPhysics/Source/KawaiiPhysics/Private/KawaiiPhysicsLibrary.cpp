@@ -17,12 +17,15 @@
 #include "GameFramework/Actor.h"
 #include "HAL/IConsoleManager.h"
 #include "KawaiiPhysics.h"
+#include "KawaiiPhysicsPropertyCompare.h"
 #include "KawaiiPhysicsRuntimeInfoTypes.h"
 #include "KawaiiPhysicsSharedCollisionSubsystem.h"
 #include "KawaiiPhysicsWindPresetDataAsset.h"
 #include "UObject/ScriptInterface.h"
 #include "UObject/UObjectIterator.h"
 #include "AnimNode_KawaiiPhysicsInternal.h"
+
+#include <atomic>
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(KawaiiPhysicsLibrary)
 
@@ -33,6 +36,22 @@ extern TAutoConsoleVariable<int32> CVarSimpleWorldCollisionEnable;
 
 namespace KawaiiPhysicsLibraryPrivate
 {
+	static std::atomic<bool> bInvalidGustDurationWarningLogged{false};
+
+	static bool IsValidGustDuration(const float Duration, const TCHAR* FunctionName)
+	{
+		if (FMath::IsFinite(Duration) && Duration > 0.0f)
+		{
+			return true;
+		}
+		if (!bInvalidGustDurationWarningLogged.exchange(true))
+		{
+			UE_LOG(LogKawaiiPhysicsLibrary, Warning, TEXT("%s: Invalid gust Duration (%g); gust was not started."),
+				FunctionName, Duration);
+		}
+		return false;
+	}
+
 	// AnimNode_KawaiiPhysicsCollision.cpp の AdjustBySphereCollision は無効設定と半径 0 以下をスキップする。
 	static bool IsRuntimeLimitEnabled(const FSphericalLimit& Limit, bool bSourceEnabled)
 	{
@@ -102,7 +121,7 @@ namespace KawaiiPhysicsLibraryPrivate
 	                          float SizeScale, FKawaiiPhysicsRuntimeLimitInfo& OutInfo)
 	{
 		OutInfo.LimitType = ECollisionLimitType::Box;
-		OutInfo.Extent = Limit.Extent * SizeScale;
+		OutInfo.Extent = Limit.GetClampedExtent() * SizeScale;
 	}
 
 	static void SetRuntimeLimitShape(const FPlanarLimit& Limit, const FTransform& SimulationToComponent,
@@ -145,15 +164,12 @@ namespace KawaiiPhysicsLibraryPrivate
 			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, AdditionalRootBones),
 			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, DummyBoneLength),
 			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, BoneSubdivisionCount),
-			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, bBoneSubdivisionCollisionOnly),
 			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, bBoneSubdivisionDensifyByRadius),
+			// 末端ダミーの初期位置と、そこから作る自動拘束の長さ・bridge ダミーの要否に効く
 			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, BoneForwardAxis),
 			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, RadiusCurveData),
-			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, LimitsDataAsset),
-			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, PhysicsAssetForLimits),
-			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, MirrorDataTableForLimits),
-			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, bSkipMirroredBoneWithExistingCollision),
 			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, BoneConstraintSubdivisionCount),
+			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, bAutoAddChildDummyBoneConstraint),
 			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, BoneConstraints),
 			GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, BoneConstraintsDataAsset),
 		};
@@ -276,7 +292,7 @@ namespace KawaiiPhysicsLibraryPrivate
 		{
 			for (TFieldIterator<FProperty> It(StructProperty->Struct); It; ++It)
 			{
-				if (RuntimeOnlyNames->Contains(It->GetFName()))
+				if (RuntimeOnlyNames->Contains(It->GetFName()) || KawaiiPhysicsPropertyComparePrivate::IsCurveKeyHandleMapProperty(**It))
 				{
 					continue;
 				}
@@ -291,7 +307,7 @@ namespace KawaiiPhysicsLibraryPrivate
 			}
 			return true;
 		}
-		return Property->Identical(A, B, PPF_None);
+		return KawaiiPhysicsPropertyComparePrivate::ArePropertyValuesIdentical(Property, A, B, PPF_None);
 	}
 
 	static const TSet<FName>& GetNodeSharedCollisionReinitPropertyNames()
@@ -579,6 +595,13 @@ namespace KawaiiPhysicsLibraryPrivate
 		FConsoleCommandDelegate::CreateStatic(&DumpKawaiiPhysicsNodes));
 #endif
 } // namespace KawaiiPhysicsLibraryPrivate
+
+#if WITH_DEV_AUTOMATION_TESTS
+void KawaiiPhysics::ResetInvalidGustDurationWarningForTests()
+{
+	KawaiiPhysicsLibraryPrivate::bInvalidGustDurationWarningLogged.store(false);
+}
+#endif
 
 KawaiiPhysics::FWindGustEnvelope KawaiiPhysics::ResolveWindGustEnvelope(const float Duration, const float RiseTime,
                                                                         const float DecayTime)
@@ -1124,6 +1147,10 @@ bool UKawaiiPhysicsLibrary::StartProceduralWindGustOnSharedPublisher(
 	const float DecayTime,
 	const bool bRealTimeEnvelope)
 {
+	if (!KawaiiPhysicsLibraryPrivate::IsValidGustDuration(Duration, TEXT("StartProceduralWindGustOnSharedPublisher")))
+	{
+		return false;
+	}
 	TSharedPtr<FKawaiiPhysicsSharedPublisherEntry> Entry =
 		KawaiiPhysicsLibraryPrivate::ResolveLiveSharedPublisherEntry(Actor, SharedGroupTag);
 	if (!Entry.IsValid())
@@ -1456,6 +1483,46 @@ bool UKawaiiPhysicsLibrary::GetNodePropertyValueAsString(const FAnimNode_KawaiiP
 	return false;
 }
 
+int32 UKawaiiPhysicsLibrary::ApplyPresetDataAssetToNode(FAnimNode_KawaiiPhysics& Node,
+	const UKawaiiPhysicsPresetDataAsset& Preset, const FKawaiiPhysicsPresetApplyOptions& Options)
+{
+	int32 ChangedPropertyCount = 0;
+	const float PreviousRadius = Node.PhysicsSettings.Radius;
+	for (TFieldIterator<FProperty> PropertyIt(FAnimNode_KawaiiPhysics::StaticStruct(), EFieldIteratorFlags::ExcludeSuper);
+	     PropertyIt; ++PropertyIt)
+	{
+		const FProperty& Property = **PropertyIt;
+		const FName PropertyName = Property.GetFName();
+		if (!UKawaiiPhysicsPresetDataAsset::ShouldApplyNodeProperty(Property, Options) ||
+			PropertyName == GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, ExternalForces) ||
+			PropertyName == GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, CustomExternalForces) ||
+			PropertyName == GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, bNeedWarmUp))
+		{
+			continue;
+		}
+
+		void* NodeValuePtr = Property.ContainerPtrToValuePtr<void>(&Node);
+		const void* PresetValuePtr = Property.ContainerPtrToValuePtr<void>(&Preset.Node);
+		if (!AreNodePropertySettingsIdentical(&Property, NodeValuePtr, PresetValuePtr))
+		{
+			Property.CopyCompleteValue(NodeValuePtr, PresetValuePtr);
+			RequestNodeReinitForChangedProperty(Node, PropertyName);
+			++ChangedPropertyCount;
+		}
+	}
+	if (ChangedPropertyCount > 0)
+	{
+		Node.RequestPhysicsSettingsRefresh();
+	}
+	// BoneConstraint の分割で入る bridge ダミーは構築時の Radius で要否が決まるので、Radius が変わったら作り直す
+	// （Densify の場合は ShouldReinitModifyBones が Radius の変化を検知する）
+	if (Node.BoneConstraintSubdivisionCount > 0 && !FMath::IsNearlyEqual(PreviousRadius, Node.PhysicsSettings.Radius))
+	{
+		Node.RequestModifyBonesReinit();
+	}
+	return ChangedPropertyCount;
+}
+
 FKawaiiPhysicsReference UKawaiiPhysicsLibrary::ApplyPresetDataAsset(EKawaiiPhysicsAccessResult& ExecResult,
                                                                     const FKawaiiPhysicsReference& KawaiiPhysics,
                                                                     UKawaiiPhysicsPresetDataAsset* Preset,
@@ -1472,11 +1539,7 @@ FKawaiiPhysicsReference UKawaiiPhysicsLibrary::ApplyPresetDataAsset(EKawaiiPhysi
 		TEXT("ApplyPresetDataAsset"),
 		[&ExecResult, Preset, Options](FAnimNode_KawaiiPhysics& InKawaiiPhysics)
 		{
-			Preset->ApplyToNode(InKawaiiPhysics, Options, nullptr);
-			InKawaiiPhysics.RequestModifyBonesReinit();
-			// プリセットはコリジョンやデータアセットも書き換えるので、データアセット由来のコリジョンも作り直す
-			InKawaiiPhysics.RequestLimitAssetsReapply();
-			InKawaiiPhysics.RequestSharedCollisionReinit();
+			ApplyPresetDataAssetToNode(InKawaiiPhysics, *Preset, Options);
 			ExecResult = EKawaiiPhysicsAccessResult::Valid;
 		});
 
@@ -1785,6 +1848,10 @@ FKawaiiPhysicsReference UKawaiiPhysicsLibrary::StartProceduralWindGust(
 {
 	ExecResult = EKawaiiPhysicsAccessExternalForceResult::NotValid;
 	OutHandle.Id = 0;
+	if (!KawaiiPhysicsLibraryPrivate::IsValidGustDuration(Duration, TEXT("StartProceduralWindGust")))
+	{
+		return KawaiiPhysics;
+	}
 
 	const ::KawaiiPhysics::FWindGustEnvelope Envelope =
 		::KawaiiPhysics::ResolveWindGustEnvelope(Duration, RiseTime, DecayTime);
@@ -1883,6 +1950,10 @@ int32 UKawaiiPhysicsLibrary::StartProceduralWindGustOnComponent(
 	const bool bRealTimeEnvelope)
 {
 	OutHandle.Id = 0;
+	if (!KawaiiPhysicsLibraryPrivate::IsValidGustDuration(Duration, TEXT("StartProceduralWindGustOnComponent")))
+	{
+		return 0;
+	}
 	int32 AppliedNodeCount = 0;
 
 	const ::KawaiiPhysics::FWindGustEnvelope Envelope =

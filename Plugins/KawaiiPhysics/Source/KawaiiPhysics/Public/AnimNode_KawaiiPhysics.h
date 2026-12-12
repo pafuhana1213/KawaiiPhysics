@@ -46,6 +46,7 @@ class UKawaiiPhysicsLimitsDataAsset;
 class UKawaiiPhysicsBoneConstraintsDataAsset;
 class UMirrorDataTable;
 struct FKawaiiPhysicsMirrorTableCache;
+struct FKawaiiPhysics_ExternalForce_ProceduralWind;
 
 #if ENABLE_ANIM_DEBUG
 extern KAWAIIPHYSICS_API TAutoConsoleVariable<bool> CVarAnimNodeKawaiiPhysicsEnable;
@@ -62,6 +63,21 @@ struct FKawaiiPhysicsTransientExternalForce
 	FInstancedStruct Force;
 	float RemainingLifetime = 0.0f;
 	int64 HandleId = 0;
+	// 一時突風の時刻の継承元（ExternalForces の index と、照合専用のポインタ。読むのは照合が通ったときだけ）。
+	// 元が消えた・無効になった（Publisher の風の無効を含む）・時計が戻った・配列が変わったら INDEX_NONE / nullptr に戻し、以後は自分の時計で進む
+	// Source of the transient gust's clock (ExternalForces index plus a pointer used only for identity checks).
+	int32 SourceForceIndex = INDEX_NONE;
+	const FKawaiiPhysics_ExternalForce_ProceduralWind* SourceWind = nullptr;
+	// 構築時の元の時刻。最初の評価で一時突風の時計をここから始め、最初のサンプルを τ=dt にする
+	// Source clock at build time; the first evaluation starts the gust's clock from here so the first sample is at dt.
+	float SourceTimeAtRequest = 0.0f;
+	float SourceUnscaledTimeAtRequest = 0.0f;
+	// 一度でも PreApply を通ったか。通るまでは寿命を減らさない / Whether PreApply has run once; lifetime is held until then.
+	bool bGustEvaluated = false;
+	// 中の突風が終わり、片付けまでの猶予を数え始めたか / Whether the post-gust cleanup margin has started.
+	bool bGustCompletionStarted = false;
+	// ProceduralWind の一時突風か（汎用の一時外力と寿命の扱いが違う） / Whether this is a transient gust (lifetime handled differently from generic forces).
+	bool bIsTransientGust = false;
 };
 
 // 一時突風の構築リクエスト
@@ -323,8 +339,8 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 		meta = (PinHiddenByDefault, EditCondition="bNeedWarmUp", ClampMin = "0"))
 	int32 WarmUpFrames = 0;
 	/** 
-	* ResetDynamics時に物理の空回しを行うフラグ
-	* Flags to use warmup physics when ResetDynamics
+	* ResetDynamics時に物理の空回しを行うフラグ。bNeedWarmUp が OFF でも、WarmUpFrames が 1 以上なら空回しを行う
+	* Flag to warm up physics on ResetDynamics. Runs when WarmUpFrames is 1 or more, even if bNeedWarmUp is off
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Physics Settings",
 		meta = (PinHiddenByDefault, EditCondition="bNeedWarmUp"))
@@ -486,7 +502,9 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 
 	/** 
 	* コリジョン設定（PhysicsAsset版）。別AnimNode・ABPで設定を流用したい場合はこちらを推奨
+	* このノードが揺らすボーンに付いたボディも取り込むため、揺れもの自身が押し出されることがある。その場合は、そのボディを除いた PhysicsAsset を使う
 	* Collision settings (PhysicsAsset). This is recommended if you want to reuse the settings for another AnimNode or ABP.
+	* Bodies on bones simulated by this node are also imported, which can push the simulated bones themselves. In that case, use a PhysicsAsset without those bodies.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision", meta = (PinHiddenByDefault, DisplayName = "Physics Asset for Collision"))
 	TObjectPtr<UPhysicsAsset> PhysicsAssetForLimits = nullptr;
@@ -506,32 +524,32 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	bool bSkipMirroredBoneWithExistingCollision = true;
 
 	/**
-	* コリジョン設定（DataAsset版）における球コリジョンのプレビュー
-	* Preview of sphere collision in collision settings (DataAsset version)
+	* コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）における球コリジョンのプレビュー
+	* Preview of sphere collision from the DataAsset, PhysicsAsset and mirroring
 	*/
 	UPROPERTY(Transient, VisibleAnywhere, AdvancedDisplay, Category = "Collision", meta = (DisplayName = "Spherical Collision Data"))
 	TArray<FSphericalLimit> SphericalLimitsData;
 	/** 
-	* コリジョン設定（DataAsset版）におけるカプセルコリジョンのプレビュー
-	* Preview of capsule collision in collision settings (DataAsset version)
+	* コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるカプセルコリジョンのプレビュー
+	* Preview of capsule collision from the DataAsset, PhysicsAsset and mirroring
 	*/
 	UPROPERTY(Transient, VisibleAnywhere, AdvancedDisplay, Category = "Collision", meta = (DisplayName = "Capsule Collision Data"))
 	TArray<FCapsuleLimit> CapsuleLimitsData;
 	/**
-	* コリジョン設定（DataAsset版）におけるテーパードカプセルコリジョンのプレビュー
-	* Preview of tapered capsule collision in collision settings (DataAsset version)
+	* コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるテーパードカプセルコリジョンのプレビュー
+	* Preview of tapered capsule collision from the DataAsset, PhysicsAsset and mirroring
 	*/
 	UPROPERTY(Transient, VisibleAnywhere, AdvancedDisplay, Category = "Collision", meta = (DisplayName = "Tapered Capsule Collision Data"))
 	TArray<FTaperedCapsuleLimit> TaperedCapsuleLimitsData;
 	/** 
-	* コリジョン設定（DataAsset版）におけるボックスコリジョンのプレビュー
-	* Preview of box collision in collision settings (DataAsset version)
+	* コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるボックスコリジョンのプレビュー
+	* Preview of box collision from the DataAsset, PhysicsAsset and mirroring
 	*/
 	UPROPERTY(Transient, VisibleAnywhere, AdvancedDisplay, Category = "Collision", meta = (DisplayName = "Box Collision Data"))
 	TArray<FBoxLimit> BoxLimitsData;
 	/** 
-	* コリジョン設定（DataAsset版）における平面コリジョンのプレビュー
-	* Preview of planar collision in collision settings (DataAsset version)
+	* コリジョン設定（DataAsset / ミラー由来）における平面コリジョンのプレビュー
+	* Preview of planar collision from the DataAsset and mirroring
 	*/
 	UPROPERTY(Transient, VisibleAnywhere, AdvancedDisplay, Category = "Collision", meta = (DisplayName = "Planar Collision Data"))
 	TArray<FPlanarLimit> PlanarLimitsData;
@@ -598,6 +616,8 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 		bSyncBonesNeedReinit = true;
 		bBoneReferencesNeedReinit = true;
 	}
+	/** 次の評価で各ボーンの物理設定を更新 / Refresh per-bone physics settings on the next evaluation */
+	void RequestPhysicsSettingsRefresh() { bPhysicsSettingsRefreshRequested = true; }
 
 	/**
 	* Bone Constraintで用いる剛性タイプ
@@ -657,8 +677,8 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	TArray<FModifyBoneConstraint> MergedBoneConstraints;
 
 	/**
-	* 同期元のボーンの移動・回転を物理制御下のボーンに適用します。スカートが足などを貫通するのを防ぐのに役立ちます
-	* Applies the movement and rotation of the sync source bone to the bone under physics control. Helps prevent skirts from penetrating legs, etc.
+	* 同期元のボーンの移動を物理制御下のボーンに適用します（回転は適用しません）。スカートが足などを貫通するのを防ぐのに役立ちます
+	* Applies the movement of the sync source bone to the bone under physics control (rotation is not applied). Helps prevent skirts from penetrating legs, etc.
 	*/
 	UPROPERTY(EditAnywhere, Category = "Force|Sync Bone", meta=(TitleProperty="{Bone}"))
 	TArray<FKawaiiPhysicsSyncBone> SyncBones;
@@ -672,14 +692,14 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	FVector Gravity = FVector::ZeroVector;
 
 	/**
-	* Gravityの適用方式（レガシー互換）
+	* 旧版（v1.19 以前）の重力の挙動に合わせるための互換設定。新規のセットアップでは false のまま使う
 	* true : 従来互換（位置に 0.5 * Gravity * dt^2 を加算）
 	* false: AnimDynamics互換（速度に Gravity * dt を加算してから位置更新）
-	* Gravity application method (legacy compatibility)
+	* Compatibility setting to match the gravity behavior of older versions (v1.19 and earlier). Leave false for new setups
 	* true : Legacy compatibility (add 0.5 * Gravity * dt^2 to position)
 	* false: AnimDynamics compatibility (add Gravity * dt to velocity before updating position)
 	*/
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Force", meta = (PinHiddenByDefault))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Force", AdvancedDisplay, meta = (PinHiddenByDefault))
 	bool bUseLegacyGravity = false;
 
 	/**
@@ -722,8 +742,12 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Force", meta = (PinHiddenByDefault))
 	EKawaiiPhysicsWindSampleMode WindSampleMode = EKawaiiPhysicsWindSampleMode::NodeCenter;
 
-	// 単純な外力ベクトル
-	// Simple external force vector
+	/**
+	* 単純な外力ベクトル。毎ステップ、位置に SimpleExternalForce * DeltaTime を加える。
+	* Verlet のため、加えた変位は次のステップの速度にも残り、一定の向きに押し続ける力として働く
+	* Simple external force vector. Adds SimpleExternalForce * DeltaTime to the position every step.
+	* Because of Verlet integration, the offset carries into the next step's velocity, so it acts as a steady push in one direction
+	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Force|External Force",
 		meta = (PinHiddenByDefault))
 	FVector SimpleExternalForce = FVector::ZeroVector;
@@ -827,7 +851,7 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	bool ShouldUpdatePhysicsSettings(const bool bHasActiveSettingsMultiplier) const
 	{
 		// bUpdatePhysicsSettingsInGame が無効でも、倍率の有効中と終了直後の1回は更新してベース値へ戻す
-		return !bInitPhysicsSettings || bUpdatePhysicsSettingsInGame ||
+		return !bInitPhysicsSettings || bUpdatePhysicsSettingsInGame || bPhysicsSettingsRefreshRequested ||
 			bHasActiveSettingsMultiplier || bPhysicsSettingsMultiplierAppliedLastUpdate;
 	}
 
@@ -924,8 +948,8 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 	bool bOverrideSimpleWorldCollisionGatherRadius = false;
 
 	/**
-	* シンプルワールドコリジョンの収集半径のオーバーライド。無効時は SkeletalMesh の Bounds から自動算出します。
-	* Override for the Simple World Collision gather radius. When disabled, it is calculated automatically from SkeletalMesh bounds.
+	* シンプルワールドコリジョンの収集半径のオーバーライド。無効時または 0 のときは、SkeletalMesh の Bounds の半径と Project Settings の倍率から自動算出します。
+	* Override for the Simple World Collision gather radius. When disabled or 0, it is calculated automatically from the SkeletalMesh bounds radius and the scale in Project Settings.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision|Simple World Collision",
 		meta = (PinHiddenByDefault, EditCondition = "bOverrideSimpleWorldCollisionGatherRadius", ClampMin = "0",
@@ -950,20 +974,22 @@ struct KAWAIIPHYSICS_API FAnimNode_KawaiiPhysics : public FAnimNode_SkeletalCont
 		EKawaiiPhysicsSimpleWorldSkeletalMeshCollision::None;
 
 	/**
-	* シンプルワールドコリジョンの収集元。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。
-	* Source for Simple World Collision. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback.
+	* 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
+	* シンプルワールドコリジョンの収集元。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。Shared Tag が未設定なら警告を出して Local として動作します。
+	* Source for Simple World Collision. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback. When Shared Tag is None, a warning is logged and the node runs as Local.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision|Simple World Collision",
-		meta = (PinHiddenByDefault, EditCondition = "bUseSimpleWorldCollision", DisplayName = "Source"))
+		meta = (PinHiddenByDefault, EditCondition = "bUseSimpleWorldCollision", DisplayName = "Source (Experimental)"))
 	EKawaiiPhysicsSimpleWorldCollisionSource SimpleWorldCollisionSource =
 		EKawaiiPhysicsSimpleWorldCollisionSource::Local;
 
 	/**
-	* Shared / Auto で読む Kawaii Physics Shared Publisher の共有タグ。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。
-	* Shared tag for the Kawaii Physics Shared Publisher read by Shared / Auto. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback.
+	* 実験的な機能です。次の版で設定や挙動が変わることがあります。 / Experimental: settings and behavior may change in a future version.
+	* Shared / Auto で読む Kawaii Physics Shared Publisher の共有タグ。Shared のとき、既存の収集設定 7 項目（Gather Interval 〜 Skeletal Mesh Collision）は Publisher 側の設定が使われ、このノードの値は無視されます。Auto のときは Local フォールバック時にだけ使われます。Shared Tag が未設定なら警告を出して Local として動作します。
+	* Shared tag for the Kawaii Physics Shared Publisher read by Shared / Auto. In Shared mode, the seven gather settings (Gather Interval through Skeletal Mesh Collision) use the Publisher settings and this node's values are ignored. In Auto mode, they are used only for Local fallback. When Shared Tag is None, a warning is logged and the node runs as Local.
 	*/
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Collision|Simple World Collision",
-		meta = (PinHiddenByDefault, EditCondition = "bUseSimpleWorldCollision && SimpleWorldCollisionSource != EKawaiiPhysicsSimpleWorldCollisionSource::Local", DisplayName = "Shared Tag"))
+		meta = (PinHiddenByDefault, EditCondition = "bUseSimpleWorldCollision && SimpleWorldCollisionSource != EKawaiiPhysicsSimpleWorldCollisionSource::Local", DisplayName = "Shared Tag (Experimental)"))
 	FGameplayTag SimpleWorldCollisionSharedTag;
 
 	/**
@@ -1078,6 +1104,9 @@ private:
 
 	// Cached simple external force in current SimulationSpace (computed once per SimulateModifyBones)
 	FVector SimpleExternalForceInSimSpace = FVector::ZeroVector;
+	// PreApply 前の入力を保持し、固定サブステップでは基準ボーンの変換だけを掛ける / Inputs cached before PreApply for base bone substeps
+	FVector GravityInComponentSpace = FVector::ZeroVector;
+	FVector SimpleExternalForceInComponentSpace = FVector::ZeroVector;
 	
 	/**
 	 *	 The last simulation space used for the physics simulation.
@@ -1092,6 +1121,8 @@ private:
 	FTransform BaseBoneStepPrevToComponent = FTransform::Identity;
 	FTransform BaseBoneStepComponentToCurrent = FTransform::Identity;
 	bool bUseBaseBoneStepTransforms = false;
+	// 外力の PreApply を回す評価番号。0 は未準備として予約する。
+	uint32 ExternalForcePreApplySerial = 0;
 
 #if !UE_BUILD_SHIPPING
 	// --- 警告ログ用診断 / Diagnostics for warning logs ---
@@ -1307,6 +1338,8 @@ private:
 	TOptional<double> SharedWindGameTimeSeconds;
 	TWeakObjectPtr<UWorld> SharedWindWorld;
 	uint32 SharedWindClockGeneration = 0;
+	float CachedWorldGravityZ = 0.0f;
+	bool bHasCachedWorldGravityZ = false;
 
 #if WITH_EDITORONLY_DATA
 	bool bEditing = false;
@@ -1415,6 +1448,7 @@ public:
 
 	const TOptional<double>& GetSharedWindGameTimeSeconds() const { return SharedWindGameTimeSeconds; }
 	uint32 GetSharedWindClockGeneration() const { return SharedWindClockGeneration; }
+	float GetWorldGravityZ() const;
 
 	/**
 	 * 現在読み込んでいるシンプルワールドコリジョン形状数を返す。
@@ -1505,18 +1539,18 @@ public:
 	}
 
 	/**
-	 * 角度制限の基準になる親のインデックスを返す。コリジョン専用 dummy の位置は実端点から決まるため、実親までたどる
-	 * Returns the index of the parent used as the angle limit reference. Collision-only dummies are placed from the real endpoints, so this walks up to the real parent.
+	 * 角度制限、ボーン長・出力長の復元、Simulate の Stiffness・外力、EditMode プレビューの基準親を返す。
+	 * コリジョン専用のボーン間ダミーは全実ボーンの積分後に配置されるため、直後のダミーを親にすると前ステップの位置を読む。
+	 * Returns the reference parent for angle limits, bone/output length restore, Simulate stiffness and external forces, and EditMode preview.
+	 * Collision-only inter-bone dummies are placed after all real bones are integrated; using the immediate dummy parent would read its previous-step position.
 	 */
 	int32 GetAngleLimitParentIndex(const FKawaiiPhysicsModifyBone& Bone) const
 	{
-		int32 ParentIndex = Bone.ParentIndex;
-		if (bBoneSubdivisionCollisionOnly)
+		const int32 ParentIndex = Bone.ParentIndex;
+		if (bBoneSubdivisionCollisionOnly && ModifyBones.IsValidIndex(ParentIndex) &&
+			ModifyBones[ParentIndex].bInterBoneDummy)
 		{
-			while (ModifyBones.IsValidIndex(ParentIndex) && ModifyBones[ParentIndex].bInterBoneDummy)
-			{
-				ParentIndex = ModifyBones[ParentIndex].ParentIndex;
-			}
+			return ModifyBones[ParentIndex].InterBoneRealParentIndex;
 		}
 		return ParentIndex;
 	}
@@ -1550,6 +1584,13 @@ public:
 	                                     EKawaiiPhysicsSimulationSpace From,
 	                                     EKawaiiPhysicsSimulationSpace To,
 	                                     const FVector& InVector) const;
+
+	// 外力の PreApply を回す現在の評価番号。0 は未準備を表す。
+	uint32 GetExternalForcePreApplySerial() const { return ExternalForcePreApplySerial; }
+	// 現在ステップの変換の使用状態。サブステップの中でだけ意味があり、PreApply では使わない。
+	bool IsUsingBaseBoneStepTransforms() const { return bUseBaseBoneStepTransforms; }
+	FVector ConvertComponentVectorToSimulationSpace(FComponentSpacePoseContext& Output,
+	                                               const FVector& InVector) const;
 
 	// Convert a location from one simulation space to another (internal cache-aware)
 	FVector ConvertSimulationSpaceLocation(FComponentSpacePoseContext& Output,
@@ -1894,12 +1935,37 @@ protected:
 	void SimulateModifyBones(FComponentSpacePoseContext& Output,
 	                         const FTransform& ComponentTransform);
 
-	/**
-	 * 各ボーンの bSkipSimulate を決める。出力処理が根元ボーンを親なしとして扱うのに使うので、シミュレーションしないフレームでも呼ぶ
-	 * Decides bSkipSimulate for each bone. The output pass relies on it to treat root bones as parentless, so it also runs on frames that do not simulate.
-	 */
+private:
+	// 各ボーンの bSkipSimulate を決める。出力処理が根元ボーンを親なしとして扱うのに使うので、シミュレーションしないフレームでも呼ぶ / Resolve simulation skip flags. The output pass relies on them to treat root bones as parentless, so this also runs on frames that do not simulate
 	void ResolveSkipSimulateFlags();
 
+	// 固定サブステップの積算結果 / Fixed-substep accumulation result
+	struct FKawaiiPhysicsSubstepPlan
+	{
+		float FixedDt;
+		float RawElapsed;
+		float DroppedTime;
+		float RemainingAccumulator;
+		float MoveFrac;
+		float ConsumeFraction;
+		int32 NumSteps;
+	};
+
+	// 固定サブステップの積算を計算する / Compute fixed-substep accumulation without changing node state
+	static FKawaiiPhysicsSubstepPlan ComputeSubstepPlan(float InSubstepAccumulator, float InFrameDeltaTime,
+		int32 InMaxSubsteps, int32 InTargetFramerate);
+
+	// ポーズ補間とシミュレーションを進める / Advance pose interpolation and simulation steps
+	void StepSubsteps(FComponentSpacePoseContext& Output, const FTransform& ComponentTransform,
+		const USkeletalMeshComponent* SkelComp);
+
+	// 物理設定の更新ゲートを適用する / Apply the physics settings update gate
+	bool ApplyPhysicsSettingsUpdateGate();
+
+	// SimpleWorld コリジョンを準備する / Prepare SimpleWorld collision
+	void PrepareSimpleWorldCollision(FComponentSpacePoseContext& Output);
+
+protected:
 	/**
 	 * シミュレーションの1ステップ分（Simulate ループ＋ダミー配置＋コリジョン＋拘束＋長さ復元）を
 	 * 現在の GetStepDeltaTime() で1回実行する。SimulateModifyBones から legacy で1回、
@@ -1958,7 +2024,7 @@ protected:
 	 *  速度から位置を更新する（Location += Velocity * GetStepDeltaTime()）。 */
 	void IntegrateVerletStepPosition(FKawaiiPhysicsModifyBone& Bone, const FVector& Velocity);
 
-	/** simple external force（速度を経由しない位置オフセット。位置空間の後処理）。 */
+	/** simple external force（速度の計算を通さない位置オフセット。位置空間の後処理。加えた分は次のステップの速度に残る）。 */
 	void ApplySimpleExternalForce(FKawaiiPhysicsModifyBone& Bone);
 
 	/** ComponentSpace/WorldSpace の world 移動追従（BaseBoneSpace は Simulate() 側で別処理、Output依存）。 */
@@ -2140,8 +2206,19 @@ protected:
 	bool IsWindSampleNeededBySettings() const;
 	// 評価の最後に、次の PreUpdate で使う問い合わせ位置を保存する / Stores the query positions for the next PreUpdate at the end of an evaluation
 	void StoreWindSamplePositions(FComponentSpacePoseContext& Output);
+private:
+	// 問い合わせ時のコンポーネント変換を選ぶ / Resolve the component transform at query time
+	FTransform ResolveWindSampleComponentTransform(const USkeletalMeshComponent* SkelComp) const;
+	// 中心の問い合わせ位置を求める / Compute the center query position
+	FVector ComputeWindSampleCenterPosition(const FTransform& ComponentToWorld) const;
+	// ボーンごとの問い合わせが必要か調べる / Check whether per-bone queries are needed
+	bool ShouldSampleWindPerBone() const;
+	// ボーンの問い合わせ位置を求める / Compute one bone query position
+	FVector ComputeWindSampleBonePosition(const FTransform& ComponentToWorld, int32 BoneIndex) const;
+protected:
 	// GameThread で Scene の風源に問い合わせる / Queries the Scene wind sources on the game thread
 	void SampleWindOnGameThread(const UWorld* World, const USkeletalMeshComponent* SkelComp);
+	void CacheWorldGravityOnGameThread(const UWorld* World);
 
 #if ENABLE_ANIM_DEBUG
 	void AnimDrawDebug(FComponentSpacePoseContext& Output);
@@ -2162,7 +2239,7 @@ private:
 	void SetSimpleWorldReaderKey(const FKawaiiPhysicsSimpleWorldRegistryKey& Key)
 	{
 		SimpleWorldReaderKey = Key;
-		// GameThread（ハーネス／将来の OnInitializeAnimInstance）からのみ呼ばれる前提なので、ここでの KeyObject デリファレンスは安全
+		// 自動テスト用。GameThread からのみ呼ぶ（KeyObject をデリファレンスするため）
 		SimpleWorldReaderKeyObjectName = Key.KeyObject.IsValid() ? Key.KeyObject->GetFName() : NAME_None;
 		bSimpleWorldReaderMode = Key.IsValid();
 		RequestSimpleWorldCollisionReinit();
@@ -2178,6 +2255,7 @@ private:
 	// SyncBones の対象だけを作り直す（ModifyBones の構築時にも作られるので、そのときは不要）
 	// Rebuild only the SyncBones targets (they are also built when ModifyBones are built)
 	bool bSyncBonesNeedReinit = false;
+	bool bPhysicsSettingsRefreshRequested = false;
 	int32 LastInitializedBoneSubdivisionCount = 0;
 	int32 LastInitializedBoneConstraintSubdivisionCount = 0;
 	// DensifyByRadiusは配置数（生成トポロジ）を左右するため再構築判定に含める。既定値はプロパティのデフォルトに合わせる

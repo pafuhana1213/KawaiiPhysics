@@ -21,6 +21,31 @@ namespace KawaiiPhysicsExternalForceProceduralWindPrivate
 {
 constexpr float TwoPi = UE_PI * 2.0f;
 
+static float ComputeSafePeriod(const float Period)
+{
+	return FMath::IsFinite(Period) ? FMath::Max(Period, 0.01f) : 0.01f;
+}
+
+static float ComputeRipple(const float RippleForce, const float Time, const float Period,
+	const float LengthRate, const float TipPhaseDelay, const float PhaseOffset)
+{
+	return RippleForce * FMath::Sin(TwoPi * Time / Period -
+		FMath::DegreesToRadians(LengthRate * TipPhaseDelay) + FMath::DegreesToRadians(PhaseOffset));
+}
+
+static float ComputeBoneTotal(const FKawaiiProceduralWindRuntimeState& State, const float Ripple)
+{
+	const float Total = (State.CachedSinesWithoutRipple + Ripple) * State.CachedStrengthCycle +
+		State.CachedRandom + State.CachedGust;
+	if (FMath::IsFinite(Total))
+	{
+		return Total;
+	}
+	const float WithoutRipple = State.CachedSinesWithoutRipple * State.CachedStrengthCycle +
+		State.CachedRandom + State.CachedGust;
+	return FMath::IsFinite(WithoutRipple) ? WithoutRipple : 0.0f;
+}
+
 // WindScope プレビュー用のリングバッファサイズ。SKawaiiPhysicsWindScopeWindow の描画解像度と対応する
 constexpr int32 ScopeBufferSize = 512;
 
@@ -32,7 +57,7 @@ static FVector SafeDirectionOrForward(const FVector& InVector)
 }
 
 // アクティブな gust envelope を経過時間から評価する（線形 rise → hold → 線形 decay の台形エンベロープ）。
-// Strength/RiseTime/DecayTime/HoldTime は StartProceduralWindGust API 経由で ActiveGust にセットされる
+// Strength/RiseTime/DecayTime/HoldTime は StartProceduralWindGust API 経由で各突風にセットされる
 static float EvaluateActiveGust(const FKawaiiProceduralWindActiveGust& ActiveGust, const float InTime)
 {
 	if (!ActiveGust.bIsActive)
@@ -75,6 +100,30 @@ static float EvaluateActiveGust(const FKawaiiProceduralWindActiveGust& ActiveGus
 	}
 
 	return 0.0f;
+}
+
+// 満杯の要求列から最古の Start を除き、Stop だけなら隣接する 2 件を早い期限にまとめる。
+static void MakeRoomForGustRequest(FKawaiiProceduralWindPendingGusts& Pending)
+{
+	if (Pending.Num < FKawaiiProceduralWindPendingGusts::MaxRequests) { return; }
+	int32 OldestStart = INDEX_NONE;
+	for (int32 Index = 0; Index < Pending.Num; ++Index)
+	{
+		if (!Pending.Items[Index].bStop) { OldestStart = Index; break; }
+	}
+	if (OldestStart == INDEX_NONE)
+	{
+		const float First = Pending.Items[0].BlendOutTime;
+		const float Second = Pending.Items[1].BlendOutTime;
+		Pending.Items[1].BlendOutTime = !FMath::IsFinite(First) || !FMath::IsFinite(Second)
+			? 0.0f : FMath::Min(First, Second);
+		OldestStart = 0;
+	}
+	for (int32 Index = OldestStart; Index + 1 < Pending.Num; ++Index)
+	{
+		Pending.Items[Index] = Pending.Items[Index + 1];
+	}
+	--Pending.Num;
 }
 
 // 基準方向 InDirection を軸とする円錐内で、(NoiseX, NoiseY) の向きへ ConeHalfAngleDegrees を上限にぶれさせる
@@ -124,23 +173,27 @@ static float ComputeDebugTotalRate(const FKawaiiPhysics_ExternalForce_Procedural
 	const float MaxRandom = FMath::Abs(Force.RandomForce);
 	// 基準値が0にならないよう下限1.0を保証（ゼロ除算防止）
 	const float Reference = FMath::Max(MaxSine * MaxStrengthCycle + MaxRandom, 1.0f);
-	return FMath::Abs(Total) / Reference;
+	return FMath::IsFinite(Reference) ? FMath::Abs(Total) / Reference : 0.0f;
 }
 
 static void InitializeRuntimeStateContents(FKawaiiProceduralWindRuntimeState& State)
 {
 	State.PendingParams.Reset();
-	State.PendingGust.Reset();
-	State.PendingGustStop.Reset();
+	State.PendingGusts.Num = 0;
 	State.Time = 0.0f;
 	State.UnscaledTime = 0.0f;
 	State.ClockGeneration = 0;
-	State.ActiveGust = FKawaiiProceduralWindActiveGust();
+	State.Gusts.Num = 0;
+	State.bUseInheritedClock = false;
 	State.CachedSinesWithoutRipple = 0.0f;
 	State.CachedStrengthCycle = 1.0f;
 	State.CachedRandom = 0.0f;
 	State.CachedGust = 0.0f;
+	State.CachedRipplePeriod = 0.01f;
 	State.CachedWindVector = FVector::ZeroVector;
+	State.CachedWindVectorInComponentSpace = FVector::ZeroVector;
+	State.WindVectorInSimSpaceAtPreApply = FVector::ZeroVector;
+	State.WindVectorPreApplySerial = 0;
 	State.SharedPublisherEntry.Reset();
 	State.ResolvedSharedTag = FGameplayTag();
 	State.LastAppliedSharedSerial = 0;
@@ -318,7 +371,7 @@ FKawaiiPhysics_ExternalForce_ProceduralWind& FKawaiiPhysics_ExternalForce_Proced
 	RandomForcePeriod = Other.RandomForcePeriod;
 	Seed = Other.Seed;
 
-	// RuntimeState はインスタンス間でコピー・共有しない。代入先が有効な RuntimeState を持つ場合はポインタと中身（Time/ActiveGust/PendingParams）を保持し、
+	// RuntimeState はインスタンス間でコピー・共有しない。代入先が有効な RuntimeState を持つ場合はポインタと中身（Time/Gusts/PendingParams）を保持し、
 	// Persona の CopyNodeDataToPreviewNode などのインプレース同期でシミュレーション時刻をリセットしない。無効な代入先だけ新規生成する。
 	const TSharedPtr<FKawaiiProceduralWindRuntimeState, ESPMode::ThreadSafe> LocalRuntimeState = EnsureRuntimeState();
 	if (bSharedKeyChanged)
@@ -638,9 +691,16 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::RequestDynamicParams(
 void FKawaiiPhysics_ExternalForce_ProceduralWind::AdvanceWindTime(const float DeltaTime)
 {
 	const auto State = EnsureRuntimeState();
-	const float Dt = FMath::Max(DeltaTime, 0.0f);
-	State->Time += Dt * TimeScale;
-	State->UnscaledTime += Dt;
+	const float Dt = FMath::IsFinite(DeltaTime) ? FMath::Max(DeltaTime, 0.0f) : 0.0f;
+	const float Increment = Dt * TimeScale;
+	if (FMath::IsFinite(Increment) && FMath::IsFinite(State->Time + Increment))
+	{
+		State->Time += Increment;
+	}
+	if (FMath::IsFinite(State->UnscaledTime + Dt))
+	{
+		State->UnscaledTime += Dt;
+	}
 }
 
 // 現在時刻のサンプルを計算して記録する（PreApply 以外の呼び出し元用の薄いラッパ）
@@ -712,7 +772,7 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::ApplySharedWindState(
 	LocalRuntimeState->SharedGameTimeAtPublish = State.GameTimeSeconds;
 	LocalRuntimeState->SharedWindTimeAtPublish = State.Time;
 	LocalRuntimeState->SharedUnscaledTimeAtPublish = State.UnscaledTime;
-	LocalRuntimeState->ActiveGust = State.ActiveGust;
+	LocalRuntimeState->Gusts = State.Gusts;
 	LocalRuntimeState->bPublisherWindDisabled = !State.bPublisherWindEnabled;
 	LocalRuntimeState->CachedPublisherTimeScale = State.PublisherTimeScale;
 	LocalRuntimeState->LastAppliedSharedSerial = Serial;
@@ -739,20 +799,23 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::RequestGust(
 	const float Strength, const float RiseTime, const float DecayTime, const float HoldTime,
 	const bool bRealTimeEnvelope)
 {
+	// 非有限の突風は列に入れない（空きを作る前に弾き、正常な要求を押し出さない）
+	if (!FMath::IsFinite(Strength) || !FMath::IsFinite(RiseTime) ||
+		!FMath::IsFinite(HoldTime) || !FMath::IsFinite(DecayTime))
+	{
+		return;
+	}
 	const TSharedPtr<FKawaiiProceduralWindRuntimeState, ESPMode::ThreadSafe> LocalRuntimeState = EnsureRuntimeState();
 	FScopeLock Lock(&LocalRuntimeState->Mutex);
-	LocalRuntimeState->PendingGust = FKawaiiProceduralWindGustRequest{
-		Strength,
-		RiseTime,
-		DecayTime,
-		HoldTime,
-		bRealTimeEnvelope
-	};
+	auto& Pending = LocalRuntimeState->PendingGusts;
+	KawaiiPhysicsExternalForceProceduralWindPrivate::MakeRoomForGustRequest(Pending);
+	Pending.Items[Pending.Num++] = { { Strength, RiseTime, DecayTime, HoldTime, bRealTimeEnvelope }, 0.0f, false };
 }
 
 // transient 用の突風はコピー元が Shared でも必ずローカルキューへ積む
 void FKawaiiPhysics_ExternalForce_ProceduralWind::RequestLocalGust(
-	const float Strength, const float RiseTime, const float DecayTime, const float HoldTime)
+	const float Strength, const float RiseTime, const float DecayTime, const float HoldTime,
+	const bool bRealTimeEnvelope)
 {
 	const TSharedPtr<FKawaiiProceduralWindRuntimeState, ESPMode::ThreadSafe> LocalRuntimeState = EnsureRuntimeState();
 	WindSource = EKawaiiPhysicsProceduralWindSource::Local;
@@ -763,16 +826,18 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::RequestLocalGust(
 	LocalRuntimeState->ResolvedSharedTag = FGameplayTag();
 	LocalRuntimeState->LastAppliedSharedSerial = 0;
 	LocalRuntimeState->bPublisherWindDisabled = false;
-	RequestGust(Strength, RiseTime, DecayTime, HoldTime);
+	RequestGust(Strength, RiseTime, DecayTime, HoldTime, bRealTimeEnvelope);
 }
 
-// アクティブな突風の早期停止要求を PendingGustStop として積み、次回 PreApply で反映する
+// 全突風の早期停止要求を到着順の列に積み、次回 PreApply で反映する
 //（Shared の消費側での転送は RequestGust と同じく Worker の PreApply が行う）
 void FKawaiiPhysics_ExternalForce_ProceduralWind::RequestGustStop(const float BlendOutTime)
 {
 	const TSharedPtr<FKawaiiProceduralWindRuntimeState, ESPMode::ThreadSafe> LocalRuntimeState = EnsureRuntimeState();
 	FScopeLock Lock(&LocalRuntimeState->Mutex);
-	LocalRuntimeState->PendingGustStop = BlendOutTime;
+	auto& Pending = LocalRuntimeState->PendingGusts;
+	KawaiiPhysicsExternalForceProceduralWindPrivate::MakeRoomForGustRequest(Pending);
+	Pending.Items[Pending.Num++] = { {}, BlendOutTime, true };
 }
 
 // 溜まった突風要求を Shared Publisher Entry へ転送する。Worker（PreApply）からのみ呼ぶこと。
@@ -784,27 +849,20 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::SendPendingGustRequestsToShare
 		return;
 	}
 
-	TOptional<FKawaiiProceduralWindGustRequest> Gust;
-	TOptional<float> GustStop;
+	FKawaiiProceduralWindPendingGusts Pending;
 	{
 		FScopeLock Lock(&RuntimeState->Mutex);
-		Gust = MoveTemp(RuntimeState->PendingGust);
-		GustStop = MoveTemp(RuntimeState->PendingGustStop);
-		RuntimeState->PendingGust.Reset();
-		RuntimeState->PendingGustStop.Reset();
+		Pending = RuntimeState->PendingGusts;
+		RuntimeState->PendingGusts.Num = 0;
 	}
 
-	// RuntimeState の Mutex を抜けてから Entry を触り、ロックの入れ子を作らない。
-	// 起動 → 停止の順に積み、同フレームに両方来たときの停止優先をローカル経路と揃える
-	if (Gust.IsSet())
+	// RuntimeState の Mutex を抜け、到着順で Entry に積む。
+	for (int32 Index = 0; Index < Pending.Num; ++Index)
 	{
-		const FKawaiiProceduralWindGustRequest& Request = Gust.GetValue();
-		RuntimeState->SharedPublisherEntry->RequestGust(
-			Request.Strength, Request.RiseTime, Request.DecayTime, Request.HoldTime, Request.bRealTimeEnvelope);
-	}
-	if (GustStop.IsSet())
-	{
-		RuntimeState->SharedPublisherEntry->RequestGustStop(GustStop.GetValue());
+		const auto& Request = Pending.Items[Index];
+		if (Request.bStop) { RuntimeState->SharedPublisherEntry->RequestGustStop(Request.BlendOutTime); }
+		else { RuntimeState->SharedPublisherEntry->RequestGust(Request.Gust.Strength, Request.Gust.RiseTime,
+			Request.Gust.DecayTime, Request.Gust.HoldTime, Request.Gust.bRealTimeEnvelope); }
 	}
 }
 
@@ -826,46 +884,77 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::ConsumePendingRequests()
 		LocalRuntimeState->PendingParams.Reset();
 	}
 
-	// gust 要求を ActiveGust として起動する（StartTime は現在のシミュレーション内時間を基準にする）
-	if (LocalRuntimeState->PendingGust.IsSet())
+	auto& Gusts = LocalRuntimeState->Gusts;
+	for (int32 RequestIndex = 0; RequestIndex < LocalRuntimeState->PendingGusts.Num; ++RequestIndex)
 	{
-		const FKawaiiProceduralWindGustRequest& PendingGust = LocalRuntimeState->PendingGust.GetValue();
-		LocalRuntimeState->ActiveGust.bRealTimeEnvelope = PendingGust.bRealTimeEnvelope;
-		LocalRuntimeState->ActiveGust.StartTime = PendingGust.bRealTimeEnvelope
-			? LocalRuntimeState->UnscaledTime : LocalRuntimeState->Time;
-		LocalRuntimeState->ActiveGust.Strength = PendingGust.Strength;
-		LocalRuntimeState->ActiveGust.RiseTime = PendingGust.RiseTime;
-		LocalRuntimeState->ActiveGust.DecayTime = PendingGust.DecayTime;
-		LocalRuntimeState->ActiveGust.HoldTime = PendingGust.HoldTime;
-		LocalRuntimeState->ActiveGust.bIsActive = true;
-		LocalRuntimeState->PendingGust.Reset();
-	}
-
-	// gust 停止要求は起動要求の後に処理し、同フレームでは停止を優先する
-	if (LocalRuntimeState->PendingGustStop.IsSet())
-	{
-		const float BlendOutTime = LocalRuntimeState->PendingGustStop.GetValue();
-		if (LocalRuntimeState->ActiveGust.bIsActive)
+		const auto& Pending = LocalRuntimeState->PendingGusts.Items[RequestIndex];
+		if (!Pending.bStop)
 		{
-			if (BlendOutTime <= KINDA_SMALL_NUMBER)
+			const auto& Request = Pending.Gust;
+			if (!FMath::IsFinite(Request.Strength) || !FMath::IsFinite(Request.RiseTime) ||
+				!FMath::IsFinite(Request.HoldTime) || !FMath::IsFinite(Request.DecayTime)) { continue; }
+			if (Gusts.Num == FKawaiiProceduralWindGusts::MaxGusts)
 			{
-				LocalRuntimeState->ActiveGust.bIsActive = false;
+				UE_LOG(LogKawaiiPhysics, Verbose, TEXT("Procedural wind gust cap exceeded; dropping oldest gust."));
+				for (int32 Index = 1; Index < Gusts.Num; ++Index) { Gusts.Items[Index - 1] = Gusts.Items[Index]; }
+				--Gusts.Num;
 			}
-			else
+			auto& Gust = Gusts.Items[Gusts.Num++];
+			Gust.bRealTimeEnvelope = Request.bRealTimeEnvelope;
+			Gust.StartTime = Request.bRealTimeEnvelope ? LocalRuntimeState->UnscaledTime : LocalRuntimeState->Time;
+			Gust.Strength = Request.Strength;
+			Gust.RiseTime = Request.RiseTime;
+			Gust.DecayTime = Request.DecayTime;
+			Gust.HoldTime = Request.HoldTime;
+			Gust.bIsActive = true;
+			Gust.bIsStopping = false;
+		}
+		else if (!FMath::IsFinite(Pending.BlendOutTime) || Pending.BlendOutTime <= KINDA_SMALL_NUMBER)
+		{
+			Gusts.Num = 0;
+		}
+		else
+		{
+			for (int32 Index = Gusts.Num - 1; Index >= 0; --Index)
 			{
-				const float CurrentGust = KawaiiPhysicsExternalForceProceduralWindPrivate::EvaluateActiveGust(LocalRuntimeState->ActiveGust,
-					LocalRuntimeState->ActiveGust.bRealTimeEnvelope ? LocalRuntimeState->UnscaledTime : LocalRuntimeState->Time);
-				// 停止の BlendOutTime は従来どおり wind 時間。切り替え前の時計で現在強度を求めてから移行する。
-				LocalRuntimeState->ActiveGust.bRealTimeEnvelope = false;
-				LocalRuntimeState->ActiveGust.StartTime = LocalRuntimeState->Time;
-				LocalRuntimeState->ActiveGust.Strength = CurrentGust;
-				LocalRuntimeState->ActiveGust.RiseTime = 0.0f;
-				LocalRuntimeState->ActiveGust.DecayTime = BlendOutTime;
-				LocalRuntimeState->ActiveGust.HoldTime = 0.0f;
-				LocalRuntimeState->ActiveGust.bIsActive = true;
+				auto& Gust = Gusts.Items[Index];
+				const float CurrentTime = Gust.bRealTimeEnvelope ? LocalRuntimeState->UnscaledTime : LocalRuntimeState->Time;
+				const float CurrentGust = KawaiiPhysicsExternalForceProceduralWindPrivate::EvaluateActiveGust(Gust, CurrentTime);
+				if (!FMath::IsFinite(CurrentGust) || CurrentGust == 0.0f)
+				{
+					for (int32 Next = Index + 1; Next < Gusts.Num; ++Next) { Gusts.Items[Next - 1] = Gusts.Items[Next]; }
+					--Gusts.Num;
+					continue;
+				}
+				const float Remaining = Gust.bIsStopping
+					? FMath::Max(0.0f, Gust.StartTime + Gust.DecayTime - CurrentTime) : Pending.BlendOutTime;
+				Gust.StartTime = CurrentTime;
+				Gust.Strength = CurrentGust;
+				Gust.RiseTime = 0.0f;
+				Gust.DecayTime = FMath::Min(Pending.BlendOutTime, Remaining);
+				Gust.HoldTime = 0.0f;
+				Gust.bIsStopping = true;
 			}
 		}
-		LocalRuntimeState->PendingGustStop.Reset();
+	}
+	LocalRuntimeState->PendingGusts.Num = 0;
+}
+
+void FKawaiiPhysics_ExternalForce_ProceduralWind::RemoveExpiredGusts()
+{
+	if (!RuntimeState.IsValid()) { return; }
+	auto& Gusts = RuntimeState->Gusts;
+	for (int32 Index = Gusts.Num - 1; Index >= 0; --Index)
+	{
+		const auto& Gust = Gusts.Items[Index];
+		const float CurrentTime = Gust.bRealTimeEnvelope ? RuntimeState->UnscaledTime : RuntimeState->Time;
+		const float EndTime = Gust.StartTime + FMath::Max(Gust.RiseTime, 0.0f) +
+			FMath::Max(Gust.HoldTime, 0.0f) + FMath::Max(Gust.DecayTime, 0.0f);
+		if (CurrentTime >= EndTime)
+		{
+			for (int32 Next = Index + 1; Next < Gusts.Num; ++Next) { Gusts.Items[Next - 1] = Gusts.Items[Next]; }
+			--Gusts.Num;
+		}
 	}
 }
 
@@ -878,10 +967,10 @@ FKawaiiPhysicsProceduralWindSample FKawaiiPhysics_ExternalForce_ProceduralWind::
 	FKawaiiPhysicsProceduralWindSample Sample;
 
 	// 周期パラメータのゼロ除算防止クランプ
-	const float SafeSwayPeriod = FMath::Max(SwayPeriod, 0.01f);
-	const float SafeRipplePeriod = FMath::Max(RipplePeriod, 0.01f);
-	const float SafeRandomForcePeriod = FMath::Max(RandomForcePeriod, 0.01f);
-	const float SafeStrengthCyclePeriod = FMath::Max(StrengthCyclePeriod, 0.01f);
+	const float SafeSwayPeriod = KawaiiPhysicsExternalForceProceduralWindPrivate::ComputeSafePeriod(SwayPeriod);
+	const float SafeRipplePeriod = KawaiiPhysicsExternalForceProceduralWindPrivate::ComputeSafePeriod(RipplePeriod);
+	const float SafeRandomForcePeriod = KawaiiPhysicsExternalForceProceduralWindPrivate::ComputeSafePeriod(RandomForcePeriod);
+	const float SafeStrengthCyclePeriod = KawaiiPhysicsExternalForceProceduralWindPrivate::ComputeSafePeriod(StrengthCyclePeriod);
 
 	// 定常(Constant)成分
 	Sample.Constant = ConstantForce;
@@ -889,8 +978,8 @@ FKawaiiPhysicsProceduralWindSample FKawaiiPhysics_ExternalForce_ProceduralWind::
 	Sample.Sway = SwayForce * FMath::Sin(KawaiiPhysicsExternalForceProceduralWindPrivate::TwoPi * InTime / SafeSwayPeriod + FMath::DegreesToRadians(SwayPhaseOffset));
 	// ボーン列に沿って伝わる波揺れ(Ripple)。InLengthRate（毛先方向の距離率）ぶんだけ位相をずらし、根元から毛先へ
 	// 波が伝播しているように見せる
-	Sample.Ripple = RippleForce * FMath::Sin(KawaiiPhysicsExternalForceProceduralWindPrivate::TwoPi * InTime / SafeRipplePeriod -
-		FMath::DegreesToRadians(InLengthRate * RippleTipPhaseDelay) + FMath::DegreesToRadians(RipplePhaseOffset));
+	Sample.Ripple = KawaiiPhysicsExternalForceProceduralWindPrivate::ComputeRipple(
+		RippleForce, InTime, SafeRipplePeriod, InLengthRate, RippleTipPhaseDelay, RipplePhaseOffset);
 	// 低周波の強弱サイクル(StrengthCycle)変調。sin を [0,1] に正規化してから StrengthCycleRange の Min-Max 間を補間する
 	Sample.StrengthCycle = FMath::Lerp(StrengthCycleRange.Min, StrengthCycleRange.Max,
 		0.5f * (1.0f + FMath::Sin(KawaiiPhysicsExternalForceProceduralWindPrivate::TwoPi * InTime / SafeStrengthCyclePeriod + FMath::DegreesToRadians(StrengthCyclePhaseOffset))));
@@ -900,13 +989,26 @@ FKawaiiPhysicsProceduralWindSample FKawaiiPhysics_ExternalForce_ProceduralWind::
 	// アクティブな gust があれば加算
 	if (RuntimeState.IsValid())
 	{
-		Sample.Gust = KawaiiPhysicsExternalForceProceduralWindPrivate::EvaluateActiveGust(RuntimeState->ActiveGust,
-			RuntimeState->ActiveGust.bRealTimeEnvelope ? RuntimeState->UnscaledTime : InTime);
+		for (int32 Index = 0; Index < RuntimeState->Gusts.Num; ++Index)
+		{
+			const auto& Gust = RuntimeState->Gusts.Items[Index];
+			const float Value = KawaiiPhysicsExternalForceProceduralWindPrivate::EvaluateActiveGust(Gust,
+				Gust.bRealTimeEnvelope ? RuntimeState->UnscaledTime : InTime);
+			if (FMath::IsFinite(Value)) { Sample.Gust += Value; }
+		}
 	}
+	// 異常値は系列ごとに捨て、強弱サイクルだけ中立倍率へ戻す。
+	if (!FMath::IsFinite(Sample.Constant)) { Sample.Constant = 0.0f; }
+	if (!FMath::IsFinite(Sample.Sway)) { Sample.Sway = 0.0f; }
+	if (!FMath::IsFinite(Sample.Ripple)) { Sample.Ripple = 0.0f; }
+	if (!FMath::IsFinite(Sample.StrengthCycle)) { Sample.StrengthCycle = 1.0f; }
+	if (!FMath::IsFinite(Sample.Random)) { Sample.Random = 0.0f; }
+	if (!FMath::IsFinite(Sample.Gust)) { Sample.Gust = 0.0f; }
 
 	// 最終合成: (定常 + 一斉揺れ + 波揺れ) × 強弱サイクル + random + gust
 	Sample.Total = (Sample.Constant + Sample.Sway + Sample.Ripple) * Sample.StrengthCycle +
 		Sample.Random + Sample.Gust;
+	if (!FMath::IsFinite(Sample.Total)) { Sample.Total = 0.0f; }
 	return Sample;
 }
 
@@ -963,7 +1065,7 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::Initialize(const FAnimationIni
 {
 	Super::Initialize(Context);
 
-	// ノード初期化時に RuntimeState の中身を初期化し、前回の再生状態（Time/ActiveGust等）を引き継がない。
+	// ノード初期化時に RuntimeState の中身を初期化し、前回の再生状態（Time/Gusts等）を引き継がない。
 	// ただし初期化前に届いた要求（パラメータ変更・突風・突風の停止）は捨てずに引き継ぐ。実行時に追加された外力は
 	// 最初の評価の直前に初期化されるので、ここで消すと追加直後の要求が黙って失われる。
 	// 要求は別スレッドからも届くので、退避・初期化・復元を 1 つのロック区間で行う（途中に届いた要求を古い値で上書きしない）
@@ -972,12 +1074,10 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::Initialize(const FAnimationIni
 	RestoreLocalSharedParams();
 	FScopeLock Lock(&State->Mutex);
 	TOptional<FKawaiiProceduralWindDynamicParams> PendingParams = MoveTemp(State->PendingParams);
-	TOptional<FKawaiiProceduralWindGustRequest> PendingGust = MoveTemp(State->PendingGust);
-	TOptional<float> PendingGustStop = MoveTemp(State->PendingGustStop);
+	FKawaiiProceduralWindPendingGusts PendingGusts = State->PendingGusts;
 	KawaiiPhysicsExternalForceProceduralWindPrivate::InitializeRuntimeStateContents(*State);
 	State->PendingParams = MoveTemp(PendingParams);
-	State->PendingGust = MoveTemp(PendingGust);
-	State->PendingGustStop = MoveTemp(PendingGustStop);
+	State->PendingGusts = PendingGusts;
 }
 
 namespace KawaiiPhysicsProceduralWindInternal
@@ -1115,7 +1215,13 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::PreApply(FAnimNode_KawaiiPhysi
 		RuntimeState->ResolvedSource = EKawaiiPhysicsProceduralWindSource::Local;
 		RuntimeState->SharedPublisherEntry.Reset();
 		RuntimeState->bPublisherWindDisabled = false;
-		AdvanceWindTime(Node.GetStepDeltaTime());
+		if (RuntimeState->bUseInheritedClock)
+		{
+			RuntimeState->Time = RuntimeState->InheritedTime;
+			RuntimeState->UnscaledTime = RuntimeState->InheritedUnscaledTime;
+			RuntimeState->ClockGeneration = RuntimeState->InheritedClockGeneration;
+		}
+		else { AdvanceWindTime(Node.GetStepDeltaTime()); }
 	}
 	else
 	{
@@ -1179,8 +1285,10 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::PreApply(FAnimNode_KawaiiPhysi
 				// 新しい serial も同じ基準時刻へ外挿する。warm-up や評価回数で時計を二重に進めない。
 				const float Elapsed = RuntimeState->bPublisherWindDisabled ? 0.0f : static_cast<float>(FMath::Max(
 					0.0, Node.GetSharedWindGameTimeSeconds().GetValue() - RuntimeState->SharedGameTimeAtPublish.GetValue()));
-				RuntimeState->Time = RuntimeState->SharedWindTimeAtPublish + Elapsed * RuntimeState->CachedPublisherTimeScale;
-				RuntimeState->UnscaledTime = RuntimeState->SharedUnscaledTimeAtPublish + Elapsed;
+				const float ExtrapolatedTime = RuntimeState->SharedWindTimeAtPublish + Elapsed * RuntimeState->CachedPublisherTimeScale;
+				const float ExtrapolatedUnscaledTime = RuntimeState->SharedUnscaledTimeAtPublish + Elapsed;
+				if (FMath::IsFinite(ExtrapolatedTime)) { RuntimeState->Time = ExtrapolatedTime; }
+				if (FMath::IsFinite(ExtrapolatedUnscaledTime)) { RuntimeState->UnscaledTime = ExtrapolatedUnscaledTime; }
 			}
 			else if (!bNewSharedState)
 			{
@@ -1191,8 +1299,10 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::PreApply(FAnimNode_KawaiiPhysi
 				// warm-up 後の通常の 1 回で通常どおり外挿する
 				if (!RuntimeState->bPublisherWindDisabled && !Node.IsWarmingUp())
 				{
-					RuntimeState->Time += Node.GetStepDeltaTime() * RuntimeState->CachedPublisherTimeScale;
-					RuntimeState->UnscaledTime += Node.GetStepDeltaTime();
+					const float ExtrapolatedTime = RuntimeState->Time + Node.GetStepDeltaTime() * RuntimeState->CachedPublisherTimeScale;
+					const float ExtrapolatedUnscaledTime = RuntimeState->UnscaledTime + Node.GetStepDeltaTime();
+					if (FMath::IsFinite(ExtrapolatedTime)) { RuntimeState->Time = ExtrapolatedTime; }
+					if (FMath::IsFinite(ExtrapolatedUnscaledTime)) { RuntimeState->UnscaledTime = ExtrapolatedUnscaledTime; }
 				}
 			}
 		}
@@ -1207,6 +1317,7 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::PreApply(FAnimNode_KawaiiPhysi
 		}
 	}
 
+	RemoveExpiredGusts();
 	// ボーンに依存しない成分（Constant/Sway/StrengthCycle/Random/Gust）はここで1回だけ計算してキャッシュする。
 	// Apply は全ボーンで呼ばれるため、毎ボーン再計算しないための最適化（Rippleのみボーン依存で Apply 側が再計算する）
 	const FKawaiiPhysicsProceduralWindSample Sample =
@@ -1217,31 +1328,42 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::PreApply(FAnimNode_KawaiiPhysi
 	RuntimeState->CachedStrengthCycle = Sample.StrengthCycle;
 	RuntimeState->CachedRandom = Sample.Random;
 	RuntimeState->CachedGust = Sample.Gust;
+	RuntimeState->CachedRipplePeriod = KawaiiPhysicsExternalForceProceduralWindPrivate::ComputeSafePeriod(RipplePeriod);
 
 	// 風向きに円錐状の揺らぎを加える（WindDirectionNoiseAngle>0のときのみ）。X/Y で異なる Channel を使い、
 	// 独立した2軸のノイズ系列にする
 	if (RuntimeState->bPublisherWindDisabled)
 	{
 		RuntimeState->CachedWindVector = FVector::ZeroVector;
+		RuntimeState->CachedWindVectorInComponentSpace = FVector::ZeroVector;
 	}
 	else
 	{
-		const FVector BaseWindDirection = KawaiiPhysicsExternalForceProceduralWindPrivate::SafeDirectionOrForward(WindDirection);
+		// 0 の判定は旧 SafeDirectionOrForward が ForwardVector に倒していた条件（正規化できない長さ）と同じにする
+		const bool bInvalidDirection = WindDirection.ContainsNaN() || WindDirection.GetSafeNormal().IsNearlyZero();
+		const FVector BaseWindDirection = bInvalidDirection ? FVector::ZeroVector :
+			KawaiiPhysicsExternalForceProceduralWindPrivate::SafeDirectionOrForward(WindDirection);
 		FVector NoisyWindDirection = BaseWindDirection;
-		if (WindDirectionNoiseAngle > 0.0f)
+		if (!bInvalidDirection && FMath::IsFinite(WindDirectionNoiseAngle) && WindDirectionNoiseAngle > 0.0f)
 		{
-			const float SafeWindDirectionNoisePeriod = FMath::Max(WindDirectionNoisePeriod, 0.01f);
+			const float SafeWindDirectionNoisePeriod = KawaiiPhysicsExternalForceProceduralWindPrivate::ComputeSafePeriod(WindDirectionNoisePeriod);
 			const float DirectionNoiseU = RuntimeState->Time / SafeWindDirectionNoisePeriod;
 			const float NoiseX = SampleSmoothNoise(DirectionNoiseU, Seed, 1);
 			const float NoiseY = SampleSmoothNoise(DirectionNoiseU, Seed, 2);
 			NoisyWindDirection = KawaiiPhysicsExternalForceProceduralWindPrivate::ApplyConeNoiseToDirection(BaseWindDirection, NoiseX, NoiseY, WindDirectionNoiseAngle);
 		}
 		// BoneSpace はボーンローカルの生ベクトルをキャッシュし、Apply 側で BoneTM を1回だけ掛ける
+		RuntimeState->CachedWindVectorInComponentSpace = ConvertExternalForceToComponentSpace(Node, PoseContext, NoisyWindDirection);
+		if (RuntimeState->CachedWindVectorInComponentSpace.ContainsNaN()) { RuntimeState->CachedWindVectorInComponentSpace = FVector::ZeroVector; }
 		RuntimeState->CachedWindVector = ConvertExternalForceToSimulationSpace(Node, PoseContext, NoisyWindDirection);
+		if (RuntimeState->CachedWindVector.ContainsNaN()) { RuntimeState->CachedWindVector = FVector::ZeroVector; }
 	}
+
+	RuntimeState->WindVectorInSimSpaceAtPreApply = RuntimeState->CachedWindVector;
 
 	// 上で求めた Sample をそのまま渡し、Wind Scope 記録での再計算を避ける
 	RecordScopeSample(Sample);
+	RuntimeState->WindVectorPreApplySerial = Node.GetExternalForcePreApplySerial();
 }
 
 void FKawaiiPhysics_ExternalForce_ProceduralWind::Apply(FKawaiiPhysicsModifyBone& Bone, FAnimNode_KawaiiPhysics& Node,
@@ -1261,15 +1383,16 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::Apply(FKawaiiPhysicsModifyBone
 
 	// Ripple はボーンごとの LengthRateFromRoot に依存するためここで個別に計算し、PreApply でキャッシュした
 	// 他成分と合算する。式は ComputeWindSample の Sample.Ripple 計算と一致させること
-	const float Ripple = RippleForce * FMath::Sin(KawaiiPhysicsExternalForceProceduralWindPrivate::TwoPi * RuntimeState->Time / FMath::Max(RipplePeriod, 0.01f) -
-		FMath::DegreesToRadians(Bone.LengthRateFromRoot * RippleTipPhaseDelay) + FMath::DegreesToRadians(RipplePhaseOffset));
-	const float Total = (RuntimeState->CachedSinesWithoutRipple + Ripple) * RuntimeState->CachedStrengthCycle +
-		RuntimeState->CachedRandom + RuntimeState->CachedGust;
+	const float Ripple = KawaiiPhysicsExternalForceProceduralWindPrivate::ComputeRipple(
+		RippleForce, RuntimeState->Time, RuntimeState->CachedRipplePeriod, Bone.LengthRateFromRoot,
+		RippleTipPhaseDelay, RipplePhaseOffset);
+	const float Total = KawaiiPhysicsExternalForceProceduralWindPrivate::ComputeBoneTotal(*RuntimeState, Ripple);
 
 	float ForceRate = 1.0f;
 	if (const auto Curve = ForceRateByBoneLengthRate.GetRichCurve(); !Curve->IsEmpty())
 	{
 		ForceRate = Curve->Eval(Bone.LengthRateFromRoot);
+		if (!FMath::IsFinite(ForceRate)) { ForceRate = 0.0f; }
 	}
 
 	// 基底の RandomForceScaleRange / RandomizedForceScale は本外力では意図的に無視する
@@ -1286,12 +1409,18 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::Apply(FKawaiiPhysicsModifyBone
 	}
 	else
 	{
-		Bone.Location += RuntimeState->CachedWindVector * Total * ForceRate *
+		const FVector StepForce = Node.IsUsingBaseBoneStepTransforms()
+			&& RuntimeState->WindVectorPreApplySerial == Node.GetExternalForcePreApplySerial()
+			&& FMemory::Memcmp(&RuntimeState->CachedWindVector, &RuntimeState->WindVectorInSimSpaceAtPreApply,
+				sizeof(FVector)) == 0
+			? Node.ConvertComponentVectorToSimulationSpace(PoseContext, RuntimeState->CachedWindVectorInComponentSpace)
+			: RuntimeState->CachedWindVector;
+		Bone.Location += StepForce * Total * ForceRate *
 			Node.GetStepDeltaTime();
 
 #if ENABLE_ANIM_DEBUG
 		BoneForceMap.Add(GetBoneForceKey(Bone),
-		                 RuntimeState->CachedWindVector * Total * ForceRate);
+		                 StepForce * Total * ForceRate);
 #endif
 	}
 }
@@ -1302,23 +1431,23 @@ void FKawaiiPhysics_ExternalForce_ProceduralWind::AnimDrawDebugForEditMode(
 	const FKawaiiPhysicsModifyBone& ModifyBone, const FAnimNode_KawaiiPhysics& Node, FPrimitiveDrawInterface* PDI)
 {
 	// エディタ描画は評価スレッドと別に動くため、キャッシュではなく線形探索でフィルタを判定する
-	if (!IsDebugEnabled(true) || !EvaluateBoneFilters(ModifyBone) || !RuntimeState.IsValid() ||
+	if (!IsDebugEnabled(true) || !EvaluateBoneFilters(ModifyBone, Node.ModifyBones) || !RuntimeState.IsValid() ||
 		RuntimeState->CachedWindVector.IsNearlyZero())
 	{
 		return;
 	}
 
 	// Ripple/Total の再計算は Apply と同じ式（ComputeWindSample の Sample.Ripple と一致させること）
-	const float Ripple = RippleForce * FMath::Sin(KawaiiPhysicsExternalForceProceduralWindPrivate::TwoPi * RuntimeState->Time / FMath::Max(RipplePeriod, 0.01f) -
-		FMath::DegreesToRadians(ModifyBone.LengthRateFromRoot * RippleTipPhaseDelay) +
-		FMath::DegreesToRadians(RipplePhaseOffset));
-	const float Total = (RuntimeState->CachedSinesWithoutRipple + Ripple) * RuntimeState->CachedStrengthCycle +
-		RuntimeState->CachedRandom + RuntimeState->CachedGust;
+	const float Ripple = KawaiiPhysicsExternalForceProceduralWindPrivate::ComputeRipple(
+		RippleForce, RuntimeState->Time, RuntimeState->CachedRipplePeriod, ModifyBone.LengthRateFromRoot,
+		RippleTipPhaseDelay, RipplePhaseOffset);
+	const float Total = KawaiiPhysicsExternalForceProceduralWindPrivate::ComputeBoneTotal(*RuntimeState, Ripple);
 
 	float ForceRate = 1.0f;
 	if (const auto Curve = ForceRateByBoneLengthRate.GetRichCurve(); !Curve->IsEmpty())
 	{
 		ForceRate = Curve->Eval(ModifyBone.LengthRateFromRoot);
+		if (!FMath::IsFinite(ForceRate)) { ForceRate = 0.0f; }
 	}
 
 	// 風向きの矢印を該当ボーン位置に描画。BaseBoneSpace の場合はコンポーネント空間へ変換してから配置する
