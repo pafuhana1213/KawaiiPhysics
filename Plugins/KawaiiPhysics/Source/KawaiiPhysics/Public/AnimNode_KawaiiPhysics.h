@@ -1895,6 +1895,12 @@ protected:
 	                         const FTransform& ComponentTransform);
 
 	/**
+	 * 各ボーンの bSkipSimulate を決める。出力処理が根元ボーンを親なしとして扱うのに使うので、シミュレーションしないフレームでも呼ぶ
+	 * Decides bSkipSimulate for each bone. The output pass relies on it to treat root bones as parentless, so it also runs on frames that do not simulate.
+	 */
+	void ResolveSkipSimulateFlags();
+
+	/**
 	 * シミュレーションの1ステップ分（Simulate ループ＋ダミー配置＋コリジョン＋拘束＋長さ復元）を
 	 * 現在の GetStepDeltaTime() で1回実行する。SimulateModifyBones から legacy で1回、
 	 * サブステップ時は固定 dt で複数回呼ばれる。

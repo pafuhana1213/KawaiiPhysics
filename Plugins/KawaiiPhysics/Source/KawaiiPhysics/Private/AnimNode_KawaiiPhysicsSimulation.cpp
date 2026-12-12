@@ -610,30 +610,8 @@ bool FAnimNode_KawaiiPhysics::ConsumeAndAdvancePhysicsSettingsMultipliers(const 
 	return !TransientForceStore.SettingsMultiplierItems.IsEmpty();
 }
 
-
-void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Output,
-                                                  const FTransform& ComponentTransform)
+void FAnimNode_KawaiiPhysics::ResolveSkipSimulateFlags()
 {
-	SCOPE_CYCLE_COUNTER(STAT_KawaiiPhysics_SimulateModifyBones);
-	KAWAIIPHYSICS_SCOPE_TIMING_WITH_STAT(SimulateModifyBones);
-
-	if (DeltaTime <= 0.0f)
-	{
-		return;
-	}
-
-	// このフレームの実dtを保持（サブステップ中は DeltaTime を FixedDt として扱うため別保存）
-	FrameDeltaTime = DeltaTime;
-
-	const USkeletalMeshComponent* SkelComp = Output.AnimInstanceProxy->GetSkelMeshComponent();
-
-	// World Collision のクエリ設定はフレーム内で不変のため、サブステップ×ボーンのループ前に一度だけ構築する
-	if (bAllowWorldCollision && SkelComp)
-	{
-		PrepareWorldCollisionQueryCaches(SkelComp);
-	}
-
-	// Prev/Pose 情報を保存し、SkipSimulate を判定
 	for (FKawaiiPhysicsModifyBone& Bone : ModifyBones)
 	{
 		// bridge dummyは縦親(ParentIndex<0)を持たないが、コリジョン代理として非skipにする
@@ -659,6 +637,32 @@ void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Ou
 		}
 
 		Bone.bSkipSimulate = false;
+	}
+}
+
+void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Output,
+                                                  const FTransform& ComponentTransform)
+{
+	SCOPE_CYCLE_COUNTER(STAT_KawaiiPhysics_SimulateModifyBones);
+	KAWAIIPHYSICS_SCOPE_TIMING_WITH_STAT(SimulateModifyBones);
+
+	// 一時停止中（dt=0）にボーンを作り直しても、出力処理が根元ボーンの親を参照しないよう先に判定する
+	ResolveSkipSimulateFlags();
+
+	if (DeltaTime <= 0.0f)
+	{
+		return;
+	}
+
+	// このフレームの実dtを保持（サブステップ中は DeltaTime を FixedDt として扱うため別保存）
+	FrameDeltaTime = DeltaTime;
+
+	const USkeletalMeshComponent* SkelComp = Output.AnimInstanceProxy->GetSkelMeshComponent();
+
+	// World Collision のクエリ設定はフレーム内で不変のため、サブステップ×ボーンのループ前に一度だけ構築する
+	if (bAllowWorldCollision && SkelComp)
+	{
+		PrepareWorldCollisionQueryCaches(SkelComp);
 	}
 
 #if KAWAIIPHYSICS_CSV_STATS
