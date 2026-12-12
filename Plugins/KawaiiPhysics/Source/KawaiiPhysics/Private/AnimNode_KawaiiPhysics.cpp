@@ -765,10 +765,6 @@ void FAnimNode_KawaiiPhysics::EvaluateSkeletalControl_AnyThread(FComponentSpaceP
 		bInitPhysicsSettings = false;
 		bModifyBonesNeedsReinit = false;
 
-		// 再構築で新規ボーンのPrevPoseLocationが0に戻りsubstep補間が原点へ引かれチラつくため、
-		// flagを戻し次フレーム冒頭で現在ポーズから再開させる
-		bSubstepPoseInitialized = false;
-
 		// 再初期化（設定変更）時はノード警告を再通知できるようガードを戻す
 		KAWAII_RESET_NODE_WARNING_ONCE(bSimBaseBoneInvalidWarned);
 		KAWAII_RESET_NODE_WARNING_ONCE(bMirrorSkeletonMissingWarned);
@@ -818,6 +814,11 @@ void FAnimNode_KawaiiPhysics::EvaluateSkeletalControl_AnyThread(FComponentSpaceP
 		InitModifyBones(Output, BoneContainer);
 		InitSyncBones(Output);
 		InitBoneConstraints();
+		// テレポートのフレームと一時停止中（dt=0）は SimulateModifyBones を通らずに出力するため、ここでも判定しておく
+		ResolveSkipSimulateFlags();
+		// 新規ボーンの PrevPoseLocation は 0 なので、substep 補間が原点へ引かれてチラつく。
+		// エディタのノード選択やリセットなど、どの経路で作り直しても現在ポーズから再開させる
+		bSubstepPoseInitialized = false;
 		LastInitializedBoneSubdivisionCount = BoneSubdivisionCount;
 		LastInitializedBoneConstraintSubdivisionCount = BoneConstraintSubdivisionCount;
 		LastInitializedBoneSubdivisionDensifyByRadius = bBoneSubdivisionDensifyByRadius;

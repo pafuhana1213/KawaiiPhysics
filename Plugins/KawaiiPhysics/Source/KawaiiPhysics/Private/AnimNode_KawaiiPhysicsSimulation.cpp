@@ -663,12 +663,14 @@ bool FAnimNode_KawaiiPhysics::ConsumeAndAdvancePhysicsSettingsMultipliers(const 
 	return !TransientForceStore.SettingsMultiplierItems.IsEmpty();
 }
 
-
 void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Output,
                                                   const FTransform& ComponentTransform)
 {
 	SCOPE_CYCLE_COUNTER(STAT_KawaiiPhysics_SimulateModifyBones);
 	KAWAIIPHYSICS_SCOPE_TIMING_WITH_STAT(SimulateModifyBones);
+
+	// 一時停止中（dt=0）にボーンを作り直しても、出力処理が根元ボーンの親を参照しないよう先に判定する
+	ResolveSkipSimulateFlags();
 
 	if (DeltaTime <= 0.0f)
 	{
@@ -685,9 +687,6 @@ void FAnimNode_KawaiiPhysics::SimulateModifyBones(FComponentSpacePoseContext& Ou
 	{
 		PrepareWorldCollisionQueryCaches(SkelComp);
 	}
-
-	// Prev/Pose 情報を保存し、SkipSimulate を判定
-	ResolveSkipSimulateFlags();
 
 #if KAWAIIPHYSICS_CSV_STATS
 	if (bCsvCountersActive)

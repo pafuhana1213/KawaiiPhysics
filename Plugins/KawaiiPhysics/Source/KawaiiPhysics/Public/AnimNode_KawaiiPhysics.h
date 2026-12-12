@@ -1936,7 +1936,7 @@ protected:
 	                         const FTransform& ComponentTransform);
 
 private:
-	// フレーム先頭のシミュレーション除外判定 / Resolve simulation skip flags at the start of a frame
+	// 各ボーンの bSkipSimulate を決める。出力処理が根元ボーンを親なしとして扱うのに使うので、シミュレーションしないフレームでも呼ぶ / Resolve simulation skip flags. The output pass relies on them to treat root bones as parentless, so this also runs on frames that do not simulate
 	void ResolveSkipSimulateFlags();
 
 	// 固定サブステップの積算結果 / Fixed-substep accumulation result
