@@ -7,6 +7,7 @@
 #include "KawaiiPhysicsNodeFixture.h"
 #include "KawaiiPhysicsPresetDataAsset.h"
 #include "KawaiiPhysicsPropertyCompare.h"
+#include "Misc/EngineVersionComparison.h"
 #include "PhysicsEngine/BodyInstance.h"
 #include "UObject/PropertyPortFlags.h"
 #include "UObject/StrongObjectPtr.h"
@@ -173,7 +174,7 @@ bool FKawaiiPhysicsPresetCurveKeyHandleSetterTest::RunTest(const FString& Parame
 	return bOk;
 }
 
-// PR-03・PR-11・FX-34。共通比較の単体。修正前の Property->Identical に置き換えると、
+// PR-03・PR-11・FX-34。共通比較の単体。UE 5.8 以前では、修正前の Property->Identical に置き換えると、
 // ハンドル付きとコピーしたハンドル無しのカーブが同値という主張が落ちる。キー値と要素数の対照は修正前も通る。
 // 真偽値は完全一致。KeyHandle の有無を検証するときだけ生の Identical を使う。
 // 飛ばすフィールドの判定は、Transient 全部に広げると ResponseToChannels の主張が落ちる（UE 5.3/5.4 で応答の違いを見落とす退行）。
@@ -196,8 +197,14 @@ bool FKawaiiPhysicsPresetCurveKeyHandlePropertyValuesTest::RunTest(const FString
 	WithHandles.GetRichCurve()->AddKey(1.0f, 0.75f);
 	FRuntimeFloatCurve WithoutHandles = WithHandles;
 	bool bOk = TestTrue(TEXT("KeyHandle は Transient"), HandlesProperty->HasAnyPropertyFlags(CPF_Transient));
+	// UE 5.9 から FKeyHandleMap::Identical が常に true を返すため、エンジン側でも同値になる。
+#if UE_VERSION_OLDER_THAN(5, 9, 0)
 	bOk &= TestFalse(TEXT("直接作ったカーブとコピーの KeyHandle は異なる"),
 		HandlesProperty->Identical_InContainer(&WithHandles.EditorCurveData, &WithoutHandles.EditorCurveData, 0, PPF_None));
+#else
+	bOk &= TestTrue(TEXT("UE 5.9 以降は KeyHandle の違いを比べない"),
+		HandlesProperty->Identical_InContainer(&WithHandles.EditorCurveData, &WithoutHandles.EditorCurveData, 0, PPF_None));
+#endif
 	bOk &= TestTrue(TEXT("ハンドル付きとハンドル無しの同じカーブは同値"),
 		KawaiiPhysicsPropertyComparePrivate::ArePropertyValuesIdentical(CurveProperty, &WithHandles, &WithoutHandles, PPF_None));
 	WithoutHandles.EditorCurveData.Keys[0].Value = 0.5f;
