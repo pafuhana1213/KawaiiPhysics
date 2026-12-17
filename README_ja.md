@@ -44,7 +44,7 @@ Kawaii Physicsは、Unreal Engine向けのシンプルな疑似物理プラグ�
 
 <img src="https://github.com/user-attachments/assets/fda69859-b60f-4fde-a683-62da3e2839e4" alt="compare" width="640px">
 
-*キャラクター：[Grayちゃん](http://rarihoma.xvs.jp/products/graychan)*
+*キャラクター：Grayちゃん（rarihoma）*
 
 <img src="https://github.com/user-attachments/assets/28d72d0c-4423-41c7-bc52-c5c7c3886e02" alt="dance5" width="640px">
 
@@ -151,7 +151,7 @@ C++ビルド環境がない方は、以下のリンクからプラグインを�
   - `06_RuntimeControl`（Blueprint からの Alpha・設定倍率・突風 / 設定倍率の AnimNotifyState / Sequencer トラック / Sequencer 用の PostProcess ABP / AnimNode Function / 外力ボリューム）
   - `07_Showcase`（TA式 鷺宮カノでの完成形のセットアップを部位ごとに紹介）
 - **使用キャラクター**:
-  - **Grayちゃん**: http://rarihoma.xvs.jp/products/graychan
+  - **Grayちゃん**（rarihoma）
   - **TA式 鷺宮カノ**: [株式会社TA様](https://xta.co.jp/)よりご提供
     - Copyright (c) 2025 株式会社TA All rights reserved
     - 利用規約：https://uzurig.com/ja/terms_of_use_jp/
