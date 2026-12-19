@@ -45,7 +45,7 @@ It allows you to easily and cutely animate things that sway, such as hair, skirt
 
 <img src="https://github.com/user-attachments/assets/fda69859-b60f-4fde-a683-62da3e2839e4" alt="compare" width="640px">
 
-*Character: [Gray-chan](http://rarihoma.xvs.jp/products/graychan)*
+*Character: Gray-chan (rarihoma)*
 
 <img src="https://github.com/user-attachments/assets/28d72d0c-4423-41c7-bc52-c5c7c3886e02" alt="dance5" width="640px">
 
@@ -156,7 +156,7 @@ The sample project on GitHub includes a sample level and characters.
   - `06_RuntimeControl` (alpha, physics settings multiplier and wind gusts from Blueprint / settings multiplier AnimNotifyState / Sequencer track / post process AnimBlueprint for Sequencer / AnimNode function / external force volume)
   - `07_Showcase` (a complete setup on the TA-style Kano Saginomiya character, part by part)
 - **Characters Used**:
-  - **Gray-chan**: http://rarihoma.xvs.jp/products/graychan
+  - **Gray-chan** (rarihoma)
   - **TA-style Kano Saginomiya**: Provided by [TA Co., Ltd.](https://xta.co.jp/)
     - Copyright (c) 2025 TA Co., Ltd. All rights reserved
     - Terms of Use: https://uzurig.com/ja/terms_of_use_jp/
