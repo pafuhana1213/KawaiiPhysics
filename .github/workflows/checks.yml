@@ -1,0 +1,40 @@
+name: Checks
+
+# paths を絞ると、対象外の PR で必須チェックが待ち状態のまま残るため、すべての PR で動かす
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: checks
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+      # run_cells.py は読み込み時にエンジンの場所を決める。テストはエンジンを起動しないので実在しなくてよい
+      KP_UE_ROOT: C:\UE_not_installed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Version consistency
+        run: python Tools/check_version_consistency.py
+      - name: Repository files
+        run: python Tools/check_repo_files.py
+      - name: Verification tool tests
+        run: python -m unittest discover -s Tools/Verification/tests
+        env:
+          # 既定の TEMP は短縮名（RUNNER~1）を含み、パスの比較が一致しない
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+      - name: Motion metrics tests
+        run: python -m unittest kawaii_physics_toolset.tests.test_motion_metrics
+        env:
+          PYTHONPATH: Plugins/KawaiiPhysics/Content/Python

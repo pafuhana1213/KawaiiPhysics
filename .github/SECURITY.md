@@ -7,7 +7,7 @@ Security fixes are provided only for the latest release.
 
 | Version | Supported |
 | ------- | --------- |
-| Latest release (v1.21.x) | :white_check_mark: |
+| Latest release (v1.22.x) | :white_check_mark: |
 | Older releases | :x: |
 
 ## Reporting a Vulnerability / 脆弱性の報告方法

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-# READMEとローカル配布文面のUE対応バージョン、およびupluginのVersionNameと更新履歴を検査します。
+# READMEとローカル配布文面のUE対応バージョン、およびupluginのVersionNameと更新履歴・SECURITY.mdを検査します。
 # Fab系ファイルは未追跡のローカル運用ファイルなので、CI上に存在しない場合はスキップします。
 @dataclass(frozen=True)
 class VersionRangeCheck:
@@ -20,6 +20,7 @@ MANDATORY_FILES = {
     "README.md",
     "README_ja.md",
     "Plugins/KawaiiPhysics/KawaiiPhysics.uplugin",
+    ".github/SECURITY.md",
 }
 
 VERSION_RANGE_CHECKS = [
@@ -134,6 +135,31 @@ def check_changelog_version(skipped: list[str], skipped_paths: set[str]) -> tupl
     return failures, expected_version
 
 
+def check_security_policy_version(skipped: list[str], skipped_paths: set[str]) -> list[str]:
+    # SECURITY.mdのサポート対象（vX.Y.x）が、upluginのVersionNameのメジャー・マイナーと一致するか確認します。
+    uplugin_path = "Plugins/KawaiiPhysics/KawaiiPhysics.uplugin"
+    security_path = ".github/SECURITY.md"
+    failures: list[str] = []
+
+    security_text = read_check_file(security_path, failures, skipped, skipped_paths)
+    # upluginが無い・VersionNameが不正な場合は、check_changelog_versionが報告します。
+    if security_text is None or not (REPO_ROOT / uplugin_path).exists():
+        return failures
+    version_name = json.loads(read_text(uplugin_path)).get("VersionName")
+    version_match = re.match(r"(\d+\.\d+)(?:\.|$)", version_name) if isinstance(version_name, str) else None
+    if version_match is None:
+        return failures
+
+    expected = f"v{version_match.group(1)}.x"
+    policy_match = re.search(r"Latest release \((v\d+\.\d+\.x)\)", security_text)
+    if policy_match is None:
+        failures.append(f"{security_path}: supported version pattern not found")
+    elif policy_match.group(1) != expected:
+        failures.append(f"{security_path}: expected {expected}, found {policy_match.group(1)}")
+
+    return failures
+
+
 def main() -> int:
     failures = []
     skipped: list[str] = []
@@ -142,6 +168,7 @@ def main() -> int:
     changelog_failures, changelog_version = check_changelog_version(skipped, skipped_paths)
     failures.extend(range_failures)
     failures.extend(changelog_failures)
+    failures.extend(check_security_policy_version(skipped, skipped_paths))
 
     for skip in skipped:
         print(skip)
