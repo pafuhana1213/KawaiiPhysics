@@ -554,7 +554,8 @@ void FKawaiiPhysicsEditMode::RenderLimitAngle(FPrimitiveDrawInterface* PDI) cons
 				const FTransform ConeTransform =
 					FTransform(PoseDirection.Rotation(), ParentBone.OutputLocation) * SimToPreview;
 				const float Angle = FMath::DegreesToRadians(Bone.PhysicsSettings.LimitAngle);
-				DrawCone(PDI, FScaleMatrix(5.0f) * ConeTransform.ToMatrixNoScale(),
+				// Per Axis と同じくボーン長で描き、チェーンの太さに埋もれないようにする
+				DrawCone(PDI, FScaleMatrix(PoseOffset.Size()) * ConeTransform.ToMatrixNoScale(),
 				         Angle,
 				         Angle, 24, true, FLinearColor::White,
 				         GEngine->ConstraintLimitMaterialPrismatic->GetRenderProxy(), SDPG_World);
