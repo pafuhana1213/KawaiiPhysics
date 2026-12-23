@@ -64,7 +64,7 @@ public:
 	 * Simple World Collision の収集設定。bGatherFamilyMembers を使う場合は ObjectTypes に Pawn を含める。
 	 * Gather settings for Simple World Collision. Include Pawn in ObjectTypes when using bGatherFamilyMembers.
 	 */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher|Simple World Collision",
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher > Simple World Collision",
 		meta = (PinHiddenByDefault, ShowOnlyInnerProperties, DisplayName = "Simple World Collision"))
 	FKawaiiPhysicsSimpleWorldCollisionSettings SimpleWorldCollision;
 
@@ -72,7 +72,7 @@ public:
 	 * 消費側へ配る ProceduralWind。13 項目（Wind Direction 〜 Random Force Period）と、風の時計・有効状態・突風を共有する。Phase Offset / Seed / ボーンフィルタ / 空間は消費側の値を使う。
 	 * ProceduralWind shared with consumers: the 13 shared fields (Wind Direction through Random Force Period), the wind clock, enabled state, and gusts. Phase offsets, seed, bone filters, and space stay on each consumer.
 	 */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher|Wind",
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher > Wind",
 		meta = (PinHiddenByDefault, DisplayName = "Shared Wind"))
 	FKawaiiPhysics_ExternalForce_ProceduralWind SharedWind;
 
@@ -80,12 +80,12 @@ public:
 	 * 設定すると、初期化・reinit や、Tag・プリセットの変更などのときに、Wind Preset Tag のプリセットを Shared Wind に適用する（Shared Wind の 11 項目が上書きされ、Enabled=true / Time Scale=1 になる）。null なら Shared Wind の値をそのまま使う。
 	 * When set, the preset selected by Wind Preset Tag is applied to Shared Wind on initialize / reinit and when the tag or preset changes, among others (11 fields overwritten, Enabled=true, Time Scale=1). Leave null to use the Shared Wind values as authored.
 	 */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher|Wind",
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher > Wind",
 		meta = (PinHiddenByDefault, DisplayName = "Wind Preset Data Asset"))
 	TObjectPtr<UKawaiiPhysicsWindPresetDataAsset> WindPresetDataAsset = nullptr;
 
 	/** Shared Wind へ適用する Wind Preset の Tag / Wind Preset tag applied to Shared Wind. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher|Wind",
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Shared Publisher > Wind",
 		meta = (PinHiddenByDefault, DisplayName = "Wind Preset Tag", EditCondition = "WindPresetDataAsset != nullptr"))
 	FGameplayTag WindPresetTag;
 

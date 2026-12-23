@@ -11,6 +11,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Framework/Notifications/NotificationManager.h"
 #include "KawaiiPhysics.h"
+#include "KawaiiPhysicsEditorCategoryNames.h"
 #include "KawaiiPhysicsEditorLibrary.h"
 #include "KawaiiPhysicsPresetDataAsset.h"
 #include "Misc/App.h"
@@ -278,6 +279,36 @@ void FKawaiiPhysicsPresetDataAssetDetails::CustomizeDetails(IDetailLayoutBuilder
 			]
 		]
 	];
+
+	// 「A > B」は独立したカテゴリなので、縦に長くならないよう初期状態では閉じておく
+	for (const KawaiiPhysicsEditorCategoryNames::FCategoryFilterGroup& Group :
+	     KawaiiPhysicsEditorCategoryNames::GetFilterGroups())
+	{
+		for (const FName& CategoryName : Group.CategoryNames)
+		{
+			if (CategoryName.ToString().Contains(TEXT(" > ")))
+			{
+				DetailBuilder.EditCategory(CategoryName).InitiallyCollapsed(true);
+			}
+		}
+	}
+
+	// ノード由来のカテゴリを、プリセット固有のカテゴリの後ろへ AnimGraph ノードと同じ順で並べる
+	DetailBuilder.SortCategories([](const TMap<FName, IDetailCategoryBuilder*>& Categories)
+	{
+		int32 Order = 0;
+		for (const TPair<FName, IDetailCategoryBuilder*>& Pair : Categories)
+		{
+			Order = FMath::Max(Order, Pair.Value->GetSortOrder());
+		}
+		for (const FName& CategoryName : KawaiiPhysicsEditorCategoryNames::GetCategorySortOrderNames())
+		{
+			if (IDetailCategoryBuilder* const* Builder = Categories.Find(CategoryName))
+			{
+				(*Builder)->SetSortOrder(++Order);
+			}
+		}
+	});
 }
 
 #undef LOCTEXT_NAMESPACE
