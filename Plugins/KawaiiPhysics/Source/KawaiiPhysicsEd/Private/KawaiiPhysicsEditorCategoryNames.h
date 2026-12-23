@@ -17,26 +17,26 @@ namespace KawaiiPhysicsEditorCategoryNames
 	inline const FName DebugVisualization(TEXT("Debug Visualization"));
 	inline const FName Functions(TEXT("Functions"));
 	inline const FName Bones(TEXT("Bones"));
-	inline const FName BonesBoneSubdivision(TEXT("Bones|Bone Subdivision"));
+	inline const FName BonesBoneSubdivision(TEXT("Bones > Bone Subdivision"));
 	inline const FName Physics(TEXT("Physics"));
 	inline const FName PhysicsSettings(TEXT("Physics Settings"));
-	inline const FName PhysicsSettingsCurves(TEXT("Physics Settings|Curves"));
+	inline const FName PhysicsSettingsCurves(TEXT("Physics Settings > Curves"));
 	inline const FName Collision(TEXT("Collision"));
-	inline const FName CollisionBoneConstraint(TEXT("Collision|Bone Constraint"));
-	inline const FName CollisionSharedCollision(TEXT("Collision|Shared Collision"));
-	inline const FName CollisionWorldCollision(TEXT("Collision|World Collision"));
-	inline const FName CollisionSimpleWorldCollision(TEXT("Collision|Simple World Collision"));
+	inline const FName CollisionBoneConstraint(TEXT("Collision > Bone Constraint"));
+	inline const FName CollisionSharedCollision(TEXT("Collision > Shared Collision"));
+	inline const FName CollisionWorldCollision(TEXT("Collision > World Collision"));
+	inline const FName CollisionSimpleWorldCollision(TEXT("Collision > Simple World Collision"));
 	inline const FName Force(TEXT("Force"));
-	inline const FName ForceExternalForce(TEXT("Force|External Force"));
-	inline const FName ForceSyncBone(TEXT("Force|Sync Bone"));
+	inline const FName ForceExternalForce(TEXT("Force > External Force"));
+	inline const FName ForceSyncBone(TEXT("Force > Sync Bone"));
 	inline const FName Tag(TEXT("Tag"));
 	inline const FName Alpha(TEXT("Alpha"));
 	inline const FName Performance(TEXT("Performance"));
 	inline const FName Bindings(TEXT("Bindings"));
 	inline const FName PinOptions(TEXT("PinOptions"));
 	inline const FName SharedPublisher(TEXT("Shared Publisher"));
-	inline const FName SharedPublisherSimpleWorldCollision(TEXT("Shared Publisher|Simple World Collision"));
-	inline const FName SharedPublisherWind(TEXT("Shared Publisher|Wind"));
+	inline const FName SharedPublisherSimpleWorldCollision(TEXT("Shared Publisher > Simple World Collision"));
+	inline const FName SharedPublisherWind(TEXT("Shared Publisher > Wind"));
 
 	inline const TArray<FCategoryFilterGroup>& GetFilterGroups()
 	{

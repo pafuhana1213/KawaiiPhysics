@@ -4,8 +4,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: KawaiiPhysics\n"
-"POT-Creation-Date: 2026-11-29 18:01\n"
-"PO-Revision-Date: 2026-11-29 18:01\n"
+"POT-Creation-Date: 2026-12-23 01:11\n"
+"PO-Revision-Date: 2026-12-23 01:11\n"
 "Language-Team: \n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
@@ -34,12 +34,12 @@ msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:AdditionalRootBones"
 msgid "指定ボーンとそれ以下のボーンを制御対象に(追加用)\nControl the specified bone and the bones below it (For Addition)"
 msgstr "指定ボーンとそれ以下のボーンを制御対象に(追加用)"
 
-#. Key:	Collision|World Collision
+#. Key:	Collision > World Collision
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bAllowWorldCollision [BoolProperty Category meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bAllowWorldCollision [BoolProperty Category meta-data]
-msgctxt "UObjectCategory,Collision|World Collision"
-msgid "Collision|World Collision"
-msgstr "コリジョン|ワールドコリジョン"
+msgctxt "UObjectCategory,Collision > World Collision"
+msgid "Collision > World Collision"
+msgstr "コリジョン > ワールドコリジョン"
 
 #. Key:	AnimNode_KawaiiPhysics:bAllowWorldCollision
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bAllowWorldCollision [BoolProperty DisplayName meta-data]
@@ -139,12 +139,12 @@ msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:bNeedWarmUp"
 msgid "物理の空回し（ウォームアップ）を行うフラグ / Flag to warm up the physics simulation"
 msgstr "物理の空回し（ウォームアップ）を行うフラグ"
 
-#. Key:	Collision|Bone Constraint
+#. Key:	Collision > Bone Constraint
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:BoneConstraintGlobalComplianceType [EnumProperty Category meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:BoneConstraintGlobalComplianceType [EnumProperty Category meta-data]
-msgctxt "UObjectCategory,Collision|Bone Constraint"
-msgid "Collision|Bone Constraint"
-msgstr "コリジョン|Bone Constraint"
+msgctxt "UObjectCategory,Collision > Bone Constraint"
+msgid "Collision > Bone Constraint"
+msgstr "コリジョン > Bone Constraint"
 
 #. Key:	AnimNode_KawaiiPhysics:BoneConstraintGlobalComplianceType
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:BoneConstraintGlobalComplianceType [EnumProperty DisplayName meta-data]
@@ -272,12 +272,12 @@ msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:BoneForwardAxis"
 msgid "ボーンの前方。物理制御やダミーボーンの配置位置に影響\nBone forward direction. Affects the placement of physical controls and dummy bones"
 msgstr "ボーンの前方。物理制御やダミーボーンの配置位置に影響"
 
-#. Key:	Bones|Bone Subdivision
+#. Key:	Bones > Bone Subdivision
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:BoneSubdivisionCount [IntProperty Category meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:BoneSubdivisionCount [IntProperty Category meta-data]
-msgctxt "UObjectCategory,Bones|Bone Subdivision"
-msgid "Bones|Bone Subdivision"
-msgstr "ボーン|ボーン分割"
+msgctxt "UObjectCategory,Bones > Bone Subdivision"
+msgid "Bones > Bone Subdivision"
+msgstr "ボーン > ボーン分割"
 
 #. Key:	AnimNode_KawaiiPhysics:BoneSubdivisionCount
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:BoneSubdivisionCount [IntProperty DisplayName meta-data]
@@ -349,12 +349,12 @@ msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:BoxLimitsData"
 msgid "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるボックスコリジョンのプレビュー\nPreview of box collision from the DataAsset, PhysicsAsset and mirroring"
 msgstr "コリジョン設定（DataAsset / PhysicsAsset / ミラー由来）におけるボックスコリジョンのプレビュー"
 
-#. Key:	Collision|Shared Collision
+#. Key:	Collision > Shared Collision
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bSharedCollisionSource [BoolProperty Category meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bSharedCollisionSource [BoolProperty Category meta-data]
-msgctxt "UObjectCategory,Collision|Shared Collision"
-msgid "Collision|Shared Collision"
-msgstr "コリジョン|共有コリジョン"
+msgctxt "UObjectCategory,Collision > Shared Collision"
+msgid "Collision > Shared Collision"
+msgstr "コリジョン > 共有コリジョン"
 
 #. Key:	AnimNode_KawaiiPhysics:bSharedCollisionSource
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bSharedCollisionSource [BoolProperty DisplayName meta-data]
@@ -454,12 +454,12 @@ msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:bUseSharedCollision"
 msgid "同じActor/ChildActorファミリー内のKawaiiPhysicsから共有コリジョンを使用する\n同じAnimGraph内で同一フレームの結果を使うには、SourceノードをTargetノードより先に評価される位置へ配置してください。\nUse shared collision limits from source KawaiiPhysics nodes in the same attached actor family.\nTo use same-frame data in one AnimGraph, place the source node so it evaluates before the target node."
 msgstr "同じActor/ChildActorファミリー内のKawaiiPhysicsから共有コリジョンを使用する\n同じAnimGraph内で同一フレームの結果を使うには、SourceノードをTargetノードより先に評価される位置へ配置してください。"
 
-#. Key:	Collision|Simple World Collision
+#. Key:	Collision > Simple World Collision
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bUseSimpleWorldCollision [BoolProperty Category meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bUseSimpleWorldCollision [BoolProperty Category meta-data]
-msgctxt "UObjectCategory,Collision|Simple World Collision"
-msgid "Collision|Simple World Collision"
-msgstr "コリジョン|シンプルワールドコリジョン"
+msgctxt "UObjectCategory,Collision > Simple World Collision"
+msgid "Collision > Simple World Collision"
+msgstr "コリジョン > シンプルワールドコリジョン"
 
 #. Key:	AnimNode_KawaiiPhysics:bUseSimpleWorldCollision
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:bUseSimpleWorldCollision [BoolProperty DisplayName meta-data]
@@ -573,12 +573,12 @@ msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:CustomExternalForces"
 msgid "EXPERIMENTAL: 外力のプリセット。BP・C++で独自のプリセットを追加可能(Instanced Property)\n注意：AnimNodeをクリック or ABPをコンパイルしないと正常に動作しません\nExternal force presets (experimental). You can add your own presets in BP or C++.\nNote: If you do not click on AnimNode or compile ABP, it will not work properly."
 msgstr "EXPERIMENTAL: 外力のプリセット。BP・C++で独自のプリセットを追加可能(Instanced Property)\n注意：AnimNodeをクリック or ABPをコンパイルしないと正常に動作しません"
 
-#. Key:	Physics Settings|Curves
+#. Key:	Physics Settings > Curves
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:DampingCurveData [StructProperty Category meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:DampingCurveData [StructProperty Category meta-data]
-msgctxt "UObjectCategory,Physics Settings|Curves"
-msgid "Physics Settings|Curves"
-msgstr "物理設定|カーブ"
+msgctxt "UObjectCategory,Physics Settings > Curves"
+msgid "Physics Settings > Curves"
+msgstr "物理設定 > カーブ"
 
 #. Key:	AnimNode_KawaiiPhysics:DampingCurveData
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:DampingCurveData [StructProperty DisplayName meta-data]
@@ -916,12 +916,12 @@ msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:SharedCollisionGroupTag"
 msgid "共有コリジョンのグループタグ（同じActor/ChildActorファミリー内のSource/Target両方で使用）\nGroup tag for shared collision (used by both source and target in the same attached actor family)"
 msgstr "共有コリジョンのグループタグ（同じActor/ChildActorファミリー内のSource/Target両方で使用）"
 
-#. Key:	Force|External Force
+#. Key:	Force > External Force
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleExternalForce [StructProperty Category meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleExternalForce [StructProperty Category meta-data]
-msgctxt "UObjectCategory,Force|External Force"
-msgid "Force|External Force"
-msgstr "フォース|外力"
+msgctxt "UObjectCategory,Force > External Force"
+msgid "Force > External Force"
+msgstr "フォース > 外力"
 
 #. Key:	AnimNode_KawaiiPhysics:SimpleExternalForce
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SimpleExternalForce [StructProperty DisplayName meta-data]
@@ -1126,12 +1126,12 @@ msgctxt "UObjectToolTips,AnimNode_KawaiiPhysics:StiffnessCurveData"
 msgid "各ボーンに適用するPhysics Settings/ Stiffness パラメータを補正。\n「RootBoneから特定のボーンまでの長さ / RootBoneから末端のボーンまでの長さ」(0.0~1.0)の値におけるカーブの値を各パラメータに乗算\nCorrects the Physics Settings/Stiffness parameters applied to each bone.\nMultiplies each parameter by the curve value for \"Length from RootBone to specific bone / Length from RootBone to end bone\" (0.0~1.0)."
 msgstr "各ボーンに適用するPhysics Settings/ Stiffness パラメータを補正。\n「RootBoneから特定のボーンまでの長さ / RootBoneから末端のボーンまでの長さ」(0.0~1.0)の値におけるカーブの値を各パラメータに乗算"
 
-#. Key:	Force|Sync Bone
+#. Key:	Force > Sync Bone
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SyncBones [ArrayProperty Category meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SyncBones [ArrayProperty Category meta-data]
-msgctxt "UObjectCategory,Force|Sync Bone"
-msgid "Force|Sync Bone"
-msgstr "フォース|同期ボーン"
+msgctxt "UObjectCategory,Force > Sync Bone"
+msgid "Force > Sync Bone"
+msgstr "フォース > 同期ボーン"
 
 #. Key:	AnimNode_KawaiiPhysics:SyncBones
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysics:SyncBones [ArrayProperty DisplayName meta-data]
@@ -1364,12 +1364,12 @@ msgctxt "UObjectToolTips,AnimNode_KawaiiPhysicsSharedPublisher:SharedGroupTag"
 msgid "消費側ノードの Shared Tag と一致させる。同じ Actor ファミリー内で同じ Tag の Publisher は 1 個だけ。\nMust match the consumers' Shared Tag. Only one publisher per tag per actor family."
 msgstr "消費側ノードの Shared Tag と一致させる。同じ Actor ファミリー内で同じ Tag の Publisher は 1 個だけ。"
 
-#. Key:	Shared Publisher|Wind
+#. Key:	Shared Publisher > Wind
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher:SharedWind [StructProperty Category meta-data]
 #: /Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher:SharedWind [StructProperty Category meta-data]
-msgctxt "UObjectCategory,Shared Publisher|Wind"
-msgid "Shared Publisher|Wind"
-msgstr "Shared Publisher|風"
+msgctxt "UObjectCategory,Shared Publisher > Wind"
+msgid "Shared Publisher > Wind"
+msgstr "Shared Publisher > 風"
 
 #. Key:	AnimNode_KawaiiPhysicsSharedPublisher:SharedWind
 #. SourceLocation:	/Script/KawaiiPhysics.AnimNode_KawaiiPhysicsSharedPublisher:SharedWind [StructProperty DisplayName meta-data]
@@ -4255,12 +4255,12 @@ msgctxt "UObjectToolTips,KawaiiPhysicsSimpleWorldCollisionSettings"
 msgid "Shared Publisher が持つ Simple World Collision の収集設定。\nSimple World Collision gather settings owned by a Shared Publisher."
 msgstr "Shared Publisher が持つ Simple World Collision の収集設定。"
 
-#. Key:	Shared Publisher|Simple World Collision
+#. Key:	Shared Publisher > Simple World Collision
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSimpleWorldCollisionSettings:bEnabled [BoolProperty Category meta-data]
 #: /Script/KawaiiPhysics.KawaiiPhysicsSimpleWorldCollisionSettings:bEnabled [BoolProperty Category meta-data]
-msgctxt "UObjectCategory,Shared Publisher|Simple World Collision"
-msgid "Shared Publisher|Simple World Collision"
-msgstr "Shared Publisher|シンプルワールドコリジョン"
+msgctxt "UObjectCategory,Shared Publisher > Simple World Collision"
+msgid "Shared Publisher > Simple World Collision"
+msgstr "Shared Publisher > シンプルワールドコリジョン"
 
 #. Key:	KawaiiPhysicsSimpleWorldCollisionSettings:bEnabled
 #. SourceLocation:	/Script/KawaiiPhysics.KawaiiPhysicsSimpleWorldCollisionSettings:bEnabled [BoolProperty DisplayName meta-data]
@@ -7175,15 +7175,15 @@ msgid "Kawaii Physics"
 msgstr ""
 
 #. Key:	DeleteKawaiiCollision
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsEditMode.cpp(1109)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsEditMode.cpp(1109)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsEditMode.cpp(1110)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsEditMode.cpp(1110)
 msgctxt "KawaiiPhysicsEditMode,DeleteKawaiiCollision"
 msgid "Delete KawaiiPhysics Collision"
 msgstr ""
 
 #. Key:	PerAxisLimitForwardAxisMismatch
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsEditMode.cpp(1735)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsEditMode.cpp(1735)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsEditMode.cpp(1736)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsEditMode.cpp(1736)
 msgctxt "KawaiiPhysicsEditMode,PerAxisLimitForwardAxisMismatch"
 msgid "Per Axis Limit: {0} bone(s) are more than 45 degrees off Bone Forward Axis. X/Y/Z may not match the parent bone's local axes"
 msgstr "軸ごとの角度制限: {0} 本のボーンが Bone Forward Axis から45度以上ずれています。X/Y/Z が親ボーンのローカル軸と一致しない場合があります"
@@ -7462,57 +7462,57 @@ msgid "Z"
 msgstr ""
 
 #. Key:	FindTargetNodesWindowTitle
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(147)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(147)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(148)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(148)
 msgctxt "KawaiiPhysicsPresetDataAssetDetails,FindTargetNodesWindowTitle"
 msgid "Find Target Nodes: {0}"
 msgstr ""
 
 #. Key:	FindTargetNodesResult
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(150)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(150)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(151)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(151)
 msgctxt "KawaiiPhysicsPresetDataAssetDetails,FindTargetNodesResult"
 msgid "{0} nodes in {1} AnimBlueprints match TargetTags."
 msgstr ""
 
 #. Key:	ApplyToProjectDryRunWindowTitle
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(188)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(188)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(189)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(189)
 msgctxt "KawaiiPhysicsPresetDataAssetDetails,ApplyToProjectDryRunWindowTitle"
 msgid "Apply To Project (Dry Run): {0}"
 msgstr ""
 
 #. Key:	ApplyToProjectDryRunResult
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(191)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(191)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(192)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(192)
 msgctxt "KawaiiPhysicsPresetDataAssetDetails,ApplyToProjectDryRunResult"
 msgid "Dry run: {0} nodes matched, {1} differ from preset."
 msgstr ""
 
 #. Key:	KawaiiPhysicsPresetTargetTools
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(240)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(240)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(241)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(241)
 msgctxt "KawaiiPhysicsPresetDataAssetDetails,KawaiiPhysicsPresetTargetTools"
 msgid "KawaiiPhysicsPresetTargetTools"
 msgstr ""
 
 #. Key:	FindTargetNodesToolTip
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(255)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(255)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(256)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(256)
 msgctxt "KawaiiPhysicsPresetDataAssetDetails,FindTargetNodesToolTip"
 msgid "TargetTags に一致する KawaiiPhysics ノードをプロジェクト内の全 AnimBlueprint から検索し、結果をタブで一覧表示します（詳細は Output Log にも出力） / Searches all AnimBlueprints in the project for KawaiiPhysics nodes matching TargetTags and lists the results in a tab (details are also logged to the Output Log)."
 msgstr ""
 
 #. Key:	TargetTagsEmpty
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(64)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(64)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(65)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(65)
 msgctxt "KawaiiPhysicsPresetDataAssetDetails,TargetTagsEmpty"
 msgid "TargetTags is empty - no nodes will be targeted."
 msgstr ""
 
 #. Key:	FindTargetNodesProgress
-#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(81)
-#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(81)
+#. SourceLocation:	Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(82)
+#: Plugins/KawaiiPhysics/Source/KawaiiPhysicsEd/Private/KawaiiPhysicsPresetDataAssetDetails.cpp(82)
 msgctxt "KawaiiPhysicsPresetDataAssetDetails,FindTargetNodesProgress"
 msgid "Searching AnimBlueprints for KawaiiPhysics nodes..."
 msgstr ""
