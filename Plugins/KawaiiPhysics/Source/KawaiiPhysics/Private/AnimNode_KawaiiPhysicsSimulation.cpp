@@ -2089,6 +2089,52 @@ void FAnimNode_KawaiiPhysics::ApplyWorldSpaceTeleport(const FTransform& Componen
 	PreSkelCompTransformConsumeFraction = 1.0f;
 }
 
+bool FAnimNode_KawaiiPhysics::RecoverFromNonFiniteState()
+{
+	// 1つでも非有限なら和も非有限になるので、判定はボーンごとに1回で済む
+	const FKawaiiPhysicsModifyBone* InvalidBone = ModifyBones.FindByPredicate([](const FKawaiiPhysicsModifyBone& Bone)
+	{
+		return (Bone.Location + Bone.PrevLocation + Bone.PoseLocation +
+			Bone.PrevStepPoseOffset + Bone.LastStepPoseOffset).ContainsNaN();
+	});
+	if (!InvalidBone)
+	{
+		return false;
+	}
+
+#if !UE_BUILD_SHIPPING
+	KAWAII_LOG_NODE_WARNING_ONCE(bNonFiniteStateWarned, LogKawaiiPhysics,
+		TEXT("NaN or Inf got into the simulation (first at bone %s), so all bones restart from the current pose. Check the external forces, physics settings, component transform and input pose. This is logged once per node."),
+		*InvalidBone->BoneRef.BoneName.ToString());
+#endif
+
+	// NaN は同じステップ内で子・拘束相手・ダミーへ広がるため、一部だけ残さずノード全体を戻す
+	for (FKawaiiPhysicsModifyBone& Bone : ModifyBones)
+	{
+		// bridge の PoseLocation はステップ内の位置で上書きされているため、端点のポーズから求め直す
+		if (Bone.bBridgeDummy && ModifyBones.IsValidIndex(Bone.InterBoneRealParentIndex) &&
+			ModifyBones.IsValidIndex(Bone.InterBoneRealChildIndex))
+		{
+			Bone.PoseLocation = FMath::Lerp(ModifyBones[Bone.InterBoneRealParentIndex].PoseLocation,
+			                                ModifyBones[Bone.InterBoneRealChildIndex].PoseLocation, Bone.InterBoneAlpha);
+		}
+		Bone.Location = Bone.PoseLocation;
+		Bone.PrevLocation = Bone.PoseLocation;
+		Bone.OutputLocation = Bone.PoseLocation;
+		Bone.PrevPoseLocation = Bone.PoseLocation;
+		Bone.PrevPoseRotation = Bone.PoseRotation;
+		Bone.PrevStepPoseOffset = FVector::ZeroVector;
+		Bone.LastStepPoseOffset = FVector::ZeroVector;
+
+		// ポーズ自体が壊れていると、ここから作った拘束長や LOD でカルされたボーンのポーズにも残るため、次の評価で作り直す
+		bModifyBonesNeedsReinit |= Bone.PoseLocation.ContainsNaN();
+	}
+
+	// 繰り越し中の Component・基準ボーンの移動にも残り得るため、全量破棄する
+	PreSkelCompTransformConsumeFraction = 1.0f;
+	return true;
+}
+
 void FAnimNode_KawaiiPhysics::CaptureSubstepPoseOffsets()
 {
 	for (FKawaiiPhysicsModifyBone& Bone : ModifyBones)

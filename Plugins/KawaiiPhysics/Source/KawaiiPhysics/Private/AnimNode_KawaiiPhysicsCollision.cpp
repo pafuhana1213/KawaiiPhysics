@@ -1019,6 +1019,12 @@ void FAnimNode_KawaiiPhysics::AdjustByWorldCollision(FComponentSpacePoseContext&
 		ConvertSimulationSpaceLocation(Output, SimulationSpace, EKawaiiPhysicsSimulationSpace::WorldSpace,
 		                               Bone.Location);
 
+	// 非有限値で sweep すると物理側の ensure に掛かる（位置はステップ後の RecoverFromNonFiniteState で戻る）
+	if ((TraceStartLocationWS + TraceEndLocationWS).ContainsNaN() || !FMath::IsFinite(Bone.PhysicsSettings.Radius))
+	{
+		return;
+	}
+
 	if (bIgnoreSelfComponent)
 	{
 		// sphere sweep

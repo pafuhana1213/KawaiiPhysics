@@ -41,6 +41,11 @@ void FKawaiiPhysics_ExternalForce_Curve::PreApply(FAnimNode_KawaiiPhysics& Node,
 	InitMaxCurveTime();
 #endif
 
+	// 非有限な TimeScale が一度でも入ると Time は足し算では戻らないため、先頭からやり直す
+	if (!FMath::IsFinite(Time))
+	{
+		Time = 0.0f;
+	}
 	PrevTime = Time;
 
 	if (CurveEvaluateType == EExternalForceCurveEvaluateType::Single)
