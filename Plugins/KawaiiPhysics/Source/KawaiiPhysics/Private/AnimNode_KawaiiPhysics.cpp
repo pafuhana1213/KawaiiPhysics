@@ -944,8 +944,8 @@ void FAnimNode_KawaiiPhysics::EvaluateSkeletalControl_AnyThread(FComponentSpaceP
 		{
 			UpdateSharedCollisionRegistration();
 
-			// Target: 全Sourceのコリジョンをマージして取得
-			if (bUseSharedCollision && !bSharedCollisionSource && CachedSharedCollisionEntry.IsValid())
+			// Target: 全Sourceのコリジョンをマージして取得。Entryが無い間も呼び、破棄されたEntryの古い形状を配列に残さない
+			if (bUseSharedCollision && !bSharedCollisionSource)
 			{
 				UpdateSharedCollisionLimits(Output);
 			}
