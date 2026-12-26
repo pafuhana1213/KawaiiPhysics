@@ -84,6 +84,33 @@ namespace AnimNodeKawaiiPhysicsPrivate
 			}
 		}
 	}
+
+#if WITH_EDITOR
+	// 構築時に使った拘束（ノードの設定、アセットの設定、自動生成分の順に並ぶ）が、アセットの今の内容と違うか。
+	// 構築のたびに変わる番号や長さは比べない
+	static bool HasBoneConstraintsDataChangedSinceBuilt(const FAnimNode_KawaiiPhysics& Node)
+	{
+		const TArray<FModifyBoneConstraint>& Built = Node.MergedBoneConstraints;
+		const int32 DataStart = Node.BoneConstraints.Num();
+		const int32 DataEnd = DataStart + Node.BoneConstraintsData.Num();
+		if (Built.Num() < DataEnd || (Built.IsValidIndex(DataEnd) && !Built[DataEnd].bIsDummy))
+		{
+			return true;
+		}
+		for (int32 Index = DataStart; Index < DataEnd; ++Index)
+		{
+			const FModifyBoneConstraint& Old = Built[Index];
+			const FModifyBoneConstraint& New = Node.BoneConstraintsData[Index - DataStart];
+			if (Old.bIsDummy || !(Old.Bone1 == New.Bone1) || !(Old.Bone2 == New.Bone2) ||
+				Old.bOverrideCompliance != New.bOverrideCompliance || Old.ComplianceType != New.ComplianceType ||
+				Old.bExcludeFromSubdivision != New.bExcludeFromSubdivision)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+#endif
 } // namespace AnimNodeKawaiiPhysicsPrivate
 
 #if ENABLE_ANIM_DEBUG
@@ -786,6 +813,13 @@ void FAnimNode_KawaiiPhysics::EvaluateSkeletalControl_AnyThread(FComponentSpaceP
 		if (GUnrealEd && !GUnrealEd->IsPlayingSessionInEditor())
 		{
 			InitializeBoneReferences(BoneContainer);
+
+			// 拘束アセットの中身の編集は、次の評価でボーンを作り直して反映する
+			if (BoneConstraintsDataAsset && ModifyBones.Num() > 0 &&
+				AnimNodeKawaiiPhysicsPrivate::HasBoneConstraintsDataChangedSinceBuilt(*this))
+			{
+				RequestModifyBonesReinit();
+			}
 		}
 	}
 #endif
