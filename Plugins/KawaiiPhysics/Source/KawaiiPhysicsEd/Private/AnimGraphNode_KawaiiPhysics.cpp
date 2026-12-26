@@ -156,12 +156,14 @@ namespace AnimGraphNodeKawaiiPhysicsPrivate
 		}
 	}
 
-	bool IsAnimNodePropertyDifferent(const FAnimNode_KawaiiPhysics& Left,
-	                                 const FAnimNode_KawaiiPhysics& Right,
-	                                 const FName PropertyName)
+	// CopyNodeDataToPreviewNode が一律に写すプロパティか。実行時の値（Transient）と、個別の手順で写すものは除く
+	bool ShouldCopyPropertyToPreview(const FProperty& Property)
 	{
-		const FProperty* Property = FindFProperty<FProperty>(FAnimNode_KawaiiPhysics::StaticStruct(), PropertyName);
-		return Property && !Property->Identical_InContainer(&Left, &Right);
+		const FName PropertyName = Property.GetFName();
+		return Property.HasAnyPropertyFlags(CPF_Edit) && !Property.HasAnyPropertyFlags(CPF_Transient) &&
+			PropertyName != GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, ExternalForces) &&
+			PropertyName != GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, CustomExternalForces) &&
+			PropertyName != GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, bNeedWarmUp);
 	}
 
 	void FocusKawaiiPhysicsGraphNode(UEdGraphNode* GraphNode)
@@ -403,13 +405,13 @@ void UAnimGraphNode_KawaiiPhysics::PostEditChangeProperty(struct FPropertyChange
 	// 複製/貼り付け等でGuidが重複しうるため一意化する（EditModeのGuid削除が誤削除しないように）
 	EnsureUniqueCollisionGuids();
 
-	Node.ModifyBones.Empty();
-	ReconstructNode();
+	// ピンに関わる編集の ReconstructNode は親クラスが行う。ここで毎回呼ぶと、スライダー操作のたびに
+	// グラフ全体のウィジェットが作り直される（タイトルは親クラスの表示キャッシュ破棄で更新される）
 }
 
 void UAnimGraphNode_KawaiiPhysics::PostEditChangeChainProperty(FPropertyChangedChainEvent& PropertyChangedEvent)
 {
-	// 既定実装が PostEditChangeProperty（ReconstructNode 等）を呼ぶため先に通す
+	// 既定実装が PostEditChangeProperty を呼ぶため先に通す
 	Super::PostEditChangeChainProperty(PropertyChangedEvent);
 	PushProceduralWindEditToLiveInstance(PropertyChangedEvent);
 }
@@ -490,6 +492,8 @@ void UAnimGraphNode_KawaiiPhysics::PostLoad()
 
 	// v1.21.0 より前に保存されたデータは重複Guidを持つことがあるため、ロード時にも一意化する
 	EnsureUniqueCollisionGuids();
+
+	bLastCopiedNeedWarmUp = Node.bNeedWarmUp;
 }
 
 FEditorModeID UAnimGraphNode_KawaiiPhysics::GetEditorMode() const
@@ -523,90 +527,57 @@ void UAnimGraphNode_KawaiiPhysics::CopyNodeDataToPreviewNode(FAnimNode_Base* Ani
 	FAnimNode_KawaiiPhysics* KawaiiPhysics = static_cast<FAnimNode_KawaiiPhysics*>(AnimNode);
 
 	// pushing properties to preview instance, for live editing
-	// Default
-	KawaiiPhysics->RootBone = Node.RootBone;
-	KawaiiPhysics->ExcludeBones = Node.ExcludeBones;
-	KawaiiPhysics->AdditionalRootBones = Node.AdditionalRootBones;
-	KawaiiPhysics->TargetFramerate = Node.TargetFramerate;
-	KawaiiPhysics->TimeScale = Node.TimeScale;
-
-	// Physics Settings
-	KawaiiPhysics->PhysicsSettings = Node.PhysicsSettings;
-	KawaiiPhysics->DampingCurveData = Node.DampingCurveData;
-	KawaiiPhysics->WorldDampingLocationCurveData = Node.WorldDampingLocationCurveData;
-	KawaiiPhysics->WorldDampingRotationCurveData = Node.WorldDampingRotationCurveData;
-	KawaiiPhysics->StiffnessCurveData = Node.StiffnessCurveData;
-	KawaiiPhysics->RadiusCurveData = Node.RadiusCurveData;
-	KawaiiPhysics->LimitAngleCurveData = Node.LimitAngleCurveData;
-	KawaiiPhysics->bUpdatePhysicsSettingsInGame = Node.bUpdatePhysicsSettingsInGame;
-	KawaiiPhysics->PlanarConstraint = Node.PlanarConstraint;
-	KawaiiPhysics->ResetBoneTransformWhenBoneNotFound = Node.ResetBoneTransformWhenBoneNotFound;
-
-	// DummyBone
-	KawaiiPhysics->DummyBoneLength = Node.DummyBoneLength;
-	KawaiiPhysics->BoneSubdivisionCount = Node.BoneSubdivisionCount;
-	KawaiiPhysics->bBoneSubdivisionCollisionOnly = Node.bBoneSubdivisionCollisionOnly;
-	KawaiiPhysics->bBoneSubdivisionDensifyByRadius = Node.bBoneSubdivisionDensifyByRadius;
-	KawaiiPhysics->BoneConstraintSubdivisionCount = Node.BoneConstraintSubdivisionCount;
-	KawaiiPhysics->BoneConstraintSubdivisionFeedbackScale = Node.BoneConstraintSubdivisionFeedbackScale;
-	KawaiiPhysics->BoneForwardAxis = Node.BoneForwardAxis;
-
-	// Limits
-	KawaiiPhysics->SphericalLimits = Node.SphericalLimits;
-	KawaiiPhysics->CapsuleLimits = Node.CapsuleLimits;
-	KawaiiPhysics->TaperedCapsuleLimits = Node.TaperedCapsuleLimits;
-	KawaiiPhysics->BoxLimits = Node.BoxLimits;
-	KawaiiPhysics->PlanarLimits = Node.PlanarLimits;
-	KawaiiPhysics->LimitsDataAsset = Node.LimitsDataAsset;
-	KawaiiPhysics->PhysicsAssetForLimits = Node.PhysicsAssetForLimits;
-	KawaiiPhysics->MirrorDataTableForLimits = Node.MirrorDataTableForLimits;
-	KawaiiPhysics->bSkipMirroredBoneWithExistingCollision = Node.bSkipMirroredBoneWithExistingCollision;
-
-	// Shared Collision
-	if (KawaiiPhysics->bSharedCollisionSource != Node.bSharedCollisionSource ||
-		KawaiiPhysics->bUseSharedCollision != Node.bUseSharedCollision ||
-		KawaiiPhysics->SharedCollisionGroupTag != Node.SharedCollisionGroupTag)
+	const EKawaiiPhysicsSimulationSpace OldSimulationSpace = KawaiiPhysics->SimulationSpace;
+	const float OldRadius = KawaiiPhysics->PhysicsSettings.Radius;
+	for (TFieldIterator<FProperty> It(FAnimNode_KawaiiPhysics::StaticStruct(), EFieldIteratorFlags::ExcludeSuper); It; ++It)
 	{
-		KawaiiPhysics->RequestSharedCollisionReinit();
-	}
-	KawaiiPhysics->bSharedCollisionSource = Node.bSharedCollisionSource;
-	KawaiiPhysics->bUseSharedCollision = Node.bUseSharedCollision;
-	KawaiiPhysics->SharedCollisionGroupTag = Node.SharedCollisionGroupTag;
-
-	// シンプルワールドコリジョン
-	const FName SimpleWorldCollisionPreviewProperties[] =
-	{
-		GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, bUseSimpleWorldCollision),
-		GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, SimpleWorldCollisionSource),
-		GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, SimpleWorldCollisionSharedTag),
-	};
-	for (const FName PropertyName : SimpleWorldCollisionPreviewProperties)
-	{
-		if (UKawaiiPhysicsLibrary::DoesNodePropertyRequireSimpleWorldCollisionReinit(PropertyName) &&
-			AnimGraphNodeKawaiiPhysicsPrivate::IsAnimNodePropertyDifferent(*KawaiiPhysics, Node, PropertyName))
+		const FProperty& Property = **It;
+		const FName PropertyName = Property.GetFName();
+		// ピンとして表示中の値はピン側で決まり、Node の値は使われない（古いままのことがある）
+		if (!AnimGraphNodeKawaiiPhysicsPrivate::ShouldCopyPropertyToPreview(Property) ||
+			FindPin(PropertyName, EGPD_Input))
 		{
-			KawaiiPhysics->RequestSimpleWorldCollisionReinit();
-			break;
+			continue;
 		}
-	}
-	KawaiiPhysics->bUseSimpleWorldCollision = Node.bUseSimpleWorldCollision;
-	KawaiiPhysics->SimpleWorldCollisionGatherInterval = Node.SimpleWorldCollisionGatherInterval;
-	KawaiiPhysics->SimpleWorldCollisionObjectTypes = Node.SimpleWorldCollisionObjectTypes;
-	KawaiiPhysics->SimpleWorldCollisionConvexFallbackShape = Node.SimpleWorldCollisionConvexFallbackShape;
-	KawaiiPhysics->bOverrideSimpleWorldCollisionGatherRadius = Node.bOverrideSimpleWorldCollisionGatherRadius;
-	KawaiiPhysics->SimpleWorldCollisionGatherRadius = Node.SimpleWorldCollisionGatherRadius;
-	KawaiiPhysics->bSimpleWorldCollisionGroundCollision = Node.bSimpleWorldCollisionGroundCollision;
-	KawaiiPhysics->SimpleWorldCollisionSkeletalMeshCollision = Node.SimpleWorldCollisionSkeletalMeshCollision;
-	KawaiiPhysics->SimpleWorldCollisionSource = Node.SimpleWorldCollisionSource;
-	KawaiiPhysics->SimpleWorldCollisionSharedTag = Node.SimpleWorldCollisionSharedTag;
 
-	// ExternalForce
-	KawaiiPhysics->Gravity = Node.Gravity;
-	KawaiiPhysics->bUseLegacyGravity = Node.bUseLegacyGravity;
-	KawaiiPhysics->bUseDefaultGravityZProjectSetting = Node.bUseDefaultGravityZProjectSetting;
-	KawaiiPhysics->bUseWorldSpaceGravity = Node.bUseWorldSpaceGravity;
-	KawaiiPhysics->SimpleExternalForce = Node.SimpleExternalForce;
-	KawaiiPhysics->bUseWorldSpaceSimpleExternalForce = Node.bUseWorldSpaceSimpleExternalForce;
+		const void* NodeValue = Property.ContainerPtrToValuePtr<void>(&Node);
+		void* PreviewValue = Property.ContainerPtrToValuePtr<void>(KawaiiPhysics);
+		if (!UKawaiiPhysicsLibrary::AreNodePropertySettingsIdentical(&Property, PreviewValue, NodeValue))
+		{
+			// ボーンの作り直しなどは、実行時の設定変更と同じ規則で、変わったプロパティに必要な分だけ要求する
+			UKawaiiPhysicsLibrary::RequestNodeReinitForChangedProperty(*KawaiiPhysics, PropertyName);
+			if (PropertyName == GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, SimulationBaseBone) &&
+				OldSimulationSpace == EKawaiiPhysicsSimulationSpace::BaseBoneSpace)
+			{
+				// ボーンの位置は旧基準ボーン空間の値なので引き継げない
+				KawaiiPhysics->RequestModifyBonesReinit();
+			}
+		}
+		else if (PropertyName == GET_MEMBER_NAME_CHECKED(FAnimNode_KawaiiPhysics, SyncBones))
+		{
+			// 実行時に作った対象一覧を消さない
+			continue;
+		}
+		Property.CopyCompleteValue(PreviewValue, NodeValue);
+	}
+	// bridge ダミーの要否は構築時の Radius で決まる（ApplyPresetDataAssetToNode と同じ）
+	if (KawaiiPhysics->BoneConstraintSubdivisionCount > 0 &&
+		!FMath::IsNearlyEqual(OldRadius, KawaiiPhysics->PhysicsSettings.Radius))
+	{
+		KawaiiPhysics->RequestModifyBonesReinit();
+	}
+	// 写したボーン参照は番号が未解決。PIE 中は評価ごとの初期化も走らない
+	KawaiiPhysics->RequestBoneReferencesReinit();
+	// bUpdatePhysicsSettingsInGame が無効でも編集を反映する
+	KawaiiPhysics->RequestPhysicsSettingsRefresh();
+
+	// 実行時に消費されるフラグなので、設定が変わったときだけ写す（毎回写すと編集のたびに空回しが走る）
+	if (bLastCopiedNeedWarmUp != Node.bNeedWarmUp)
+	{
+		bLastCopiedNeedWarmUp = Node.bNeedWarmUp;
+		KawaiiPhysics->bNeedWarmUp = Node.bNeedWarmUp;
+	}
+
 	// ExternalForces は丸ごと代入すると FInstancedStruct が破棄→再構築され、ProceduralWind の
 	// RuntimeState（シミュレーション時刻・gust・Pending 要求）が失われる。形状（要素数と型）が
 	// 一致している間は既存メモリへの in-place コピーでプロパティのみ同期し、実行中状態を保持する
@@ -636,30 +607,6 @@ void UAnimGraphNode_KawaiiPhysics::CopyNodeDataToPreviewNode(FAnimNode_Base* Ani
 		KawaiiPhysics->ExternalForces = Node.ExternalForces;
 	}
 	KawaiiPhysics->CustomExternalForces = Node.CustomExternalForces;
-
-	// Wind
-	KawaiiPhysics->bEnableWind = Node.bEnableWind;
-	KawaiiPhysics->WindScale = Node.WindScale;
-	KawaiiPhysics->WindDirectionNoiseAngle = Node.WindDirectionNoiseAngle;
-	KawaiiPhysics->WindSampleMode = Node.WindSampleMode;
-
-	// BoneConstraint
-	KawaiiPhysics->BoneConstraintGlobalComplianceType = Node.BoneConstraintGlobalComplianceType;
-	KawaiiPhysics->BoneConstraintIterationCountBeforeCollision = Node.BoneConstraintIterationCountBeforeCollision;
-	KawaiiPhysics->BoneConstraintIterationCountAfterCollision = Node.BoneConstraintIterationCountAfterCollision;
-	KawaiiPhysics->bAutoAddChildDummyBoneConstraint = Node.bAutoAddChildDummyBoneConstraint;
-	KawaiiPhysics->BoneConstraints = Node.BoneConstraints;
-	KawaiiPhysics->BoneConstraintsDataAsset = Node.BoneConstraintsDataAsset;
-
-	// SimulationSpace
-	KawaiiPhysics->SimulationSpace = Node.SimulationSpace;
-	KawaiiPhysics->SimulationBaseBone = Node.SimulationBaseBone;
-
-	// SyncBone
-	KawaiiPhysics->SyncBones = Node.SyncBones;
-
-	// Reset for sync without compile
-	KawaiiPhysics->ModifyBones.Empty();
 }
 
 void UAnimGraphNode_KawaiiPhysics::CustomizeDetailTools(IDetailLayoutBuilder& DetailBuilder)

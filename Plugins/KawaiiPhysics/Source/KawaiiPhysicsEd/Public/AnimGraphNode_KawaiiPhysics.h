@@ -135,4 +135,7 @@ public:
 private:
 	/** Constructing FText strings can be costly, so we cache the node's title */
 	FNodeTitleTextTable CachedNodeTitles;
+
+	/** 最後にプレビューへ写した bNeedWarmUp。実行時に消費されるフラグなので、プレビュー側の値とは比べられない */
+	bool bLastCopiedNeedWarmUp = false;
 };
