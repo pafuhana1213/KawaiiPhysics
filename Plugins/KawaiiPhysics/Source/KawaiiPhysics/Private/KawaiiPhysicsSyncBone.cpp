@@ -37,6 +37,11 @@ void FKawaiiPhysicsSyncTarget::Apply(TArray<FKawaiiPhysicsModifyBone>& ModifyBon
 
 	// length rate 由来のスケールを並進に適用
 	const FVector ScaledTranslation = Translation * ScaleByLengthRateCurve;
+	if (ScaledTranslation.ContainsNaN())
+	{
+		// ポーズへ直接足すため、非有限な設定値で復帰先のポーズまで壊さない
+		return;
+	}
 
 #if WITH_EDITORONLY_DATA
 	TranslationBySyncBone = ScaledTranslation;

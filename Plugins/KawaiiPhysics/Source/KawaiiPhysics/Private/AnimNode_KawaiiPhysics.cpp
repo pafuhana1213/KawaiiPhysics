@@ -1016,6 +1016,8 @@ void FAnimNode_KawaiiPhysics::EvaluateSkeletalControl_AnyThread(FComponentSpaceP
 		SimulateModifyBones(Output, ComponentTransform);
 	}
 
+	const bool bRecoveredFromNonFinite = RecoverFromNonFiniteState();
+
 	// 次の PreUpdate（GameThread）で風を問い合わせる位置を保存する
 	StoreWindSamplePositions(Output);
 
@@ -1028,6 +1030,8 @@ void FAnimNode_KawaiiPhysics::EvaluateSkeletalControl_AnyThread(FComponentSpaceP
 		}
 	}
 
+	// 復帰したフレームは入力ポーズをそのまま通す（Component の変換が壊れていても NaN を出力しない）
+	if (!bRecoveredFromNonFinite)
 	{
 		KAWAIIPHYSICS_SCOPE_TIMING_WITH_STAT(ApplySimulateResult);
 		ApplySimulateResult(Output, BoneContainer, OutBoneTransforms);

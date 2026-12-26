@@ -1139,6 +1139,8 @@ private:
 	bool bAngleLimitForwardAxisWarned = false;
 	// TimeScale が MaxSubsteps を超えて時間を捨てた警告をノードごと1回だけ出すためのガード / Guard to log the TimeScale dropped-time warning once per node
 	bool bTimeScaleDroppedTimeWarned = false;
+	// 非有限値からの復帰警告をノードごと1回だけ出すためのガード / Guard to log the non-finite recovery warning once per node
+	bool bNonFiniteStateWarned = false;
 #endif
 
 	// PIE caches only skeleton-derived mirror tables. Immutable snapshots are safe across copied nodes.
@@ -2173,6 +2175,12 @@ protected:
 	 * Moves the current chain and output interpolation state on a WorldSpace teleport.
 	 */
 	void ApplyWorldSpaceTeleport(const FTransform& ComponentTransform);
+
+	/**
+	 * フレームをまたぐボーン状態に NaN / Inf が入っていたら、全ボーンを現在のポーズから再開させる。復帰したら true を返す。
+	 * Restarts every bone from the current pose if the state kept across frames holds NaN or Inf. Returns true if it did.
+	 */
+	bool RecoverFromNonFiniteState();
 
 	/**
 	 * Applies the simulation results to the bone transforms.
