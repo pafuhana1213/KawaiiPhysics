@@ -48,6 +48,11 @@ public class KawaiiPhysicsEd : ModuleRules
 
 		if(Target.Version.MajorVersion >= 5)
 		{
+			if (Target.Version.MajorVersion > 5 || Target.Version.MinorVersion >= 7)
+			{
+				PrivateDependencyModuleNames.AddRange(new[] { "AnimationBlueprintEditor", "GraphEditor" });
+			}
+
 			PrivateDependencyModuleNames.Add("EditorFramework");
 			// AnimationEditMode was split into its own module starting from 5.1
 			if (Target.Version.MajorVersion > 5 || Target.Version.MinorVersion >= 1)

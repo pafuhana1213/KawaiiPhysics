@@ -46,6 +46,11 @@
 #include "Widgets/Layout/SUniformGridPanel.h"
 #include "Widgets/Layout/SSeparator.h"
 
+#if !UE_VERSION_OLDER_THAN(5, 7, 0)
+#include "AnimationNodes/SAnimationGraphNode.h"
+#include "Widgets/Layout/SBox.h"
+#endif
+
 #if !UE_VERSION_OLDER_THAN(5, 6, 0)
 #include "Animation/AnimInstance.h"
 #endif
@@ -56,6 +61,41 @@
 
 namespace AnimGraphNodeKawaiiPhysicsPrivate
 {
+#if !UE_VERSION_OLDER_THAN(5, 7, 0)
+	class SKawaiiPhysicsGraphNode final : public SAnimationGraphNode
+	{
+	protected:
+		virtual void CreateBelowPinControls(TSharedPtr<SVerticalBox> MainBox) override
+		{
+			auto* AnimNode = CastChecked<UAnimGraphNode_Base>(GraphNode);
+			TArray<TPair<FName, FName>> Bindings;
+			AnimNode->GetBoundFunctionsInfo(Bindings);
+			if (!Bindings.IsEmpty())
+			{
+				SAnimationGraphNode::CreateBelowPinControls(MainBox);
+				return;
+			}
+
+			// The default function widget builds a property tree for the entire physics node
+			// even when it has no functions to display. Keep the editable tag without that cost.
+			MainBox->InsertSlot(FMath::Max(0, MainBox->NumSlots() - TagAndFunctionsSlotReverseIndex))
+			.AutoHeight()
+			.Padding(4.0f, 6.0f, 4.0f, 2.0f) // Include the empty function row's vertical padding.
+			.HAlign(HAlign_Right)
+			[
+				SNew(SBox)
+				.IsEnabled_Lambda([this]() { return IsNodeEditable(); })
+				[
+					CreateNodeTagWidget(AnimNode, MakeAttributeLambda([this]()
+					{
+						return GetCurrentLOD() <= EGraphRenderingLOD::LowDetail;
+					}))
+				]
+			];
+		}
+	};
+#endif
+
 	const TCHAR* const CategoryFilterConfigSection = TEXT("KawaiiPhysicsEd");
 	const TCHAR* const CategoryFilterConfigKey = TEXT("NodeDetailsCategoryFilter");
 
@@ -324,6 +364,15 @@ namespace AnimGraphNodeKawaiiPhysicsPrivate
 UAnimGraphNode_KawaiiPhysics::UAnimGraphNode_KawaiiPhysics(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
+}
+
+TSharedPtr<SGraphNode> UAnimGraphNode_KawaiiPhysics::CreateVisualWidget()
+{
+#if !UE_VERSION_OLDER_THAN(5, 7, 0)
+	return SNew(AnimGraphNodeKawaiiPhysicsPrivate::SKawaiiPhysicsGraphNode, this);
+#else
+	return Super::CreateVisualWidget();
+#endif
 }
 
 FText UAnimGraphNode_KawaiiPhysics::GetControllerDescription() const

@@ -21,6 +21,7 @@ class UAnimGraphNode_KawaiiPhysics : public UAnimGraphNode_SkeletalControlBase
 	FAnimNode_KawaiiPhysics Node;
 
 	virtual FText GetNodeTitle(ENodeTitleType::Type TitleType) const override;
+	virtual TSharedPtr<SGraphNode> CreateVisualWidget() override;
 
 	/** ノード右クリックメニューにKawaii Physics専用項目（Apply Preset / Check Preset Diff）を追加します / Adds Kawaii Physics specific entries (Apply Preset / Check Preset Diff) to the node's right-click context menu. */
 	virtual void GetNodeContextMenuActions(UToolMenu* Menu, UGraphNodeContextMenuContext* Context) const override;
