@@ -64,62 +64,67 @@ It allows you to easily and cutely animate things that sway, such as hair, skirt
   </tr>
 </table>
 
-- Drives your sway bones from the character's animation and movement
-- Just drop a single `KawaiiPhysics` node into your AnimGraph and you're set
-- Supports sphere, capsule, and plane collisions, all adjustable right in the viewport
-- Change the color, opacity, and outline of each collision type in the viewport from Editor Preferences
-- Keeps bone lengths fixed, so bones never stretch or collapse even if the simulation breaks down
-- Uses a simple, PhysX-free algorithm, so it stays light at runtime
-- Apply not just wind and gravity, but also custom forces for artistic effect
-- Save and reuse your settings through `DataAsset` and `PhysicsAsset`
-- Limit the bending angle with a cone, or per local axis of the parent bone to build hinges and one-way bends (Per Axis)
-- Constrain the distance between bones to keep skirts from clipping through the legs (BoneConstraint)
-- Sync animation-driven bones (e.g. legs) into the simulation so cloth follows the body and avoids penetration (SyncBone)
-- Drive parameters and external forces at runtime from Blueprint or C++
-- Collide with world geometry without per-bone traces (Simple World Collision), and share collision and wind across nodes and components (Shared Publisher, experimental)
-- Add natural, time-varying wind with Procedural Wind, and preview and tune it in the Wind Scope window
-- Temporarily scale physics settings from Blueprint, AnimNotify or a Sequencer track (Physics Settings Multiplier), and run a node's physics slower or faster than world time (TimeScale)
-- Save node settings as presets and apply them by tag, from the editor or from Blueprint / Python scripts
-- For other recent features, see the [Changelog (KawaiiPhysics Portal)](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs/changelog)
+### Core & Performance
+
+- Drop a single `KawaiiPhysics` node into your AnimGraph to drive sway bones from animation and character movement
+- Uses a lightweight, PhysX-free algorithm that preserves bone lengths, so bones won't stretch or collapse even if the simulation breaks down
+- Limit bending with a cone, or per local axis of the parent bone (`Per Axis`) for hinges and one-way bends
+
+### Collision & Anti-Penetration
+
+- Supports sphere, capsule, tapered capsule, box, and plane collisions editable directly in the viewport
+- Prevent skirts and cloth from clipping through the body with `BoneConstraint` and `SyncBone`
+- Collide with level geometry without per-bone traces via `Simple World Collision`
+
+### Forces & Runtime Control
+
+- Combine gravity and wind with custom external forces and time-varying `Procedural Wind`
+- Control parameters, external forces, temporary settings multipliers, and per-node speed (`TimeScale`) at runtime from Blueprint, C++, AnimNotify, or Sequencer
+
+### Workflow & Reuse
+
+- Reuse parameters and collision limits via `DataAsset`, `PhysicsAsset`, and tag-based presets
+- Share collision limits and wind across nodes and components (`Shared Publisher`, Experimental)
+
+See the [Official Documentation](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs) and [Changelog](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs/changelog) for full details on each feature.
 
 ### Reference Material
 
-I referred to the following material while implementing the physics behavior:
+The physics algorithm was inspired by:
 - [Next Idolmaster Graphics & Animation Programming Preview](https://cedil.cesa.or.jp/cedil_sessions/view/416)
 
 ## Getting Started
 
 ### 1. Download
 
-If you do not have a C++ build environment, please download the plugin from the following links:
+If you don't have a C++ build environment, download a prebuilt release from one of the following:
 
 - **[GitHub Releases](https://github.com/pafuhana1213/KawaiiPhysics/releases/)**
-- **[FAB](https://www.fab.com/ja/listings/f870c07e-0a02-4a78-a888-e52a22794572)** (Same content as the GitHub version)
-- **[Booth](https://pafuhana1213.booth.pm/items/5943534)** (Follow the store to receive update notifications)
+- **[FAB](https://www.fab.com/ja/listings/f870c07e-0a02-4a78-a888-e52a22794572)** (same content as GitHub)
+- **[Booth](https://pafuhana1213.booth.pm/items/5943534)** (follow the store for update notifications)
 
 ### 2. Supported Versions
 
 - **Unreal Engine 5.3 ~ 5.9**
-- UE4.27: [v1.11.1](https://github.com/pafuhana1213/KawaiiPhysics/releases/tag/20230830-v1.11.1)
+- UE 4.27: [v1.11.1](https://github.com/pafuhana1213/KawaiiPhysics/releases/tag/20230830-v1.11.1)
 
-### 3. Installation
+### 3. Setup & Usage
 
-1. Create a `Plugins` folder in the root of your project.
-2. Copy the downloaded `KawaiiPhysics` folder to the `Plugins` folder.
+Copy the `KawaiiPhysics` folder into your project's `Plugins` folder, then add a `KawaiiPhysics` node in your Animation Blueprint's AnimGraph.
 
-### 4. How to Use
+- [Installation Guide](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs/getting-started/installation)
+- [Quick Start](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs/getting-started/quick-start)
+- [Parameter Reference](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs/parameters/physics)
 
-- Add and use the `KawaiiPhysics` node in the AnimGraph of the Animation Blueprint.
-- For detailed parameter settings, please refer to the [documentation](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs/parameters/physics).
-
-> **Note:** An error may occur when packaging a project that only uses Blueprints. In that case, please convert it to a C++ project or refer to [this article](https://papersloth.hatenablog.com/entry/2024/02/14/201629).
+> [!NOTE]
+> Packaging a Blueprint-only project may fail with an error. If this happens, convert it to a C++ project or refer to [this article](https://papersloth.hatenablog.com/entry/2024/02/14/201629) (Japanese).
 
 ## Documentation & Community
 
 - **[Portal](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs)**: Official documentation (latest)
-- **[Wiki](https://github.com/pafuhana1213/KawaiiPhysics/wiki)**: Legacy documentation (the latest information has moved to the Portal)
+- **[Wiki](https://github.com/pafuhana1213/KawaiiPhysics/wiki)**: Legacy documentation (latest info has moved to the Portal)
 - **[DeepWiki](https://deepwiki.com/pafuhana1213/KawaiiPhysics)**: AI-generated documentation
-- **[Discussions](https://github.com/pafuhana1213/KawaiiPhysics/discussions)**: For questions, requests, and general chat
+- **[Discussions](https://github.com/pafuhana1213/KawaiiPhysics/discussions)**: Questions, feature requests, and general chat
 - **[Issues](https://github.com/pafuhana1213/KawaiiPhysics/issues)**: Bug reports
 
 ## Tutorials & Articles
@@ -132,9 +137,8 @@ If you do not have a C++ build environment, please download the plugin from the 
 ### Unofficial (Thank you!)
 
 - [How To Setup Kawaii Physics in Unreal Engine 5](https://dev.epicgames.com/community/learning/tutorials/d1Z9/unreal-engine-how-to-setup-kawaii-physics-in-unreal)
-
 - [The Hidden Physics “Engine” Behind Unreal's Most Stylish Games ...](https://www.youtube.com/watch?v=9ThmoMHnHhw)
-- In Japanese
+- In Japanese:
   - [A Complete Beginner's Guide to Increasing a Female Character's Kawaii with KawaiiPhysics](https://qiita.com/YuukiOgino/items/7f3198a90dab43019f26)
   - [Swaying Objects and Control Rig: A Case Study in Virtual Live Using UE](https://www.docswell.com/s/indieusgames/K4Q2XJ-2024-06-14-175045)
   - [【UE】Swaying Object Settings (Kawaii Physics)](https://techblog.sumelagi.co.jp/unrealengine/147/)
@@ -143,45 +147,67 @@ If you do not have a C++ build environment, please download the plugin from the 
 
 ## Sample
 
-<img src="https://github.com/user-attachments/assets/0d866ad2-f803-400b-bd23-2d46ab17b8ae" alt="sample2" width="640px">
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/damping.mp4">
+        <img src="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/damping.jpg" alt="Damping" width="400">
+      </a><br>
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/damping.mp4">▶ Damping (02_PhysicsSettings)</a>
+    </td>
+    <td align="center">
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/simple-world-collision.mp4">
+        <img src="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/simple-world-collision.jpg" alt="Simple World Collision" width="400">
+      </a><br>
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/simple-world-collision.mp4">▶ Simple World Collision (03_Collision)</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/procedural-wind-components.mp4">
+        <img src="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/procedural-wind-components.jpg" alt="Procedural Wind" width="400">
+      </a><br>
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/procedural-wind-components.mp4">▶ Procedural Wind (04_Forces)</a>
+    </td>
+    <td align="center">
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/sync-bone.mp4">
+        <img src="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/sync-bone.jpg" alt="SyncBone" width="400">
+      </a><br>
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/sync-bone.mp4">▶ SyncBone (05_Advanced)</a>
+    </td>
+  </tr>
+</table>
 
-The sample project on GitHub includes a sample level and characters.
-- **Engine Version**: UE 5.8
-- **Feature Samples**: `Content/KawaiiPhysicsSample/Examples/` has one level per topic. Each exhibit shows a single feature with its own AnimBlueprint, step by step. `Content/KawaiiPhysicsSample/L_KPS_AllExamples` loads every topic level side by side so you can browse all features in one place. In Play In Editor, press Z / X to jump to the previous / next exhibit in the current topic and PageUp / PageDown to jump to the previous / next topic. Press H to open the documentation page for the current exhibit on the [KawaiiPhysics Portal](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs). Press B to open the AnimBlueprint used by that exhibit in the editor. In the editor, the **Open Docs** and **Open AnimBP** buttons in the Details panel of each sign actor do the same. The descriptions on the signs follow the current language: Japanese when it is Japanese, English otherwise.
-  - `01_BoneChain` (RootBone / DummyBoneLength / ExcludeBones / AdditionalRootBones / multiple nodes and tags)
-  - `02_PhysicsSettings` (Damping / Stiffness / WorldDamping / LimitAngle / curves / teleport thresholds / warm-up / SkelCompMoveScale / Per Axis LimitAngle / TimeScale)
-  - `03_Collision` (sphere / capsule / tapered capsule / box / planar / LimitsDataAsset / PhysicsAsset / world collision / Simple World Collision: automatic level collision, gathered shapes, skeletal mesh collision modes, gather radius)
-  - `04_Forces` (gravity / simple external force / external force presets / AnimNotify / external force space / force rate by bone length / character gravity / wind: WindDirectionalSource, ProceduralWind components, wind preset DataAsset, trigger gust AnimNotify, Shared Publisher)
-  - `05_Advanced` (bone constraints / bone subdivision / SyncBone / presets / shared collision)
-  - `06_RuntimeControl` (alpha, physics settings multiplier and wind gusts from Blueprint / settings multiplier AnimNotifyState / Sequencer track / post process AnimBlueprint for Sequencer / AnimNode function / external force volume)
-  - `07_Showcase` (a complete setup on the TA-style Kano Saginomiya character, part by part)
-- **Characters Used**:
-  - **Gray-chan** (rarihoma)
-  - **TA-style Kano Saginomiya**: Provided by [TA Co., Ltd.](https://xta.co.jp/)
-    - Copyright (c) 2025 TA Co., Ltd. All rights reserved
-    - Terms of Use: https://uzurig.com/ja/terms_of_use_jp/
+*Click any thumbnail to play the video.*
+
+This repository includes a sample project (**UE 5.8**) with feature-by-feature examples (`L_KPS_AllExamples` and `Examples/`) and full character setups. For how to open the project, the full list of sample levels, and PIE controls, see the documentation:
+
+- [Sample Project Guide](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs/getting-started/sample-project)
+- [Feature Samples & Controls](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs/getting-started/feature-samples)
+
+### Sample Characters
+
+- **Gray-chan** (rarihoma)
+- **TA-style Kano Saginomiya**: Provided by [TA Co., Ltd.](https://xta.co.jp/)
+  - Copyright (c) 2025 TA Co., Ltd. All rights reserved
+  - Terms of Use: https://uzurig.com/ja/terms_of_use_jp/
 
 ### MCP (Experimental)
 
-The sample project enables UE 5.8's experimental **Unreal MCP** plugin, so MCP clients can operate the editor. Kawaii Physics bundles its own toolset (`KawaiiPhysicsToolset`) that covers authoring (adding and editing KawaiiPhysics and Shared Publisher nodes, collision limits and external forces), presets and audits, verification in Play In Editor (runtime node info, bone and collision checks, bone and penetration samplers, temporary settings multipliers and wind gusts), and skirt check-and-tune helpers (ring bone constraints, radius by depth, motion recording and analysis).
+The sample project enables UE 5.8's experimental **Unreal MCP** plugin so MCP clients can operate the editor. Kawaii Physics bundles a dedicated toolset (`KawaiiPhysicsToolset`) and an Agent Skill (`KawaiiPhysicsSetupSkill`) for authoring, auditing, PIE verification, and skirt tuning.
 
-1. Start the MCP server with either of the following:
-   - Run the console command `ModelContextProtocol.StartServer` (starts immediately)
-   - Enable **Auto Start Server** under **Editor Preferences > General > Model Context Protocol** (applies from the next launch; saved per user)
-2. Connect your MCP client to `http://127.0.0.1:8000/mcp`. The `.mcp.json` in the project root already contains this setting.
-
-The toolset also registers an Agent Skill (`KawaiiPhysicsSetupSkill`) with tips for setting up, tuning and verifying KawaiiPhysics nodes through MCP.
-
-The server lets clients control the editor. Start it only when you need it.
+For setup instructions and available tools, see the [MCP documentation (KawaiiPhysics Portal)](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/docs/api/mcp).
 
 ## Showcase
 
 Kawaii Physics is used in many projects!
+
 - **[Showcase List](https://pafuhana1213.github.io/KawaiiPhysics-Portal/en/adoption)**
 - Please share your work with us [here](https://github.com/pafuhana1213/KawaiiPhysics/discussions/65)!
-- When sharing your work on Twitter/X, please use the hashtag **[#KawaiiPhysics](https://twitter.com/search?q=%23kawaiiphysics&src=typed_query&f=live)**!
+- When sharing your work on X (Twitter), feel free to use the hashtag **[#KawaiiPhysics](https://twitter.com/search?q=%23kawaiiphysics&src=typed_query&f=live)**!
 
 ## Related Tools
+
 - [A tool to convert VRM SpringBone to KawaiiPhysics](https://yumetengu.booth.pm/items/7943387)
 
 ## License
