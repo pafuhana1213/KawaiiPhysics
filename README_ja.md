@@ -63,61 +63,69 @@ Kawaii Physicsは、Unreal Engine向けのシンプルな疑似物理プラグ�
   </tr>
 </table>
 
-- アニメーションやキャラクターの動きに合わせて、揺れものを物理制御します
-- AnimGraphに`KawaiiPhysics`ノードをひとつ追加するだけで使えます
-- 球・カプセル・平面のコリジョンに対応。ビューポート上で直感的に調整できます
-- ビューポートでのコリジョンの色・不透明度・境界線は、Editor Preferences でコリジョンの種類ごとに変更できます
-- 骨の長さを保つので、計算が破綻してもボーンが伸び縮みしません
-- PhysXに頼らないシンプルな計算なので、動作が軽いのが特長です
-- 風や重力に加えて、演出目的の外力も加えられます
-- `DataAsset`や`PhysicsAsset`にパラメータを保存して使い回せます
-- 曲がる角度は円錐で制限できるほか、親ボーンのローカル軸ごとに制限してヒンジや片側だけの曲げも作れます（Per Axis）
-- ボーン間の距離制約で、スカートの裾が足を貫通するのを抑えられます（BoneConstraint)
-- アニメ制御下のボーン（足など）の動きを揺れものに同期させ、追従や貫通対策ができます（SyncBone）
-- Blueprint・C++から、実行中にパラメータや外力を動的に制御できます
-- ボーンごとのトレースなしで周囲のコリジョンと当たり判定ができ（Simple World Collision）、コリジョンや風を複数のノード・コンポーネントで共有できます（Shared Publisher、Experimental）
-- 時間で変化する自然な風を Procedural Wind で加えられ、Wind Scope ウィンドウで確認・調整できます
-- Blueprint・AnimNotify・Sequencer トラックから物理設定を一時的に倍率で変えられ（Physics Settings Multiplier）、ノードの物理だけをスローや倍速にできます（TimeScale）
-- ノードの設定をプリセットとして保存し、タグで対象を選んで適用できます（エディタ・Blueprint / Python スクリプト）
-- その他の最新機能は [更新履歴（KawaiiPhysics Portal）](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs/changelog) を参照
+### 基本・パフォーマンス
+
+- AnimGraphに`KawaiiPhysics`ノードをひとつ追加するだけで、アニメーションやキャラクターの動きに合わせて揺れものを制御できます
+- PhysXに頼らない軽量な計算で動作し、ボーンの長さを保つため計算が破綻しても伸び縮みしません
+- 曲げ角度を円錐や親ボーンのローカル軸ごと（`Per Axis`）に制限でき、ヒンジや片側のみの曲げも表現できます
+
+### コリジョン・貫通対策
+
+- 球・カプセル・テーパードカプセル・箱・平面のコリジョンに対応し、ビューポート上で直感的に調整できます
+- `BoneConstraint`や`SyncBone`により、スカートなどの突き抜けを抑えられます
+- `Simple World Collision`により、ボーンごとのトレースなしで周囲のレベル形状と衝突させられます
+
+### 外力・風・ランタイム制御
+
+- 風や重力に加え、演出用のカスタム外力や時間変化する自然な風（`Procedural Wind`）を適用できます
+- Blueprint・C++・AnimNotify・Sequencerから、パラメータや外力、設定倍率、ノード単位の速度（`TimeScale`）を実行時に制御できます
+
+### 再利用・ワークフロー
+
+- `DataAsset`や`PhysicsAsset`、タグ指定のプリセットで設定を使い回せます
+- コリジョンや風を複数のノード・コンポーネント間で共有できます（`Shared Publisher`、Experimental）
+
+各機能の詳細や最新機能は[公式ドキュメント](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs)および[更新履歴](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs/changelog)をご覧ください。
 
 ### 参考資料
+
 物理挙動を実装するにあたって、以下の資料を参考にしました。
+
 - [次期アイドルマスター グラフィクス＆アニメーション プログラミング プレビュー](https://cedil.cesa.or.jp/cedil_sessions/view/416)
 
 ## 導入方法
 
 ### 1. ダウンロード
 
-C++ビルド環境がない方は、以下のリンクからプラグインをダウンロードしてください。
+C++ビルド環境がない場合は、以下のいずれかからビルド済みのプラグインをダウンロードしてください。
+
 - **[GitHub Releases](https://github.com/pafuhana1213/KawaiiPhysics/releases/)**
-- **[FAB](https://www.fab.com/ja/listings/f870c07e-0a02-4a78-a888-e52a22794572)** (内容はGitHub版と同じです）
-- **[Booth](https://pafuhana1213.booth.pm/items/5943534)** (ストアをフォローすると更新通知が届きます)
+- **[FAB](https://www.fab.com/ja/listings/f870c07e-0a02-4a78-a888-e52a22794572)**（内容はGitHub版と同じです）
+- **[Booth](https://pafuhana1213.booth.pm/items/5943534)**（ストアをフォローすると更新通知が届きます）
 
 ### 2. 対応バージョン
 
 - **UE 5.3 ~ 5.9**
-- UE4.27: [v1.11.1](https://github.com/pafuhana1213/KawaiiPhysics/releases/tag/20230830-v1.11.1)
+- UE 4.27：[v1.11.1](https://github.com/pafuhana1213/KawaiiPhysics/releases/tag/20230830-v1.11.1)
 
-### 3. インストール
+### 3. インストール・使い方
 
-1. プロジェクトのルートに `Plugins` フォルダを作成します。
-2. ダウンロードした `KawaiiPhysics` フォルダを `Plugins` フォルダにコピーします。
+ダウンロードした`KawaiiPhysics`フォルダをプロジェクトの`Plugins`フォルダへコピーし、Animation BlueprintのAnimGraphに`KawaiiPhysics`ノードを追加して利用します。
 
-### 4. 使い方
+- [インストール手順](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs/getting-started/installation)
+- [クイックスタート](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs/getting-started/quick-start)
+- [パラメータ解説](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs/parameters/physics)
 
-- Animation BlueprintのAnimGraphで `KawaiiPhysics` ノードを追加して利用します。
-- 詳細なパラメータ設定については、[ドキュメント](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs/parameters/physics)を参照してください。
-
-> **Note:** Blueprintのみのプロジェクトでパッケージ化する際にエラーが出る場合があります。その際は、C++プロジェクトに変換するか、[こちらの記事](https://papersloth.hatenablog.com/entry/2024/02/14/201629)を参考にしてください。
+> [!NOTE]
+> Blueprintのみのプロジェクトでパッケージ化するとエラーが出る場合があります。その際はC++プロジェクトに変換するか、[こちらの記事](https://papersloth.hatenablog.com/entry/2024/02/14/201629)を参考にしてください。
 
 ## ドキュメント＆コミュニティ
 
-- **[Portal](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs)**: 公式ドキュメント（最新）
-- **[Wiki](https://github.com/pafuhana1213/KawaiiPhysics/wiki)**: 旧ドキュメント（最新情報はポータルへ移動しました）
-- **[DeepWiki](https://deepwiki.com/pafuhana1213/KawaiiPhysics)**: AIによる自動生成ドキュメント
-- **[Discussions](https://github.com/pafuhana1213/KawaiiPhysics/discussions)**: 質問、要望、雑談などはこちらへ
-- **[Issues](https://github.com/pafuhana1213/KawaiiPhysics/issues)**: 不具合報告
+- **[Portal](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs)**：公式ドキュメント（最新）
+- **[Wiki](https://github.com/pafuhana1213/KawaiiPhysics/wiki)**：旧ドキュメント（最新情報はポータルへ移行しました）
+- **[DeepWiki](https://deepwiki.com/pafuhana1213/KawaiiPhysics)**：AIによる自動生成ドキュメント
+- **[Discussions](https://github.com/pafuhana1213/KawaiiPhysics/discussions)**：質問・要望・雑談など
+- **[Issues](https://github.com/pafuhana1213/KawaiiPhysics/issues)**：不具合報告
 
 ## 解説記事・動画
 
@@ -126,7 +134,7 @@ C++ビルド環境がない方は、以下のリンクからプラグインを�
 - [揺れ骨用自作AnimNode「Kawaii Physics」の内部実装解説的なもの その1](http://pafuhana1213.hatenablog.com/entry/2019/07/26/171046)
 - [#ControlRig を使ったスカートの突き抜け対策と#KawaiiPhysics を併用してみるテスト](https://twitter.com/pafuhana1213/status/1300454762542817280)
 
-### 非公式 (ありがとうございます！)
+### 非公式（ありがとうございます！）
 
 - [揺れモノ超ド素人がKawaiiPhysicsを使って、感覚を頼りに女性キャラクターモデルのKawaiiを増す方法まとめ](https://qiita.com/YuukiOgino/items/7f3198a90dab43019f26)
 - [揺れものとコントロールリグ UEを使用したバーチャルライブでの実例](https://www.docswell.com/s/indieusgames/K4Q2XJ-2024-06-14-175045)
@@ -138,45 +146,67 @@ C++ビルド環境がない方は、以下のリンクからプラグインを�
 
 ## サンプル
 
-<img src="https://github.com/user-attachments/assets/0d866ad2-f803-400b-bd23-2d46ab17b8ae" alt="sample2" width="640px">
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/damping.mp4">
+        <img src="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/damping.jpg" alt="Damping" width="400">
+      </a><br>
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/damping.mp4">▶ Damping（02_PhysicsSettings）</a>
+    </td>
+    <td align="center">
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/simple-world-collision.mp4">
+        <img src="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/simple-world-collision.jpg" alt="Simple World Collision" width="400">
+      </a><br>
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/simple-world-collision.mp4">▶ Simple World Collision（03_Collision）</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/procedural-wind-components.mp4">
+        <img src="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/procedural-wind-components.jpg" alt="Procedural Wind" width="400">
+      </a><br>
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/procedural-wind-components.mp4">▶ Procedural Wind（04_Forces）</a>
+    </td>
+    <td align="center">
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/sync-bone.mp4">
+        <img src="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/sync-bone.jpg" alt="SyncBone" width="400">
+      </a><br>
+      <a href="https://pafuhana1213.github.io/KawaiiPhysics-Portal/video/sample/sync-bone.mp4">▶ SyncBone（05_Advanced）</a>
+    </td>
+  </tr>
+</table>
 
-プロジェクト内にサンプルレベルとキャラクターが含まれています。
-- **エンジンバージョン**: UE 5.8
-- **機能別サンプル**: `Content/KawaiiPhysicsSample/Examples/` にテーマごとのレベルがあります。各展示は 1 つの機能だけを専用の AnimBlueprint で紹介し、段階的に学べるようにしています。`Content/KawaiiPhysicsSample/L_KPS_AllExamples` ではテーマごとのレベルをすべて並べて読み込み、全機能を 1 か所で見て回れます。PIE 中は Z / X で同じテーマ内の前 / 次の展示へ、PageUp / PageDown で前 / 次のテーマへジャンプできます。H で、いま見ている展示の説明ページを [KawaiiPhysics Portal](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs) で開きます。B では、その展示で使っている AnimBlueprint をエディタで開きます。エディタでは看板アクタの Details にある **Open Docs** / **Open AnimBP** ボタンからも開けます。看板の説明文は現在の言語に合わせて切り替わります（日本語のときは日本語、それ以外は英語）。
-  - `01_BoneChain`（RootBone / DummyBoneLength / ExcludeBones / AdditionalRootBones / 複数ノードとタグ）
-  - `02_PhysicsSettings`（Damping / Stiffness / WorldDamping / LimitAngle / カーブ / テレポートしきい値 / ウォームアップ / SkelCompMoveScale / Per Axis LimitAngle / TimeScale）
-  - `03_Collision`（球 / カプセル / テーパードカプセル / 箱 / 平面 / LimitsDataAsset / PhysicsAsset / ワールドコリジョン / Simple World Collision: レベルのコリジョンの自動収集・対応形状・スケルタルメッシュとの当たり・収集半径）
-  - `04_Forces`（重力 / SimpleExternalForce / 外力プリセット / AnimNotify / 外力の座標系 / ボーン長による外力の倍率 / キャラクターの重力 / 風: WindDirectionalSource・ProceduralWind の成分・風プリセット DataAsset・突風 AnimNotify・Shared Publisher）
-  - `05_Advanced`（ボーン拘束 / ボーン細分化 / SyncBone / プリセット / 共有コリジョン）
-  - `06_RuntimeControl`（Blueprint からの Alpha・設定倍率・突風 / 設定倍率の AnimNotifyState / Sequencer トラック / Sequencer 用の PostProcess ABP / AnimNode Function / 外力ボリューム）
-  - `07_Showcase`（TA式 鷺宮カノでの完成形のセットアップを部位ごとに紹介）
-- **使用キャラクター**:
-  - **Grayちゃん**（rarihoma）
-  - **TA式 鷺宮カノ**: [株式会社TA様](https://xta.co.jp/)よりご提供
-    - Copyright (c) 2025 株式会社TA All rights reserved
-    - 利用規約：https://uzurig.com/ja/terms_of_use_jp/
+*各サムネイルをクリックすると動画が再生されます。*
+
+このリポジトリには、機能別サンプル（`L_KPS_AllExamples`・`Examples/`）とキャラクターセットアップを含むサンプルプロジェクト（**UE 5.8**）を同梱しています。開き方やサンプル一覧、PIEでの操作方法は公式ドキュメントをご覧ください。
+
+- [公式サンプルを動かす](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs/getting-started/sample-project)
+- [機能別サンプル一覧・操作方法](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs/getting-started/feature-samples)
+
+### 使用キャラクター
+
+- **Grayちゃん**（rarihoma）
+- **TA式 鷺宮カノ**：[株式会社TA様](https://xta.co.jp/)よりご提供
+  - Copyright (c) 2025 株式会社TA All rights reserved
+  - 利用規約：https://uzurig.com/ja/terms_of_use_jp/
 
 ### MCP（Experimental）
 
-サンプルプロジェクトでは UE 5.8 の Experimental プラグイン **Unreal MCP** を有効にしており、MCP クライアントからエディタを操作できます。Kawaii Physics は専用の Toolset（`KawaiiPhysicsToolset`）を同梱しており、ノードの作成・編集（KawaiiPhysics / Shared Publisher ノード、コリジョン、外力）、プリセットの適用と監査、PIE での検証（ランタイム情報、ボーンとコリジョンの確認、ボーン／貫通サンプラー、一時的な設定倍率とウィンドガスト）、スカートの確認・調整（リング状のボーン拘束、深さ別の半径、モーションの記録と解析）を行えます。
+サンプルプロジェクトではUE 5.8のExperimentalプラグイン **Unreal MCP** を有効にしており、MCPクライアントからエディタを操作できます。ノードの編集・チェック・PIE検証・スカート調整を支援する専用のToolset（`KawaiiPhysicsToolset`）とAgent Skill（`KawaiiPhysicsSetupSkill`）を同梱しています。
 
-1. 次のどちらかで MCP サーバーを起動します
-   - コンソールコマンド `ModelContextProtocol.StartServer` を実行する（すぐに起動）
-   - **Editor Preferences > General > Model Context Protocol** で **Auto Start Server** を有効にする（次回起動から有効。設定はユーザーごとに保存）
-2. MCP クライアントから `http://127.0.0.1:8000/mcp` に接続します。プロジェクト直下の `.mcp.json` にこの設定が入っています。
-
-Toolset は Agent Skill（`KawaiiPhysicsSetupSkill`）も登録し、MCP で KawaiiPhysics ノードを設定・調整・確認するときの注意点を提供します。
-
-サーバーはクライアントからのエディタ操作を受け付けます。必要なときだけ起動してください。
+セットアップ手順や利用できる機能については、[MCPドキュメント（KawaiiPhysics Portal）](https://pafuhana1213.github.io/KawaiiPhysics-Portal/docs/api/mcp)を参照してください。
 
 ## 採用実績
 
 多くのプロジェクトで採用されています！
+
 - **[採用実績一覧](https://pafuhana1213.github.io/KawaiiPhysics-Portal/adoption)**
-- あなたの作品もぜひ [こちら](https://github.com/pafuhana1213/KawaiiPhysics/discussions/65) で教えてください！
-- Twitter/Xで作品を共有する際は、ぜひハッシュタグ **[#KawaiiPhysics](https://twitter.com/search?q=%23kawaiiphysics&src=typed_query&f=live)** をお使いください！
+- あなたの作品もぜひ[こちら](https://github.com/pafuhana1213/KawaiiPhysics/discussions/65)で教えてください！
+- X（Twitter）で作品を共有する際は、ぜひハッシュタグ **[#KawaiiPhysics](https://twitter.com/search?q=%23kawaiiphysics&src=typed_query&f=live)** をお使いください！
 
 ## 関連ツール
+
 - [VRM SpringBoneをKawaiiPhysicsに変換するツール](https://yumetengu.booth.pm/items/7943387)
 
 ## ライセンス
@@ -200,7 +230,7 @@ Toolset は Agent Skill（`KawaiiPhysicsSetupSkill`）も登録し、MCP で Kaw
 
 開発は私個人が趣味と実益を兼ねて、開発時間の確保やコーヒー代を自腹でやりくりしながら進めています☕  
 もし「なかなか良いじゃん！」と思っていただけたら、FABでの購入やGitHub Sponsorsで応援していただけると、  
-開発を続ける上で大きな励みになります（[FABでの販売を開始に関して詳細な経緯はこちら](https://github.com/pafuhana1213/KawaiiPhysics/discussions/170)）。  
+開発を続ける上で大きな励みになります（[FABでの販売開始に関する経緯はこちら](https://github.com/pafuhana1213/KawaiiPhysics/discussions/170)）。
 
-[💖**FABで購入する**](https://www.fab.com/ja/listings/f870c07e-0a02-4a78-a888-e52a22794572)  
+[💖 **FABで購入する**](https://www.fab.com/ja/listings/f870c07e-0a02-4a78-a888-e52a22794572)  
 [💖 **GitHub Sponsorsで応援する**](https://github.com/sponsors/pafuhana1213)
